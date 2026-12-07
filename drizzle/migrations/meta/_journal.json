@@ -239,6 +239,13 @@
       "when": 1795616213653,
       "tag": "0033_account_deletion_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796668538605,
+      "tag": "0034_restrict_escales_read",
+      "breakpoints": true
     }
   ]
 }
