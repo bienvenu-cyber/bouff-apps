@@ -8,7 +8,7 @@
     "dev": "npm run ensure:web && cd enatega-multivendor-web && node ./node_modules/next/dist/bin/next dev -p 8080 --webpack",
     "dist": "node scripts/make-dist.mjs",
     "build": "npm run ensure:web && cd enatega-multivendor-web && node ./node_modules/next/dist/bin/next build && cd .. && npm run dist",
-    "build:dev": "npm run ensure:web && cd enatega-multivendor-web && node ./node_modules/next/dist/bin/next build && cd .. && npm run dist",
+    "build:dev": "npm run ensure:web && cd enatega-multivendor-web && env -u NODE_OPTIONS node ./node_modules/next/dist/bin/next build && cd .. && npm run dist",
     "start": "cd enatega-multivendor-web && node ./node_modules/next/dist/bin/next start -p 8080"
   },
   "dependencies": {
