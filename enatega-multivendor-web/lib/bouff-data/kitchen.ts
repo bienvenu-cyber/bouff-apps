@@ -4,7 +4,7 @@ import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config';
 let client: SupabaseClient | null = null;
 export function kitchenDb() {
   if (!client) client = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-    auth: { storage: typeof window === 'undefined' ? undefined : window.sessionStorage, storageKey:'bouff-kitchen-web', persistSession:typeof window !== 'undefined', autoRefreshToken:true, detectSessionInUrl:false },
+    auth: { storage: typeof window === 'undefined' ? undefined : window.localStorage, storageKey:'bouff-kitchen-web', persistSession:typeof window !== 'undefined', autoRefreshToken:true, detectSessionInUrl:false },
   });
   return client;
 }
