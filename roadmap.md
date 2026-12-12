@@ -1,10 +1,17 @@
 # Feuille de route BOUFF
 
+## Demande actuelle — Caisse et cuisine web
+- [x] Séparer strictement les formules des rubriques de caisse
+- [x] Ajouter /cuisine avec les comptes cuisine existants, commandes actives et préparation
+- [x] Tester les rubriques, accès protégés et transitions cuisine : 11 tests ; vente réelle de test 3 800 F → acceptée → prête → remise en caisse ; essai retiré
+- [x] Vérifier la page sur tablette et téléphone ; préciser la mise en ligne nécessaire
+- [ ] Mettre /cuisine en ligne sur le site Next Vercel — déploiement Vercel externe nécessaire, publication Lovable actuelle statique uniquement
+
 ## Demande actuelle — Cohérence du menu v30
 - [x] Vérifier rubriques, plats, formules, boissons et archives en base : 27 produits actifs, aucun doublon ni mélange de restaurants ; combos +1 300 F et boissons vérifiés
 - [x] Corriger la visibilité des archives et des anciennes formules dans les catalogues client et caisse
 - [x] Tester les règles (10 tests), vérifier le catalogue mobile isolément et le panier réel : Classique + Coca 3 800 F, livraison 500 F ; aucune commande envoyée
-- [ ] Décider si les mini pizzas restent payables directement dans l'app — réponse de la direction attendue
+- [x] Mini pizzas conservées commandables et payables à la demande de la direction
 - [ ] Fournir ou autoriser les photos des 12 produits sans image — contenu de la direction attendu
 
 ## Demande actuelle — Google Play client et cuisine

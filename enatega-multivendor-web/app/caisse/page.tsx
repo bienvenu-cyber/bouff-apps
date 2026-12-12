@@ -25,6 +25,7 @@ import {
 import type { Receipt, ReceiptExtras } from "@/lib/bouff-data/receipt";
 import { canEditCounterOrder, editSettlement, normalizeTable, type EditSettlement } from "@/lib/bouff-data/till";
 import ReceiptSheet from "./ReceiptSheet";
+import { counterVariants } from "@/lib/bouff-data/counter-catalog";
 
 const fcfa = (n: number) => `${n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ")} F`;
 
@@ -388,7 +389,7 @@ function Register({
     const comboItems = menu.items.filter((i) => !i.isOutOfStock && i.variations.some((v) => v.kind === COMBO_KIND && !v.isOutOfStock));
     return [
       { id: COMBOS_TAB, name: "Nos combos", items: comboItems },
-      ...menu.categories.map((c) => ({ id: c.id, name: c.name, items: c.items })),
+      ...menu.categories.map((c) => ({ id: c.id, name: c.name, items: c.items.filter(i => counterVariants(i).length > 0) })),
     ].filter((t) => t.items.length);
   }, [menu]);
 
@@ -411,7 +412,8 @@ function Register({
 
   const tapItem = (item: BouffItem, kind?: string) => {
     if (item.isOutOfStock) return;
-    const variants = item.variations.filter((v) => !v.isOutOfStock && (!kind || v.kind === kind));
+    const variants = counterVariants(item, kind);
+    if (!variants.length) return;
     if (variants.length <= 1 && item.optionGroups.length === 0) {
       addLine(buildLine(item, variants[0] ?? null, []));
     } else setPicking({ item, kind });
@@ -603,7 +605,7 @@ function Register({
           </nav>
           <div className="grid flex-1 auto-rows-min grid-cols-2 gap-3 overflow-y-auto p-3 sm:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] sm:gap-4 sm:p-5 xl:grid-cols-[repeat(auto-fill,minmax(220px,1fr))]">
             {items.map((item) => {
-              const prices = item.variations.filter((v) => !comboTab || v.kind === COMBO_KIND).map((v) => v.price);
+              const prices = counterVariants(item, comboTab ? COMBO_KIND : undefined).map((v) => v.price);
               const from = prices.length ? Math.min(...prices) : 0;
               return (
                 <button
@@ -619,7 +621,7 @@ function Register({
                     <div className="aspect-[4/3] w-full bg-bouff-surface-raised" />
                   )}
                   <div className="p-3 lg:p-4">
-                    <p className="line-clamp-2 text-base font-semibold leading-tight lg:text-xl">{item.title}</p>
+                    <p className="line-clamp-2 text-base font-semibold leading-tight lg:text-xl">{comboTab ? `Combo · ${item.title}` : item.title}</p>
                     <p className="mt-1 text-base text-bouff-primary lg:text-lg">
                       {item.isOutOfStock ? "Rupture" : `${prices.length > 1 ? "dès " : ""}${fcfa(from)}`}
                     </p>
@@ -1040,7 +1042,7 @@ function ItemPicker({
   onClose: () => void;
   onAdd: (line: Omit<TicketLine, "key" | "quantity">) => void;
 }) {
-  const variants = item.variations.filter((v) => !v.isOutOfStock);
+  const variants = counterVariants(item, preferKind);
   const [variant, setVariant] = useState<BouffVariant | null>(
     (preferKind && variants.find((v) => v.kind === preferKind)) || variants.find((v) => v.isDefault) || variants[0] || null,
   );
@@ -1063,7 +1065,8 @@ function ItemPicker({
 
   return (
     <Modal onClose={onClose}>
-      <p className="mb-4 text-2xl font-semibold">{item.title}</p>
+      <p className="mb-4 text-2xl font-semibold">{preferKind === 'combo' ? `Combo · ${item.title}` : item.title}</p>
+      {preferKind === 'combo' && <p className="mb-4 text-bouff-text-muted">Frites + boisson</p>}
       {variants.length > 1 && (
         <div className="mb-5 grid grid-cols-3 gap-2">
           {variants.map((v) => (
@@ -1111,7 +1114,7 @@ function ItemPicker({
         </div>
       ))}
       <button
-        disabled={!!missing}
+        disabled={!!missing || !variant}
         onClick={() =>
           onAdd({
             item,
