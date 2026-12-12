@@ -106,7 +106,7 @@ export interface BouffMenu {
 let cache: { at: number; menu: BouffMenu } | null = null;
 let inflight: Promise<BouffMenu> | null = null;
 const TTL_MS = 2 * 60_000;
-const PERSIST_KEY = "bouff/menu-cache-v2";
+const PERSIST_KEY = "bouff/menu-cache-v3";
 const PERSIST_MAX_AGE_MS = 24 * 60 * 60_000;
 let persistedLoaded = false;
 
@@ -210,7 +210,10 @@ async function fetchMenu(): Promise<BouffMenu> {
       .in("group_id", groupIds.length ? groupIds : ["00000000-0000-0000-0000-000000000000"])
       .order("sort_order");
 
-    const mapped: BouffItem[] = (items.data ?? []).map((item) => ({
+    const activeCategoryIds = new Set((categories.data ?? []).map((c) => c.id));
+    const mapped: BouffItem[] = (items.data ?? [])
+      .filter((item) => item.category_id !== null && activeCategoryIds.has(item.category_id))
+      .map((item) => ({
       id: item.id,
       categoryId: item.category_id,
       title: item.name,
@@ -220,7 +223,7 @@ async function fetchMenu(): Promise<BouffMenu> {
       isFeatured: item.is_featured,
       availableWeekday: item.available_weekday,
       variations: (variants.data ?? [])
-        .filter((v) => v.menu_item_id === item.id)
+        .filter((v) => v.menu_item_id === item.id && v.is_available)
         .map((v) => ({
           id: v.id,
           title: v.name,

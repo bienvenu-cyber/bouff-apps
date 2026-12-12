@@ -385,7 +385,7 @@ function Register({
 
   const tabs = useMemo(() => {
     if (!menu) return [];
-    const comboItems = menu.items.filter((i) => i.variations.some((v) => v.kind === COMBO_KIND));
+    const comboItems = menu.items.filter((i) => !i.isOutOfStock && i.variations.some((v) => v.kind === COMBO_KIND && !v.isOutOfStock));
     return [
       { id: COMBOS_TAB, name: "Nos combos", items: comboItems },
       ...menu.categories.map((c) => ({ id: c.id, name: c.name, items: c.items })),

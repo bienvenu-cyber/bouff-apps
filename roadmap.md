@@ -1,5 +1,12 @@
 # Feuille de route BOUFF
 
+## Demande actuelle — Cohérence du menu v30
+- [x] Vérifier rubriques, plats, formules, boissons et archives en base : 27 produits actifs, aucun doublon ni mélange de restaurants ; combos +1 300 F et boissons vérifiés
+- [x] Corriger la visibilité des archives et des anciennes formules dans les catalogues client et caisse
+- [x] Tester les règles (10 tests), vérifier le catalogue mobile isolément et le panier réel : Classique + Coca 3 800 F, livraison 500 F ; aucune commande envoyée
+- [ ] Décider si les mini pizzas restent payables directement dans l'app — réponse de la direction attendue
+- [ ] Fournir ou autoriser les photos des 12 produits sans image — contenu de la direction attendu
+
 ## Demande actuelle — Google Play client et cuisine
 - [x] Préparer des versions AAB dédiées à Google Play ; APK de staging conservés ; 8 tests réussis
 - [x] Lancer les compilations Expo client (version 145) et cuisine (version 88)
