@@ -1,5 +1,13 @@
 # Feuille de route BOUFF
 
+## Vérification caisse et cuisine — 14 décembre 2026
+- [x] Rejouer le parcours réel avec des accès temporaires : combo Classique + Coca-Cola 3 800 F, reçu 5 000 F, monnaie 1 200 F ; montant insuffisant bloqué
+- [x] Confirmer l'arrivée automatique en cuisine, table et options, acceptation, préparation puis remise en caisse ; statut livré vérifié en base
+- [x] Confirmer la session cuisine après rechargement et réouverture, l'accès anonyme protégé et la déconnexion ; affichage téléphone sans débordement
+- [x] Tests automatisés : 50 réussis ; aucune erreur navigateur pendant le parcours
+- [x] Retirer la vente technique et les accès temporaires sans toucher aux ventes réelles
+- [ ] Vérifier sur la tablette de salle et l'imprimante ; confirmer le déploiement Vercel utilisé ce soir — accès matériel et hébergement externe nécessaires
+
 ## Demande actuelle — Caisse et cuisine web
 - [x] Séparer strictement les formules des rubriques de caisse
 - [x] Ajouter /cuisine avec les comptes cuisine existants, commandes actives et préparation
