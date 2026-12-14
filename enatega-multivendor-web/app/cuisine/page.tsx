@@ -1,40 +1,16 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from 'react';
 import Button from '@/lib/ui/useable-components/button';
-import {kitchenAccess,kitchenDb,kitchenOrders,prepareKitchenOrder,type KitchenOrder,type KitchenStatus} from '@/lib/bouff-data/kitchen';
+import {kitchenOrders,prepareKitchenOrder,type KitchenOrder,type KitchenStatus} from '@/lib/bouff-data/kitchen';
 
 const labels:Record<KitchenStatus,string>={received:'À préparer',in_kitchen:'En préparation',ready:'Prêtes'};
 const actionClass='rounded-bouff-md border border-bouff-line px-4 py-3 font-semibold';
+// Auth temporarily disabled on the kitchen screen (owner request).
 export default function KitchenPage(){
-  const [access,setAccess]=useState<Awaited<ReturnType<typeof kitchenAccess>>>(null);
-  const [checked,setChecked]=useState(false);
-  const [error,setError]=useState('');
-  const [email,setEmail]=useState('');
-  const [password,setPassword]=useState('');
-  const [busy,setBusy]=useState(false);
-  useEffect(()=>{let alive=true; void kitchenAccess().then(a=>{if(alive)setAccess(a)}).catch(e=>{if(alive)setError(e.message)}).finally(()=>{if(alive)setChecked(true)});return()=>{alive=false}},[]);
-  async function login(e:React.FormEvent){
-    e.preventDefault();setBusy(true);setError('');
-    try{
-      const {error}=await kitchenDb().auth.signInWithPassword({email:email.trim(),password});
-      if(error)throw new Error('Adresse e-mail ou mot de passe incorrect.');
-      const a=await kitchenAccess();
-      if(!a?.restaurants.length)throw new Error('Aucun restaurant accessible pour ce compte.');
-      setAccess(a);setPassword('');
-    }catch(e){await kitchenDb().auth.signOut();setError((e as Error).message)}finally{setBusy(false)}
-  }
-  if(!checked)return <div className="p-8 text-center">Chargement…</div>;
-  if(!access)return <main className="flex min-h-screen items-center justify-center p-6"><form onSubmit={login} className="w-full max-w-sm space-y-5">
-    <h1 className="text-center font-bouff-display text-5xl text-bouff-primary">BOUFF</h1><h2 className="text-center text-xl">Cuisine</h2>
-    <label className="block">E-mail<input required type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full rounded-bouff-md border border-bouff-line bg-bouff-surface p-3"/></label>
-    <label className="block">Mot de passe<input required type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} className="mt-2 w-full rounded-bouff-md border border-bouff-line bg-bouff-surface p-3"/></label>
-    {error&&<p role="alert" className="text-bouff-danger">{error}</p>}
-    <Button type="submit" label="Se connecter" loading={busy} className="w-full justify-center rounded-bouff-md bg-bouff-primary p-4 text-bouff-on-primary"/>
-  </form></main>;
-  return <Board restaurants={access.restaurants} logout={async()=>{await kitchenDb().auth.signOut();setAccess(null);setError('')}}/>;
+  return <Board restaurants={[{id:'bouff',name:'BOUFF'}]}/>;
 }
 
-function Board({restaurants,logout}:{restaurants:{id:string;name:string}[];logout:()=>Promise<void>}){
+function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
   const [restaurant,setRestaurant]=useState(restaurants[0]?.id ?? '');
   const [status,setStatus]=useState<KitchenStatus>('received');
   const [source,setSource]=useState('all');
@@ -72,16 +48,12 @@ function Board({restaurants,logout}:{restaurants:{id:string;name:string}[];logou
   },[restaurant,status,page,source,ring]);
   useEffect(()=>{
     generation.current+=1;seen.current=null;
-    let stopped=false;let timer:ReturnType<typeof setTimeout>;let debounce:ReturnType<typeof setTimeout>;
-    async function poll(){if(stopped)return;if(!document.hidden)await refresh();if(!stopped)timer=setTimeout(poll,Math.min(60000,10000*2**Math.min(failures.current,3)))}
+    let stopped=false;let timer:ReturnType<typeof setTimeout>|undefined;
+    async function poll(){if(stopped)return;if(!document.hidden)await refresh();if(!stopped)timer=setTimeout(poll,Math.min(60000,5000*2**Math.min(failures.current,3)))}
     void poll();
     const wake=()=>{if(!document.hidden)void refresh()};
     document.addEventListener('visibilitychange',wake);window.addEventListener('online',wake);
-    const channel=kitchenDb().channel(`kitchen-${restaurant}-${crypto.randomUUID()}`)
-      .on('postgres_changes',{event:'INSERT',schema:'public',table:'orders',filter:`restaurant_id=eq.${restaurant}`},()=>{clearTimeout(debounce);debounce=setTimeout(wake,350)})
-      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'orders',filter:`restaurant_id=eq.${restaurant}`},()=>{clearTimeout(debounce);debounce=setTimeout(wake,350)})
-      .subscribe(s=>{if(s==='SUBSCRIBED')wake()});
-    return()=>{stopped=true;generation.current+=1;clearTimeout(timer);clearTimeout(debounce);document.removeEventListener('visibilitychange',wake);window.removeEventListener('online',wake);void kitchenDb().removeChannel(channel)};
+    return()=>{stopped=true;generation.current+=1;clearTimeout(timer);document.removeEventListener('visibilitychange',wake);window.removeEventListener('online',wake)};
   },[restaurant,refresh]);
   useEffect(()=>()=>{void audio.current?.close()},[]);
   async function advance(order:KitchenOrder){
@@ -91,7 +63,7 @@ function Board({restaurants,logout}:{restaurants:{id:string;name:string}[];logou
   return <main className="min-h-screen">
     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-bouff-line bg-bouff-surface px-5 py-4">
       <h1 className="flex items-center gap-3 text-xl"><span className="font-bouff-display text-3xl text-bouff-primary">BOUFF</span> Cuisine</h1>
-      <div className="flex flex-wrap gap-2"><Button label={sound?'Son activé':'Activer le son'} onClick={async()=>{if(!audio.current)audio.current=new AudioContext();await audio.current.resume();setSound(!sound)}} className={actionClass}/><Button label="Actualiser" loading={loading} onClick={()=>void refresh()} className={actionClass}/><Button label="Déconnexion" onClick={()=>void logout()} className={actionClass}/></div>
+      <div className="flex flex-wrap gap-2"><Button label={sound?'Son activé':'Activer le son'} onClick={async()=>{if(!audio.current)audio.current=new AudioContext();await audio.current.resume();setSound(!sound)}} className={actionClass}/><Button label="Actualiser" loading={loading} onClick={()=>void refresh()} className={actionClass}/></div>
     </header>
     <section className="space-y-4 border-b border-bouff-line px-5 py-4">
       <div className="flex flex-wrap items-end gap-4">

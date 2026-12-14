@@ -3107,6 +3107,19 @@ export type Database = {
         Args: { p_at: string; p_restaurant_id: string }
         Returns: boolean
       }
+      kitchen_open_advance: {
+        Args: { p_minutes?: number; p_order_id: string; p_slug?: string }
+        Returns: string
+      }
+      kitchen_open_orders: {
+        Args: {
+          p_page?: number
+          p_slug?: string
+          p_source?: string
+          p_status: Database["public"]["Enums"]["order_status"]
+        }
+        Returns: Json
+      }
       list_order_messages: {
         Args: { p_order: string; p_phone?: string }
         Returns: {

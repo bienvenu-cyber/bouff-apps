@@ -29,20 +29,18 @@ export async function kitchenAccess() {
   if(restError) throw new Error('Impossible de charger les restaurants.');
   return {restaurants:restaurants as {id:string;name:string}[] ?? []};
 }
-export async function kitchenOrders(restaurantId:string,status:KitchenStatus,page:number,source:string) {
-  let query = kitchenDb().from('orders').select('id,order_number,status,created_at,source,dine_in,order_type,table_label,note,paid_at,order_items(id,item_name,variant_name,quantity,note,order_item_options(id,name))',{count:'exact'})
-    .eq('restaurant_id',restaurantId).eq('status',status);
-  if(source==='counter') query=query.eq('source','counter');
-  const {data,error,count}=await query.order('created_at',{ascending:true}).order('id').range(page*50,page*50+49);
+// Temporary open kitchen (no sign-in): security-definer RPCs, no customer identity.
+export async function kitchenOrders(_restaurantId:string,status:KitchenStatus,page:number,source:string) {
+  const {data,error}=await kitchenDb().rpc('kitchen_open_orders',{p_status:status,p_source:source,p_page:page});
   if(error) throw new Error('Commandes non actualisées. Vérifiez la connexion.');
-  return {orders:(data ?? []) as unknown as KitchenOrder[],count:count ?? 0};
+  const r=(data ?? {}) as {orders?:KitchenOrder[];count?:number};
+  return {orders:r.orders ?? [],count:Number(r.count ?? 0)};
 }
 export function nextKitchenStatus(status:KitchenStatus): 'in_kitchen'|'ready'|null {
   return status==='received' ? 'in_kitchen' : status==='in_kitchen' ? 'ready' : null;
 }
 export async function prepareKitchenOrder(order:KitchenOrder,minutes:number) {
-  const next=nextKitchenStatus(order.status);
-  if(!next) throw new Error('La remise au client se fait à la caisse.');
-  const {error}=await kitchenDb().rpc(next==='in_kitchen'?'accept_order':'advance_order_status',next==='in_kitchen' ? {p_order_id:order.id,p_minutes:minutes} : {p_order_id:order.id,p_status:'ready'});
+  if(!nextKitchenStatus(order.status)) throw new Error('La remise au client se fait à la caisse.');
+  const {error}=await kitchenDb().rpc('kitchen_open_advance',{p_order_id:order.id,p_minutes:minutes});
   if(error) throw new Error(error.message);
 }

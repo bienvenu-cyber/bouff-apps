@@ -176,11 +176,17 @@ function Login({ onDone }: { onDone: (s: { token: string; name: string }) => voi
     [selected, onDone],
   );
 
+  useEffect(() => {
+    if (pin.length === 6 && !busy) void submit(pin);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pin]);
+
   const press = (d: string) => {
     if (busy) return;
-    const next = (pin + d).slice(0, 6);
-    setPin(next);
-    if (next.length === 6) void submit(next);
+    setPin((prev) => {
+      if (prev.length >= 6) return prev;
+      return prev + d;
+    });
   };
 
   return (
@@ -224,7 +230,8 @@ function Login({ onDone }: { onDone: (s: { token: string; name: string }) => voi
             {Array.from({ length: 6 }).map((_, i) => (
               <span
                 key={i}
-                className={`h-5 w-5 rounded-full border-2 border-bouff-primary ${i < pin.length ? "bg-bouff-primary" : ""}`}
+                aria-hidden="true"
+                className={`h-5 w-5 shrink-0 rounded-full border-2 border-bouff-primary transition-colors ${i < pin.length ? "bg-bouff-primary" : "bg-transparent"}`}
               />
             ))}
           </div>
@@ -232,7 +239,7 @@ function Login({ onDone }: { onDone: (s: { token: string; name: string }) => voi
             {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
               <Key key={d} onClick={() => press(d)}>{d}</Key>
             ))}
-            <Key onClick={() => setPin(pin.slice(0, -1))}>⌫</Key>
+            <Key onClick={() => setPin((p) => p.slice(0, -1))}>⌫</Key>
             <Key onClick={() => press("0")}>0</Key>
             <Key onClick={() => { setSelected(null); setPin(""); setError(null); }}>↩</Key>
           </div>
@@ -569,20 +576,20 @@ function Register({
 
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden">
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-bouff-line bg-bouff-surface px-5 py-3">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-bouff-line bg-bouff-surface px-3 py-3 sm:gap-3 sm:px-5">
         <div className="flex min-w-0 items-baseline gap-3">
           <span className="shrink-0 font-bouff-display text-3xl text-bouff-primary">BOUFF</span>
-          <span className="truncate text-bouff-text-muted">Caisse · {session.name}</span>
+          <span className="truncate text-bouff-text-muted"><span className="hidden sm:inline">Caisse · </span>{session.name}</span>
         </div>
         <div className="flex shrink-0 gap-2">
           <button onClick={() => setShowRecent(true)} className="rounded-bouff-md border border-bouff-line px-4 py-2">
-            <span className="sm:hidden">Ventes</span><span className="hidden sm:inline">Commandes du jour</span>
+            <span className="xl:hidden">Ventes</span><span className="hidden xl:inline">Commandes du jour</span>
           </button>
           <button onClick={() => setShowClose(true)} className="rounded-bouff-md border border-bouff-primary px-4 py-2 text-bouff-primary">
-            <span className="sm:hidden">Clôture</span><span className="hidden sm:inline">Clôturer ma caisse</span>
+            <span className="xl:hidden">Clôture</span><span className="hidden xl:inline">Clôturer ma caisse</span>
           </button>
           <button onClick={onLogout} className="rounded-bouff-md border border-bouff-line px-4 py-2 text-bouff-text-muted">
-            <span className="sm:hidden">Changer</span><span className="hidden sm:inline">Changer d&apos;hôtesse</span>
+            <span className="xl:hidden">Changer</span><span className="hidden xl:inline">Changer d&apos;hôtesse</span>
           </button>
         </div>
       </header>
@@ -590,12 +597,12 @@ function Register({
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {/* Produits */}
         <section className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <nav className="flex shrink-0 gap-2 overflow-x-auto border-b border-bouff-line px-4 py-3">
+          <nav className="flex max-h-[40dvh] shrink-0 flex-wrap gap-2 overflow-y-auto border-b border-bouff-line px-3 py-3 sm:px-4">
             {tabs.map((c) => (
                 <button
                   key={c.id}
                   onClick={() => setCategory(c.id)}
-                  className={`whitespace-nowrap rounded-full px-5 py-2 text-lg font-semibold ${
+                  className={`whitespace-nowrap rounded-full px-4 py-2 text-base font-semibold lg:px-5 lg:text-lg ${
                     c.id === category ? "bg-bouff-primary text-bouff-on-primary" : "bg-bouff-surface-raised"
                   }`}
                 >
@@ -637,7 +644,7 @@ function Register({
           <div className="fixed inset-0 z-30 bg-bouff-background/70 md:hidden" onClick={() => setTicketOpen(false)} />
         )}
         <aside
-          className={`${ticketOpen ? "flex" : "hidden"} fixed inset-x-0 bottom-0 z-40 max-h-[88dvh] min-h-0 w-full flex-col rounded-t-bouff-lg border-t border-bouff-line bg-bouff-surface md:static md:z-auto md:flex md:max-h-none md:w-[clamp(300px,32vw,400px)] md:shrink-0 md:rounded-none md:border-t-0 md:border-l`}
+          className={`${ticketOpen ? "flex" : "hidden"} fixed inset-x-0 bottom-0 z-40 max-h-[88dvh] min-h-0 w-full flex-col overflow-y-auto rounded-t-bouff-lg border-t border-bouff-line bg-bouff-surface md:static md:z-auto md:flex md:max-h-none md:w-[clamp(300px,32vw,400px)] md:shrink-0 md:rounded-none md:border-t-0 md:border-l`}
         >
           <div className="flex items-center justify-between px-4 pt-3 md:hidden">
             <span className="text-lg font-semibold">Ticket</span>
