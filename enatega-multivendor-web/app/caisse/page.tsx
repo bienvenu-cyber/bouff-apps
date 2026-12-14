@@ -15,6 +15,7 @@ import {
   counterOrderReceipts,
   counterPlaceOrder,
   counterRecentOrders,
+  counterSettleOrders,
   counterUpdateOrder,
   isSessionError,
   listCashiers,
@@ -66,6 +67,7 @@ interface EditingOrder {
   number: string;
   oldTotal: number;
   payment: string;
+  paid?: boolean;
 }
 
 type RecentRow = Awaited<ReturnType<typeof counterRecentOrders>>[number];
@@ -74,6 +76,8 @@ type RecentRow = Awaited<ReturnType<typeof counterRecentOrders>>[number];
 // combo ajouté dans l'admin apparaît ici sans toucher au code.
 const COMBOS_TAB = "__combos";
 const AUTOPRINT_KEY = "bouff/counter-autoprint";
+// Chaque commande envoyée sort en 3 exemplaires : cuisine, client, caisse.
+const TICKET_COPIES = ["Cuisine", "Client", "Caisse"];
 const COMBO_KIND = "combo";
 
 function buildLine(item: BouffItem, variant: BouffVariant | null, optionIds: string[]) {
@@ -284,7 +288,10 @@ function Register({
   const [tableLabel, setTableLabel] = useState("");
   const [editing, setEditing] = useState<EditingOrder | null>(null);
   const [confirmEdit, setConfirmEdit] = useState(false);
-  const [confirmPay, setConfirmPay] = useState<"cash" | "mobile_money" | null>(null);
+  // Encaissement après le repas : une commande ou toute une table.
+  const [settling, setSettling] = useState<{ ids: string[]; total: number; label: string } | null>(null);
+  const [settleMethod, setSettleMethod] = useState<"cash" | "mobile_money">("cash");
+  const [settled, setSettled] = useState<{ ids: string[]; total: number; change: number | null; label: string } | null>(null);
   const [received, setReceived] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -298,7 +305,7 @@ function Register({
     change: number | null;
     edit?: EditSettlement & { payment: string };
   } | null>(null);
-  const [printJob, setPrintJob] = useState<{ receipts: Receipt[]; extras: ReceiptExtras; at: number } | null>(null);
+  const [printJob, setPrintJob] = useState<{ receipts: Receipt[]; extras: ReceiptExtras; copies?: string[]; at: number } | null>(null);
   const [printing, setPrinting] = useState(false);
   const [printError, setPrintError] = useState<string | null>(null);
   const [autoPrint, setAutoPrint] = useState(false);
@@ -311,7 +318,7 @@ function Register({
   };
 
   // Le reçu est toujours relu depuis la base : prix et numéro exacts, même en réimpression.
-  const printReceipt = async (orderIds: string | string[], extras: ReceiptExtras = {}) => {
+  const printReceipt = async (orderIds: string | string[], extras: ReceiptExtras = {}, copies?: string[]) => {
     if (printing) return;
     const ids = Array.isArray(orderIds) ? orderIds : [orderIds];
     if (!ids.length) return;
@@ -320,7 +327,7 @@ function Register({
     try {
       const receipts =
         ids.length === 1 ? [await counterOrderReceipt(session.token, ids[0])] : await counterOrderReceipts(session.token, ids);
-      setPrintJob({ receipts, extras, at: Date.now() });
+      setPrintJob({ receipts, extras, copies, at: Date.now() });
     } catch (e) {
       if (isSessionError(e)) onExpired();
       else setPrintError(`Reçu non imprimé : ${(e as Error).message}`);
@@ -468,7 +475,7 @@ function Register({
     setTableLabel(row.table_label ?? "");
     setCustomerName(row.customer_name === "Client comptoir" ? "" : row.customer_name);
     setCustomerPhone(row.customer_phone ?? "");
-    setEditing({ orderId: row.id, number: row.order_number, oldTotal: row.total_fcfa, payment: row.payment_method });
+    setEditing({ orderId: row.id, number: row.order_number, oldTotal: row.total_fcfa, payment: row.payment_method, paid: !!row.paid_at });
     setError(missing.length ? `Plus disponible, retiré du ticket : ${missing.join(", ")}` : null);
     setShowRecent(false);
     setTicketOpen(true);
@@ -513,10 +520,10 @@ function Register({
         dineIn,
         table: res.table_label,
         change: settle.kind === "collect" && extra !== null ? Math.max(0, extra - settle.amount) : null,
-        edit: { ...settle, payment: res.payment_method },
+        edit: res.paid ? { ...settle, payment: res.payment_method } : undefined,
       });
       setPrintError(null);
-      if (autoPrint) void printReceipt(res.order_id);
+      if (autoPrint) void printReceipt(res.order_id, {}, TICKET_COPIES);
       setTicketOpen(false);
       reset();
     } catch (e) {
@@ -528,7 +535,8 @@ function Register({
     }
   };
 
-  const pay = async (payment: "cash" | "mobile_money") => {
+  // Envoi en cuisine sans encaisser : le client paie après avoir mangé.
+  const send = async () => {
     setBusy(true);
     setError(null);
     try {
@@ -541,13 +549,12 @@ function Register({
           quantity: l.quantity,
         })),
         dineIn,
-        payment,
+        payment: null,
         customerName: customerName.trim(),
         customerPhone: customerPhone.trim(),
         tableLabel: normalizeTable(dineIn, tableLabel),
-        cashReceived: payment === "cash" && received !== "" ? Number(received) : null,
+        cashReceived: null,
       });
-      setConfirmPay(null);
       setDone({
         orderId: res.order_id,
         number: res.order_number,
@@ -558,12 +565,33 @@ function Register({
         change: res.change_fcfa,
       });
       setPrintError(null);
-      if (autoPrint) void printReceipt(res.order_id, { pointsLinked: res.points_linked });
-      setReceived("");
+      if (autoPrint) void printReceipt(res.order_id, { pointsLinked: res.points_linked }, TICKET_COPIES);
       setTicketOpen(false);
       reset();
     } catch (e) {
-      setConfirmPay(null);
+      if (isSessionError(e)) onExpired();
+      else setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const settle = async () => {
+    if (!settling) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await counterSettleOrders(
+        session.token,
+        settling.ids,
+        settleMethod,
+        settleMethod === "cash" && received !== "" ? Number(received) : null,
+      );
+      setSettled({ ids: settling.ids, total: res.total_fcfa, change: res.change_fcfa, label: settling.label });
+      setSettling(null);
+      setReceived("");
+      setPrintError(null);
+    } catch (e) {
       if (isSessionError(e)) onExpired();
       else setError((e as Error).message);
     } finally {
@@ -678,7 +706,7 @@ function Register({
           {editing && (
             <div className="mx-4 mb-2 flex items-center justify-between gap-2 rounded-bouff-md border border-bouff-primary bg-bouff-primary-soft px-3 py-2">
               <span className="min-w-0 text-sm">
-                Modification de <span className="font-semibold">{editing.number}</span> · payée <span className="whitespace-nowrap">{fcfa(editing.oldTotal)}</span>
+                Modification de <span className="font-semibold">{editing.number}</span> · {editing.paid === false ? "à encaisser" : "payée"} <span className="whitespace-nowrap">{fcfa(editing.oldTotal)}</span>
               </span>
               <button onClick={reset} className="shrink-0 text-sm text-bouff-text-muted underline">
                 Abandonner
@@ -733,28 +761,19 @@ function Register({
             {editing ? (
               <button
                 disabled={!lines.length || busy}
-                onClick={() => setConfirmEdit(true)}
+                onClick={() => (editing.paid === false ? void saveEdit(null) : setConfirmEdit(true))}
                 className="w-full rounded-bouff-md bg-bouff-primary py-4 text-lg font-bold text-bouff-on-primary disabled:opacity-40 lg:text-xl"
               >
                 Enregistrer la modification
               </button>
             ) : (
-            <div className="grid grid-cols-2 gap-2">
               <button
                 disabled={!lines.length || busy}
-                onClick={() => setConfirmPay("cash")}
-                className="min-w-0 rounded-bouff-md bg-bouff-primary py-4 text-lg font-bold lg:text-xl text-bouff-on-primary disabled:opacity-40"
+                onClick={() => void send()}
+                className="w-full rounded-bouff-md bg-bouff-primary py-4 text-lg font-bold text-bouff-on-primary disabled:opacity-40 lg:text-xl"
               >
-                Espèces
+                {busy ? "Envoi…" : "Envoyer en cuisine"}
               </button>
-              <button
-                disabled={!lines.length || busy}
-                onClick={() => setConfirmPay("mobile_money")}
-                className="min-w-0 rounded-bouff-md border-2 border-bouff-primary py-4 text-lg font-bold lg:text-xl text-bouff-primary disabled:opacity-40"
-              >
-                MoMo
-              </button>
-            </div>
             )}
             {lines.length > 0 && !editing && (
               <button onClick={reset} className="w-full py-1 text-sm text-bouff-text-muted">
@@ -794,27 +813,33 @@ function Register({
         />
       )}
 
-      {confirmPay && (
-        <Modal onClose={() => !busy && setConfirmPay(null)}>
-          <p className="text-center text-xl">
-            {confirmPay === "cash" ? "Encaisse en espèces" : "Vérifie que le MoMo est bien reçu"}
-          </p>
-          <p className="my-4 text-center font-bouff-display text-6xl text-bouff-primary">{fcfa(total)}</p>
-          <p className="mb-4 text-center text-bouff-text-muted">
-            {dineIn ? "Sur place" : "À emporter"}
-            {normalizeTable(dineIn, tableLabel) ? ` · Table ${normalizeTable(dineIn, tableLabel)}` : ""}
-          </p>
-          {confirmPay === "cash" && (
+      {settling && (
+        <Modal onClose={() => !busy && setSettling(null)}>
+          <p className="text-center text-xl">Encaisser · {settling.label}</p>
+          <p className="my-4 text-center font-bouff-display text-6xl text-bouff-primary">{fcfa(settling.total)}</p>
+          <div className="mb-4 grid grid-cols-2 gap-2">
+            {(["cash", "mobile_money"] as const).map((m) => (
+              <button
+                key={m}
+                onClick={() => setSettleMethod(m)}
+                className={`rounded-bouff-md py-3 text-lg font-semibold ${settleMethod === m ? "bg-bouff-primary text-bouff-on-primary" : "bg-bouff-surface-raised"}`}
+              >
+                {m === "cash" ? "Espèces" : "MoMo"}
+              </button>
+            ))}
+          </div>
+          {settleMethod === "mobile_money" && <p className="mb-4 text-center text-bouff-text-muted">Vérifie que le MoMo est bien reçu.</p>}
+          {settleMethod === "cash" && (
             <div className="mb-5">
               <p className="mb-2 font-semibold">Montant reçu du client</p>
               <div className="mb-2 grid grid-cols-3 gap-2">
-                {cashSuggestions(total).map((v) => (
+                {cashSuggestions(settling.total).map((v) => (
                   <button
                     key={v}
                     onClick={() => setReceived(String(v))}
                     className={`rounded-bouff-md py-3 font-semibold ${received === String(v) ? "bg-bouff-primary text-bouff-on-primary" : "bg-bouff-surface-raised"}`}
                   >
-                    {v === total ? "Compte juste" : fcfa(v)}
+                    {v === settling.total ? "Compte juste" : fcfa(v)}
                   </button>
                 ))}
               </div>
@@ -825,28 +850,52 @@ function Register({
                 placeholder="Autre montant (F)"
                 className="w-full rounded-bouff-md border border-bouff-line bg-bouff-background px-3 py-3 text-xl text-bouff-text placeholder:text-base placeholder:text-bouff-text-muted placeholder:opacity-100"
               />
-              {received !== "" && Number(received) < total && (
-                <p className="mt-2 text-bouff-danger">Il manque {fcfa(total - Number(received))}</p>
+              {received !== "" && Number(received) < settling.total && (
+                <p className="mt-2 text-bouff-danger">Il manque {fcfa(settling.total - Number(received))}</p>
               )}
-              {received !== "" && Number(received) >= total && (
+              {received !== "" && Number(received) >= settling.total && (
                 <p className="mt-3 text-center text-2xl">
-                  Monnaie à rendre : <span className="font-bouff-display text-4xl text-bouff-primary">{fcfa(Number(received) - total)}</span>
+                  Monnaie à rendre : <span className="font-bouff-display text-4xl text-bouff-primary">{fcfa(Number(received) - settling.total)}</span>
                 </p>
               )}
             </div>
           )}
+          {error && <p className="mb-3 text-bouff-danger">{error}</p>}
           <div className="grid grid-cols-2 gap-3">
-            <button onClick={() => setConfirmPay(null)} disabled={busy} className="rounded-bouff-md bg-bouff-surface-raised py-4 text-lg">
+            <button onClick={() => setSettling(null)} disabled={busy} className="rounded-bouff-md bg-bouff-surface-raised py-4 text-lg">
               Retour
             </button>
             <button
-              onClick={() => pay(confirmPay)}
-              disabled={busy || (confirmPay === "cash" && received !== "" && Number(received) < total)}
+              onClick={() => void settle()}
+              disabled={busy || (settleMethod === "cash" && received !== "" && Number(received) < settling.total)}
               className="rounded-bouff-md bg-bouff-primary py-4 text-lg font-bold text-bouff-on-primary disabled:opacity-50"
             >
-              {busy ? "Envoi…" : confirmPay === "cash" ? "Argent reçu" : "MoMo reçu"}
+              {busy ? "Envoi…" : settleMethod === "cash" ? "Argent reçu" : "MoMo reçu"}
             </button>
           </div>
+        </Modal>
+      )}
+
+      {settled && (
+        <Modal onClose={() => setSettled(null)}>
+          <p className="text-center text-xl text-bouff-text-muted">Encaissé · {settled.label}</p>
+          <p className="my-4 text-center font-bouff-display text-6xl text-bouff-success">{fcfa(settled.total)}</p>
+          {settled.change !== null && settled.change > 0 && (
+            <p className="text-center text-2xl">
+              Rends <span className="font-bouff-display text-3xl text-bouff-primary">{fcfa(settled.change)}</span>
+            </p>
+          )}
+          {printError && <p className="mt-4 text-center text-bouff-danger">{printError}</p>}
+          <button
+            onClick={() => void printReceipt(settled.ids)}
+            disabled={printing}
+            className="mt-6 w-full rounded-bouff-md border-2 border-bouff-primary py-4 text-xl font-bold text-bouff-primary disabled:opacity-40"
+          >
+            {printing ? "Préparation du reçu…" : "Imprimer le reçu payé"}
+          </button>
+          <button onClick={() => setSettled(null)} className="mt-4 w-full rounded-bouff-md bg-bouff-primary py-4 text-xl font-bold text-bouff-on-primary">
+            Terminer
+          </button>
         </Modal>
       )}
 
@@ -881,16 +930,16 @@ function Register({
             </p>
           )}
           <p className="mt-2 text-center text-bouff-text-muted">
-            {done.edit ? "La cuisine voit la commande mise à jour." : "Dis ce numéro au client : il sera appelé quand c'est prêt."}
+            {done.edit ? "La cuisine voit la commande mise à jour." : "Le client paie à la fin : encaisse-le depuis « Ventes »."}
           </p>
           {done.points && <p className="mt-2 text-center text-bouff-success">Points BOUFF ajoutés à son compte à la remise.</p>}
           {printError && <p className="mt-4 text-center text-bouff-danger">{printError}</p>}
           <button
-            onClick={() => void printReceipt(done.orderId, { pointsLinked: done.points })}
+            onClick={() => void printReceipt(done.orderId, { pointsLinked: done.points }, TICKET_COPIES)}
             disabled={printing}
             className="mt-6 w-full rounded-bouff-md border-2 border-bouff-primary py-4 text-xl font-bold text-bouff-primary disabled:opacity-40"
           >
-            {printing ? "Préparation du reçu…" : "Imprimer le reçu"}
+            {printing ? "Préparation des tickets…" : "Imprimer les 3 tickets (cuisine, client, caisse)"}
           </button>
           <label className="mt-3 flex cursor-pointer items-center justify-center gap-3 text-bouff-text-muted">
             <input
@@ -915,11 +964,18 @@ function Register({
           onPrint={(ids) => void printReceipt(ids)}
           onEdit={startEdit}
           onAddToTable={addToTable}
+          onSettle={(ids, amount, label) => {
+            setShowRecent(false);
+            setReceived("");
+            setError(null);
+            setSettleMethod("cash");
+            setSettling({ ids, total: amount, label });
+          }}
           printing={printing}
           printError={printError}
         />
       )}
-      {printJob && <ReceiptSheet key={printJob.at} receipts={printJob.receipts} extras={printJob.extras} />}
+      {printJob && <ReceiptSheet key={printJob.at} receipts={printJob.receipts} extras={printJob.extras} copies={printJob.copies} />}
       {showClose && <CloseDay token={session.token} name={session.name} onClose={() => setShowClose(false)} onExpired={onExpired} />}
     </div>
   );
@@ -1146,6 +1202,7 @@ function RecentOrders({
   onPrint,
   onEdit,
   onAddToTable,
+  onSettle,
   printing,
   printError,
 }: {
@@ -1155,6 +1212,7 @@ function RecentOrders({
   onPrint: (orderIds: string[]) => void;
   onEdit: (row: RecentRow) => void;
   onAddToTable: (row: RecentRow) => void;
+  onSettle: (orderIds: string[], total: number, label: string) => void;
   printing: boolean;
   printError: string | null;
 }) {
@@ -1260,7 +1318,7 @@ function RecentOrders({
           }}
           className={`shrink-0 rounded-bouff-md border px-3 py-2 text-sm font-semibold ${grouping ? "border-bouff-primary bg-bouff-primary text-bouff-on-primary" : "border-bouff-line"}`}
         >
-          {grouping ? "Annuler le groupé" : "Reçu groupé"}
+          {grouping ? "Annuler le groupé" : "Table / groupé"}
         </button>
       </div>
       {grouping && (
@@ -1302,7 +1360,7 @@ function RecentOrders({
             <p className="text-sm text-bouff-text-muted">
               {new Date(r.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} ·{" "}
               {r.dine_in ? (r.table_label ? `Table ${r.table_label}` : "Sur place") : "À emporter"} ·{" "}
-              {r.payment_method === "mobile_money" ? "MoMo" : "Espèces"}
+              {r.status === "cancelled" ? (r.payment_method === "mobile_money" ? "MoMo" : "Espèces") : !r.paid_at ? <span className="font-semibold text-bouff-danger">À encaisser</span> : r.payment_method === "mobile_money" ? "MoMo" : "Espèces"}
               {r.edited_at ? " · modifiée" : ""}
             </p>
             {r.status === "cancelled" && r.cancel_reason && <p className="text-sm text-bouff-danger">{r.cancel_reason}</p>}
@@ -1312,6 +1370,11 @@ function RecentOrders({
             <p className="text-sm text-bouff-primary">{STATUS_LABEL[r.status] ?? r.status}</p>
             {!grouping && (
               <>
+                {!r.paid_at && r.status !== "cancelled" && (
+                  <button onClick={() => onSettle([r.id], r.total_fcfa, r.order_number)} className="mt-2 block w-full rounded-bouff-md bg-bouff-primary px-3 py-2 text-sm font-semibold text-bouff-on-primary">
+                    Encaisser
+                  </button>
+                )}
                 {r.status === "ready" && (
                   <button disabled={busy} onClick={() => void complete(r.id)} className="mt-2 rounded-bouff-md bg-bouff-primary px-3 py-2 text-sm font-semibold text-bouff-on-primary disabled:opacity-40">
                     Remise au client
@@ -1346,6 +1409,20 @@ function RecentOrders({
           </div>
         </div>
       ))}
+      {grouping && (() => {
+        const unpaid = live.filter((r) => picked.includes(r.id) && !r.paid_at);
+        return unpaid.length > 0 ? (
+          <button
+            onClick={() => {
+              const tbl = [...new Set(unpaid.map((r) => r.table_label).filter(Boolean))];
+              onSettle(unpaid.map((r) => r.id), unpaid.reduce((n, r) => n + r.total_fcfa, 0), tbl.length === 1 ? `Table ${tbl[0]}` : `${unpaid.length} commandes`);
+            }}
+            className="mt-4 w-full rounded-bouff-md border-2 border-bouff-primary py-4 text-lg font-bold text-bouff-primary"
+          >
+            Encaisser la sélection ({unpaid.length})
+          </button>
+        ) : null;
+      })()}
       {grouping ? (
         <button
           disabled={printing || picked.length === 0}
@@ -1433,6 +1510,11 @@ function CloseDay({ token, name, onClose, onExpired }: { token: string; name: st
           <Row label="Annulées" value={String(summary.cancelled_count)} />
           <Row label="MoMo" value={fcfa(summary.momo_fcfa)} />
           <Row label="Espèces attendues" value={fcfa(summary.cash_fcfa)} />
+          {(summary.unpaid_count ?? 0) > 0 && (
+            <p className="mt-3 rounded-bouff-md border border-bouff-danger p-3 text-bouff-danger">
+              {summary.unpaid_count} commande{(summary.unpaid_count ?? 0) > 1 ? "s" : ""} pas encore encaissée{(summary.unpaid_count ?? 0) > 1 ? "s" : ""} ({fcfa(summary.unpaid_fcfa ?? 0)}). Encaisse-les avant de clôturer.
+            </p>
+          )}
           {(summary.change_fcfa ?? 0) > 0 && <Row label="Monnaie rendue" value={fcfa(summary.change_fcfa ?? 0)} />}
           {(summary.edited_count ?? 0) > 0 && <Row label="Commandes modifiées" value={String(summary.edited_count)} />}
           <p className="mt-5 mb-2 font-semibold">Compte l&apos;argent du tiroir et saisis le montant</p>

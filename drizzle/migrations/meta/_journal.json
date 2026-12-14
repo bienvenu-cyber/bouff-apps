@@ -253,6 +253,13 @@
       "when": 1797246602257,
       "tag": "0035_kitchen_open_screen",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797285513226,
+      "tag": "0036_counter_pay_after_meal",
+      "breakpoints": true
     }
   ]
 }

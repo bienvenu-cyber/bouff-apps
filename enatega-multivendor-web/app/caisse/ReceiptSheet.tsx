@@ -16,7 +16,16 @@ import {
 } from "@/lib/bouff-data/receipt";
 
 // Rendu hors de l'écran de caisse : seul ce bloc sort sur l'imprimante.
-export default function ReceiptSheet({ receipts, extras }: { receipts: Receipt[]; extras: ReceiptExtras }) {
+// copies : un exemplaire par destinataire (ex. cuisine, client, caisse), imprimés à la suite.
+export default function ReceiptSheet({
+  receipts,
+  extras,
+  copies,
+}: {
+  receipts: Receipt[];
+  extras: ReceiptExtras;
+  copies?: string[];
+}) {
   const [root, setRoot] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -30,8 +39,18 @@ export default function ReceiptSheet({ receipts, extras }: { receipts: Receipt[]
   }, []);
 
   if (!root || receipts.length === 0) return null;
+  const one = (copy?: string) =>
+    receipts.length === 1 ? <SingleReceipt r={receipts[0]} extras={extras} copy={copy} /> : <GroupReceipt list={receipts} />;
   return createPortal(
-    receipts.length === 1 ? <SingleReceipt r={receipts[0]} extras={extras} /> : <GroupReceipt list={receipts} />,
+    copies?.length && receipts.length === 1 ? (
+      <>
+        {copies.map((c, i) => (
+          <div key={c} className={i > 0 ? "bouff-receipt-copy" : undefined}>{one(c)}</div>
+        ))}
+      </>
+    ) : (
+      one()
+    ),
     root,
   );
 }
@@ -78,7 +97,7 @@ function Footer({ pointsLinked }: { pointsLinked?: boolean }) {
   );
 }
 
-function SingleReceipt({ r, extras }: { r: Receipt; extras: ReceiptExtras }) {
+function SingleReceipt({ r, extras, copy }: { r: Receipt; extras: ReceiptExtras; copy?: string }) {
   const count = receiptItemCount(r);
   const paid = receiptIsPaid(r);
   const fee = r.delivery_fee_fcfa ?? 0;
@@ -92,6 +111,7 @@ function SingleReceipt({ r, extras }: { r: Receipt; extras: ReceiptExtras }) {
       <hr className="r-rule" />
       <div className="r-center">
         <div className="r-small">REÇU DE CAISSE</div>
+        {copy && <div className="r-strong">EXEMPLAIRE {copy.toUpperCase()}</div>}
         <div className="r-number">{r.order_number}</div>
         <div className="r-strong">{serviceLabel(r)}</div>
       </div>
@@ -130,7 +150,7 @@ function SingleReceipt({ r, extras }: { r: Receipt; extras: ReceiptExtras }) {
       </div>
       <div className="r-row">
         <span>{paid ? "Payé par" : "À payer"}</span>
-        <span>{paymentLabel(r.payment_method)}</span>
+        <span>{paid ? paymentLabel(r.payment_method) : "à la caisse"}</span>
       </div>
       {r.cash_received_fcfa != null && r.cash_received_fcfa > 0 && (
         <>
@@ -167,7 +187,7 @@ function GroupReceipt({ list }: { list: Receipt[] }) {
         <div key={r.order_number} className="r-order">
           <div className="r-row r-strong">
             <span>{r.order_number} · {receiptTime(r.paid_at ?? r.created_at)}</span>
-            <span>{r.status === "cancelled" ? "ANNULÉE" : paymentLabel(r.payment_method)}</span>
+            <span>{r.status === "cancelled" ? "ANNULÉE" : receiptIsPaid(r) ? paymentLabel(r.payment_method) : "À encaisser"}</span>
           </div>
           <Lines r={r} />
           <div className="r-row r-strong">
@@ -183,7 +203,7 @@ function GroupReceipt({ list }: { list: Receipt[] }) {
         <span>{receiptFcfa(t.total)}</span>
       </div>
       {t.byPayment.map((p) => (
-        <div key={p.method} className="r-row"><span>Payé par {paymentLabel(p.method)}</span><span>{receiptFcfa(p.total)}</span></div>
+        <div key={p.method} className="r-row"><span>{p.method === "unpaid" ? "À encaisser" : `Payé par ${paymentLabel(p.method)}`}</span><span>{receiptFcfa(p.total)}</span></div>
       ))}
       <hr className="r-rule" />
       <Footer />

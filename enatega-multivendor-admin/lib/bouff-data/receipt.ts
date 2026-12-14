@@ -64,6 +64,7 @@ export function paymentLabel(method: string) {
   if (method === "cash") return "Espèces";
   if (method === "mobile_money") return "Mobile Money";
   if (method === "card") return "Carte";
+  if (method === "unpaid") return "À encaisser";
   return method;
 }
 
@@ -78,8 +79,9 @@ export function receiptItemCount(r: Pick<Receipt, "items">) {
 }
 
 // Une commande est payée si l'encaissement est enregistré ou si elle a été remise.
-export function receiptIsPaid(r: Pick<Receipt, "paid_at" | "status">) {
-  return !!r.paid_at || r.status === "delivered";
+// Au comptoir, le client peut manger avant de payer : seule la date d'encaissement fait foi.
+export function receiptIsPaid(r: Pick<Receipt, "paid_at" | "status" | "source">) {
+  return !!r.paid_at || (r.status === "delivered" && r.source !== "counter");
 }
 
 export function serviceLabel(r: Pick<Receipt, "order_type" | "dine_in" | "table_label">) {
@@ -100,7 +102,10 @@ export interface ReceiptGroupTotals {
 export function receiptGroupTotals(list: Receipt[]): ReceiptGroupTotals {
   const live = list.filter((r) => r.status !== "cancelled");
   const pay = new Map<string, number>();
-  for (const r of live) pay.set(r.payment_method, (pay.get(r.payment_method) ?? 0) + r.total_fcfa);
+  for (const r of live) {
+    const key = receiptIsPaid(r) ? r.payment_method : "unpaid";
+    pay.set(key, (pay.get(key) ?? 0) + r.total_fcfa);
+  }
   return {
     total: live.reduce((s, r) => s + r.total_fcfa, 0),
     items: live.reduce((s, r) => s + receiptItemCount(r), 0),

@@ -1,3 +1,4 @@
+import { receiptIsPaid } from "./receipt";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
@@ -74,5 +75,14 @@ describe("reçu groupé", () => {
     expect(serviceLabel({ dine_in: true, table_label: "5" })).toBe("Sur place · Table 5");
     expect(serviceLabel({ dine_in: false, table_label: null })).toBe("À emporter");
     expect(serviceLabel({ order_type: "delivery", dine_in: false, table_label: null })).toBe("Livraison");
+  });
+});
+
+describe("paiement après le repas (caisse)", () => {
+  it("une commande caisse remise mais non encaissée reste à payer", () => {
+    expect(receiptIsPaid({ paid_at: null, status: "delivered", source: "counter" })).toBe(false);
+  });
+  it("une commande caisse encaissée est payée", () => {
+    expect(receiptIsPaid({ paid_at: "2026-12-14T20:00:00Z", status: "ready", source: "counter" })).toBe(true);
   });
 });

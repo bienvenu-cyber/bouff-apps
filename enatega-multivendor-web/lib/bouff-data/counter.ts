@@ -90,7 +90,8 @@ export async function counterPlaceOrder(input: {
   token: string;
   items: CounterLineInput[];
   dineIn: boolean;
-  payment: "cash" | "mobile_money";
+  // null : envoyé en cuisine sans encaisser (le client paie après avoir mangé).
+  payment: "cash" | "mobile_money" | null;
   customerName?: string;
   customerPhone?: string;
   note?: string;
@@ -101,7 +102,7 @@ export async function counterPlaceOrder(input: {
     p_token: input.token,
     p_items: input.items,
     p_dine_in: input.dineIn,
-    p_payment_method: input.payment,
+    p_payment_method: input.payment as "cash" | "mobile_money",
     p_customer_name: input.customerName || null,
     p_customer_phone: input.customerPhone || null,
     p_note: input.note || null,
@@ -114,6 +115,7 @@ export async function counterPlaceOrder(input: {
     order_number: string;
     total_fcfa: number;
     table_label: string | null;
+    paid: boolean;
     cash_received_fcfa: number | null;
     change_fcfa: number | null;
     points_linked: boolean;
@@ -142,6 +144,7 @@ export async function counterUpdateOrder(input: {
     order_id: string;
     order_number: string;
     payment_method: string;
+    paid: boolean;
     old_total_fcfa: number;
     total_fcfa: number;
     difference_fcfa: number;
@@ -165,6 +168,7 @@ export async function counterRecentOrders(token: string) {
     table_label: string | null;
     payment_method: string;
     cash_received_fcfa: number | null;
+    paid_at: string | null;
     created_at: string;
     edited_at: string | null;
     cancel_reason: string | null;
@@ -177,6 +181,23 @@ export async function counterCancelOrder(token: string, orderId: string, reason:
   if (error) throw new Error(error.message);
 }
 
+// Encaisser une ou plusieurs commandes servies (ex. toute une table) : la base vérifie le montant.
+export async function counterSettleOrders(
+  token: string,
+  orderIds: string[],
+  payment: "cash" | "mobile_money",
+  cashReceived: number | null,
+) {
+  const { data, error } = await bouffDb().rpc("counter_settle_orders", {
+    p_token: token,
+    p_order_ids: orderIds,
+    p_payment_method: payment,
+    p_cash_received: payment === "cash" ? cashReceived : null,
+  });
+  if (error) throw new Error(error.message);
+  return data as { total_fcfa: number; orders: number; change_fcfa: number | null };
+}
+
 export async function counterCompleteOrder(token: string, orderId: string) {
   const { error } = await bouffDb().rpc("counter_complete_order", { p_token: token, p_order_id: orderId });
   if (error) throw new Error(error.message);
@@ -187,6 +208,8 @@ export interface CounterDaySummary {
   orders_count: number;
   cancelled_count: number;
   edited_count?: number;
+  unpaid_count?: number;
+  unpaid_fcfa?: number;
   cash_fcfa: number;
   momo_fcfa: number;
   cash_received_fcfa?: number;

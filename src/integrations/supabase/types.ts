@@ -2929,6 +2929,15 @@ export type Database = {
       }
       counter_recent_orders: { Args: { p_token: string }; Returns: Json }
       counter_session: { Args: { p_token: string }; Returns: Json }
+      counter_settle_orders: {
+        Args: {
+          p_cash_received?: number
+          p_order_ids: string[]
+          p_payment_method: Database["public"]["Enums"]["payment_method"]
+          p_token: string
+        }
+        Returns: Json
+      }
       counter_update_order: {
         Args: {
           p_dine_in: boolean

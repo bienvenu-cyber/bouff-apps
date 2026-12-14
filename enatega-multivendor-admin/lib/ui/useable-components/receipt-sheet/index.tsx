@@ -131,7 +131,7 @@ function SingleReceipt({ r, extras }: { r: Receipt; extras: ReceiptExtras }) {
       </div>
       <div className="r-row">
         <span>{paid ? "Payé par" : "À payer"}</span>
-        <span>{paymentLabel(r.payment_method)}</span>
+        <span>{paid ? paymentLabel(r.payment_method) : "à la caisse"}</span>
       </div>
       {r.cash_received_fcfa != null && r.cash_received_fcfa > 0 && (
         <>
@@ -168,7 +168,7 @@ function GroupReceipt({ list }: { list: Receipt[] }) {
         <div key={r.order_number} className="r-order">
           <div className="r-row r-strong">
             <span>{r.order_number} · {receiptTime(r.paid_at ?? r.created_at)}</span>
-            <span>{r.status === "cancelled" ? "ANNULÉE" : paymentLabel(r.payment_method)}</span>
+            <span>{r.status === "cancelled" ? "ANNULÉE" : receiptIsPaid(r) ? paymentLabel(r.payment_method) : "À encaisser"}</span>
           </div>
           <Lines r={r} />
           <div className="r-row r-strong">
@@ -184,7 +184,7 @@ function GroupReceipt({ list }: { list: Receipt[] }) {
         <span>{receiptFcfa(t.total)}</span>
       </div>
       {t.byPayment.map((p) => (
-        <div key={p.method} className="r-row"><span>Payé par {paymentLabel(p.method)}</span><span>{receiptFcfa(p.total)}</span></div>
+        <div key={p.method} className="r-row"><span>{p.method === "unpaid" ? "À encaisser" : `Payé par ${paymentLabel(p.method)}`}</span><span>{receiptFcfa(p.total)}</span></div>
       ))}
       <hr className="r-rule" />
       <Footer />
