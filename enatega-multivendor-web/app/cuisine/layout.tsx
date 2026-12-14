@@ -1,4 +1,5 @@
 import '../(localized)/global.css';
+import "../caisse/receipt.css";
 export const metadata = {
   title:'Cuisine BOUFF — Commandes en direct',
   description:'Espace cuisine BOUFF : réception et préparation des commandes du restaurant.',

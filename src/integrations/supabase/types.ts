@@ -3129,6 +3129,14 @@ export type Database = {
         }
         Returns: Json
       }
+      kitchen_open_receipt: {
+        Args: { p_order_id: string; p_slug?: string }
+        Returns: Json
+      }
+      kitchen_open_refuse: {
+        Args: { p_order_id: string; p_reason?: string; p_slug?: string }
+        Returns: string
+      }
       list_order_messages: {
         Args: { p_order: string; p_phone?: string }
         Returns: {

@@ -260,6 +260,13 @@
       "when": 1797285513226,
       "tag": "0036_counter_pay_after_meal",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797291104889,
+      "tag": "0037_kitchen_open_refuse_print",
+      "breakpoints": true
     }
   ]
 }

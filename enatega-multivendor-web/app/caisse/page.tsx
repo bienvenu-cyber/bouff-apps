@@ -75,9 +75,7 @@ type RecentRow = Awaited<ReturnType<typeof counterRecentOrders>>[number];
 // Onglets calculés depuis la carte : toute nouvelle catégorie, tout nouveau plat ou
 // combo ajouté dans l'admin apparaît ici sans toucher au code.
 const COMBOS_TAB = "__combos";
-const AUTOPRINT_KEY = "bouff/counter-autoprint";
 // Chaque commande envoyée sort en 3 exemplaires : cuisine, client, caisse.
-const TICKET_COPIES = ["Cuisine", "Client", "Caisse"];
 const COMBO_KIND = "combo";
 
 function buildLine(item: BouffItem, variant: BouffVariant | null, optionIds: string[]) {
@@ -308,14 +306,6 @@ function Register({
   const [printJob, setPrintJob] = useState<{ receipts: Receipt[]; extras: ReceiptExtras; copies?: string[]; at: number } | null>(null);
   const [printing, setPrinting] = useState(false);
   const [printError, setPrintError] = useState<string | null>(null);
-  const [autoPrint, setAutoPrint] = useState(false);
-  useEffect(() => {
-    setAutoPrint(window.localStorage.getItem(AUTOPRINT_KEY) === "1");
-  }, []);
-  const toggleAutoPrint = (on: boolean) => {
-    setAutoPrint(on);
-    window.localStorage.setItem(AUTOPRINT_KEY, on ? "1" : "0");
-  };
 
   // Le reçu est toujours relu depuis la base : prix et numéro exacts, même en réimpression.
   const printReceipt = async (orderIds: string | string[], extras: ReceiptExtras = {}, copies?: string[]) => {
@@ -523,7 +513,6 @@ function Register({
         edit: res.paid ? { ...settle, payment: res.payment_method } : undefined,
       });
       setPrintError(null);
-      if (autoPrint) void printReceipt(res.order_id, {}, TICKET_COPIES);
       setTicketOpen(false);
       reset();
     } catch (e) {
@@ -565,7 +554,6 @@ function Register({
         change: res.change_fcfa,
       });
       setPrintError(null);
-      if (autoPrint) void printReceipt(res.order_id, { pointsLinked: res.points_linked }, TICKET_COPIES);
       setTicketOpen(false);
       reset();
     } catch (e) {
@@ -934,22 +922,7 @@ function Register({
           </p>
           {done.points && <p className="mt-2 text-center text-bouff-success">Points BOUFF ajoutés à son compte à la remise.</p>}
           {printError && <p className="mt-4 text-center text-bouff-danger">{printError}</p>}
-          <button
-            onClick={() => void printReceipt(done.orderId, { pointsLinked: done.points }, TICKET_COPIES)}
-            disabled={printing}
-            className="mt-6 w-full rounded-bouff-md border-2 border-bouff-primary py-4 text-xl font-bold text-bouff-primary disabled:opacity-40"
-          >
-            {printing ? "Préparation des tickets…" : "Imprimer les 3 tickets (cuisine, client, caisse)"}
-          </button>
-          <label className="mt-3 flex cursor-pointer items-center justify-center gap-3 text-bouff-text-muted">
-            <input
-              type="checkbox"
-              checked={autoPrint}
-              onChange={(e) => toggleAutoPrint(e.target.checked)}
-              className="h-5 w-5 accent-bouff-primary"
-            />
-            Imprimer automatiquement après chaque vente
-          </label>
+          <p className="mt-4 text-center text-bouff-text-muted">Les tickets Cuisine et Caisse s’impriment sur l’écran cuisine.</p>
           <button onClick={() => setDone(null)} className="mt-4 w-full rounded-bouff-md bg-bouff-primary py-4 text-xl font-bold text-bouff-on-primary">
             Client suivant
           </button>

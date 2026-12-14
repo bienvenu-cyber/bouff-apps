@@ -44,3 +44,13 @@ export async function prepareKitchenOrder(order:KitchenOrder,minutes:number) {
   const {error}=await kitchenDb().rpc('kitchen_open_advance',{p_order_id:order.id,p_minutes:minutes});
   if(error) throw new Error(error.message);
 }
+export async function refuseKitchenOrder(order:KitchenOrder,reason:string) {
+  if(order.status!=='received') throw new Error('Commande déjà acceptée : elle ne peut plus être refusée.');
+  const {error}=await kitchenDb().rpc('kitchen_open_refuse',{p_order_id:order.id,p_reason:reason||null});
+  if(error) throw new Error(error.message);
+}
+export async function kitchenReceipt(orderId:string) {
+  const {data,error}=await kitchenDb().rpc('kitchen_open_receipt',{p_order_id:orderId});
+  if(error||!data) throw new Error('Ticket non imprimé. Vérifiez la connexion.');
+  return data as unknown as import('./receipt').Receipt;
+}
