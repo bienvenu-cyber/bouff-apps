@@ -10,6 +10,7 @@ import { useUserContext } from '@/lib/hooks/useUser';
 // Constants and Utils
 import { ROUTES } from '@/lib/utils/constants';
 import { getAccessToken } from '@/lib/utils/methods/auth';
+import { adminEntryRoute } from '@/lib/bouff-data/admin-entry';
 
 const SUPER_ADMIN_GUARD = <T extends object>(
   Component: React.ComponentType<T>
@@ -43,9 +44,16 @@ const SUPER_ADMIN_GUARD = <T extends object>(
         return;
       }
       if (!loading && isSessionVerified && !isAllowed) {
-        router.replace('/forbidden');
+        // /home is also a bookmarked entry point for restaurant managers.
+        // Other super-admin pages remain forbidden to them.
+        if (pathname === '/home' && (user?.userType === 'RESTAURANT' || user?.userType === 'VENDOR')) {
+          const destination = adminEntryRoute({ loading, isSessionVerified, userType: user.userType });
+          if (destination) router.replace(destination);
+        } else {
+          router.replace('/forbidden');
+        }
       }
-    }, [hasSessionToken, isAllowed, isSessionVerified, loading, router]);
+    }, [hasSessionToken, isAllowed, isSessionVerified, loading, pathname, router, user?.userType]);
 
     if (loading) {
       return <CustomLoader />;

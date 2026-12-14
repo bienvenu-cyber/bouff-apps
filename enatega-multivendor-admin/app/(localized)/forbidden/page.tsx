@@ -14,8 +14,8 @@ const Forbidden = () => {
         Forbidden
       </div>
       <CustomButton
-        onClick={() => router.back()}
-        label="Go Back"
+        onClick={() => router.replace('/')}
+        label="Retour à mon espace"
         className="bg-black text-white px-5 py-2"
       />
     </main>
