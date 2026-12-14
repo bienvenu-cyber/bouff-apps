@@ -267,6 +267,13 @@
       "when": 1797291104889,
       "tag": "0037_kitchen_open_refuse_print",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797291609361,
+      "tag": "0038_kitchen_refuse_reason_required",
+      "breakpoints": true
     }
   ]
 }

@@ -45,6 +45,7 @@ export async function prepareKitchenOrder(order:KitchenOrder,minutes:number) {
   if(error) throw new Error(error.message);
 }
 export async function refuseKitchenOrder(order:KitchenOrder,reason:string) {
+  if(reason.trim().length<3) throw new Error('Indique la raison du refus.');
   if(order.status!=='received') throw new Error('Commande déjà acceptée : elle ne peut plus être refusée.');
   const {error}=await kitchenDb().rpc('kitchen_open_refuse',{p_order_id:order.id,p_reason:reason||null});
   if(error) throw new Error(error.message);

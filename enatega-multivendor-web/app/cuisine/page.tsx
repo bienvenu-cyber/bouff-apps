@@ -75,7 +75,7 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
     try{setPrintJob({receipt:await kitchenReceipt(order.id),at:Date.now()})}catch(e){setError((e as Error).message)}finally{setBusy(null)}
   }
   async function refuse(){
-    if(!refusing||busy)return;setBusy(refusing.id);setError('');
+    if(!refusing||busy)return;if(reason.trim().length<3){setError('Indique la raison du refus.');return}setBusy(refusing.id);setError('');
     try{await refuseKitchenOrder(refusing,reason.trim());setRefusing(null);setReason('');await refresh()}catch(e){setError((e as Error).message);await refresh()}finally{setBusy(null)}
   }
   return <main className="min-h-screen">
@@ -109,8 +109,8 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
     {refusing&&<div role="dialog" aria-label="Refuser la commande" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"><div className="w-full max-w-md rounded-bouff-md border border-bouff-line bg-bouff-surface p-5">
       <h2 className="text-xl font-bold">Refuser {refusing.order_number} ?</h2>
       <p className="mt-2 text-bouff-text-muted">La commande sera annulée. Préviens la caisse.</p>
-      <label className="mt-4 block">Motif (facultatif)<input aria-label="Motif" value={reason} maxLength={150} onChange={e=>setReason(e.target.value)} placeholder="Ex. produit épuisé" className="mt-1 w-full rounded-bouff-md border border-bouff-line bg-bouff-background p-3"/></label>
-      <div className="mt-5 grid grid-cols-2 gap-3"><Button label="Retour" disabled={busy!==null} onClick={()=>setRefusing(null)} className={`justify-center ${actionClass}`}/><Button label="Confirmer le refus" loading={busy===refusing.id} disabled={busy!==null} onClick={()=>void refuse()} className="justify-center rounded-bouff-md bg-bouff-danger p-3 font-semibold text-white"/></div>
+      <label className="mt-4 block">Raison du refus *<input aria-label="Raison du refus" required value={reason} maxLength={150} onChange={e=>setReason(e.target.value)} placeholder="Ex. produit épuisé" className="mt-1 w-full rounded-bouff-md border border-bouff-line bg-bouff-background p-3"/></label>
+      <div className="mt-5 grid grid-cols-2 gap-3"><Button label="Retour" disabled={busy!==null} onClick={()=>setRefusing(null)} className={`justify-center ${actionClass}`}/><Button label="Confirmer le refus" loading={busy===refusing.id} disabled={busy!==null||reason.trim().length<3} onClick={()=>void refuse()} className="justify-center rounded-bouff-md bg-bouff-danger p-3 font-semibold text-white"/></div>
     </div></div>}
     {printJob&&<ReceiptSheet key={printJob.at} receipts={[printJob.receipt]} extras={{}} copies={['Cuisine','Caisse']}/>}
     {count>50&&<footer className="flex items-center justify-center gap-4 p-5"><Button label="Précédent" disabled={!page} onClick={()=>{setPage(page-1);setRows([])}} className={actionClass}/><span>{page+1} / {Math.ceil(count/50)}</span><Button label="Suivant" disabled={(page+1)*50>=count} onClick={()=>{setPage(page+1);setRows([])}} className={actionClass}/></footer>}
