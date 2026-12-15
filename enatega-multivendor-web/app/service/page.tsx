@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { loadMenu, type BouffItem, type BouffMenu, type BouffVariant } from "@/lib/bouff-data/catalog";
 import {
   checkCounterSession,
@@ -137,6 +137,7 @@ function Register({
   const [menu, setMenu] = useState<BouffMenu | null>(null);
   const [menuError, setMenuError] = useState<string | null>(null);
   const [category, setCategory] = useState<string | null>(null);
+  const categoriesRef = useRef<HTMLDivElement>(null);
   const [lines, setLines] = useState<TicketLine[]>([]);
   const [picking, setPicking] = useState<{ item: BouffItem; kind?: string } | null>(null);
   const [restored, setRestored] = useState(false);
@@ -250,10 +251,17 @@ function Register({
   const tabs = useMemo(() => {
     if (!menu) return [];
     const comboItems = menu.items.filter((i) => !i.isOutOfStock && i.variations.some((v) => v.kind === COMBO_KIND && !v.isOutOfStock));
+    const priority = ["Nos combos", "Smash Burger", "Kebab", "Tacos", "Shawarma", "Poulet KFC", "Panini Melt", "Frites", "Boissons"];
     return [
       { id: COMBOS_TAB, name: "Nos combos", items: comboItems },
       ...menu.categories.map((c) => ({ id: c.id, name: c.name, items: c.items.filter(i => counterVariants(i).length > 0) })),
-    ].filter((t) => t.items.length);
+    ].filter((t) => t.items.length).sort((a, b) => {
+      const rank = (name: string) => {
+        const index = priority.indexOf(name);
+        return index < 0 ? priority.length : index;
+      };
+      return rank(a.name) - rank(b.name);
+    });
   }, [menu]);
 
   useEffect(() => {
@@ -469,18 +477,36 @@ function Register({
       <div className="flex min-h-0 flex-1 flex-col md:flex-row">
         {/* Produits */}
         <section className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <nav className="flex max-h-[40dvh] shrink-0 flex-wrap gap-2 overflow-y-auto border-b border-bouff-line px-3 py-3 sm:px-4">
-            {tabs.map((c) => (
+          <nav aria-label="Rubriques du menu" className="shrink-0 border-b border-bouff-line px-3 py-2 sm:px-4">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="text-sm text-bouff-text-muted">Faites défiler les rubriques</span>
+              <div className="flex gap-2">
+                <button type="button" aria-label="Rubriques précédentes" onClick={() => categoriesRef.current?.scrollBy({ left: -Math.round(categoriesRef.current.clientWidth * 0.75), behavior: "instant" })} className="h-10 w-10 rounded-full border border-bouff-line bg-bouff-surface-raised text-xl">‹</button>
+                <button type="button" aria-label="Rubriques suivantes" onClick={() => categoriesRef.current?.scrollBy({ left: Math.round(categoriesRef.current.clientWidth * 0.75), behavior: "instant" })} className="h-10 w-10 rounded-full border border-bouff-line bg-bouff-surface-raised text-xl">›</button>
+              </div>
+            </div>
+            <div ref={categoriesRef} data-testid="menu-categories" className="grid grid-flow-col grid-rows-2 auto-cols-max gap-2 overflow-x-auto overscroll-x-contain pb-2">
+              {tabs.map((c) => (
                 <button
                   key={c.id}
+                  aria-pressed={c.id === category}
                   onClick={() => setCategory(c.id)}
-                  className={`whitespace-nowrap rounded-full px-4 py-2 text-base font-semibold lg:px-5 lg:text-lg ${
+                  onFocus={(event) => {
+                    const container = categoriesRef.current;
+                    if (!container) return;
+                    const button = event.currentTarget;
+                    const left = button.offsetLeft - container.offsetLeft;
+                    if (left < container.scrollLeft) container.scrollLeft = left;
+                    else if (left + button.offsetWidth > container.scrollLeft + container.clientWidth) container.scrollLeft = left + button.offsetWidth - container.clientWidth;
+                  }}
+                  className={`min-h-11 whitespace-nowrap rounded-full px-4 py-2 text-base font-semibold lg:px-5 lg:text-lg ${
                     c.id === category ? "bg-bouff-primary text-bouff-on-primary" : "bg-bouff-surface-raised"
                   }`}
                 >
                   {c.name}
                 </button>
               ))}
+            </div>
           </nav>
           <div className="grid flex-1 auto-rows-min grid-cols-2 gap-3 overflow-y-auto p-3 sm:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] sm:gap-4 sm:p-5 xl:grid-cols-[repeat(auto-fill,minmax(220px,1fr))]">
             {items.map((item) => {
