@@ -1455,6 +1455,7 @@ export type Database = {
           cancelled_by_cashier_id: string | null
           cash_received_fcfa: number | null
           cashier_id: string | null
+          closure_id: string | null
           commission_fcfa: number
           coupon_code: string | null
           coupon_id: string | null
@@ -1504,6 +1505,7 @@ export type Database = {
           cancelled_by_cashier_id?: string | null
           cash_received_fcfa?: number | null
           cashier_id?: string | null
+          closure_id?: string | null
           commission_fcfa?: number
           coupon_code?: string | null
           coupon_id?: string | null
@@ -1552,6 +1554,7 @@ export type Database = {
           cancelled_by_cashier_id?: string | null
           cash_received_fcfa?: number | null
           cashier_id?: string | null
+          closure_id?: string | null
           commission_fcfa?: number
           coupon_code?: string | null
           coupon_id?: string | null
@@ -1605,6 +1608,13 @@ export type Database = {
             columns: ["cashier_id"]
             isOneToOne: false
             referencedRelation: "cashiers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_closure_id_fkey"
+            columns: ["closure_id"]
+            isOneToOne: false
+            referencedRelation: "cashier_closures"
             referencedColumns: ["id"]
           },
           {
@@ -2550,6 +2560,7 @@ export type Database = {
           cancelled_by_cashier_id: string | null
           cash_received_fcfa: number | null
           cashier_id: string | null
+          closure_id: string | null
           commission_fcfa: number
           coupon_code: string | null
           coupon_id: string | null
@@ -2761,6 +2772,7 @@ export type Database = {
           cancelled_by_cashier_id: string | null
           cash_received_fcfa: number | null
           cashier_id: string | null
+          closure_id: string | null
           commission_fcfa: number
           coupon_code: string | null
           coupon_id: string | null
@@ -2839,6 +2851,7 @@ export type Database = {
           cancelled_by_cashier_id: string | null
           cash_received_fcfa: number | null
           cashier_id: string | null
+          closure_id: string | null
           commission_fcfa: number
           coupon_code: string | null
           coupon_id: string | null
@@ -2938,7 +2951,16 @@ export type Database = {
         }
         Returns: Json
       }
-      counter_unpaid_orders: { Args: { p_token: string }; Returns: Json }
+      counter_till_close: {
+        Args: {
+          p_cash_counted: number
+          p_momo: number
+          p_note?: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      counter_till_summary: { Args: { p_token: string }; Returns: Json }
       counter_update_order: {
         Args: {
           p_dine_in: boolean
@@ -3313,6 +3335,7 @@ export type Database = {
           cancelled_by_cashier_id: string | null
           cash_received_fcfa: number | null
           cashier_id: string | null
+          closure_id: string | null
           commission_fcfa: number
           coupon_code: string | null
           coupon_id: string | null

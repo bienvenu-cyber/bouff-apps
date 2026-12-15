@@ -281,6 +281,20 @@
       "when": 1797356014253,
       "tag": "0039_counter_unpaid_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797356765701,
+      "tag": "0040_till_closure_by_cashier",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797356857869,
+      "tag": "0041_till_floor_first_closure",
+      "breakpoints": true
     }
   ]
 }

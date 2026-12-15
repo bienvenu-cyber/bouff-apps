@@ -2,7 +2,7 @@ import React from "react";
 
 const UPDATED = "9 décembre 2026";
 const sections: { title: string; body: React.ReactNode }[] = [
-  { title: "Qui sommes-nous", body: <p>BOUFF est un restaurant fast-food situé en face de Ecobank Tranza, à Parakou (Bénin), exploité par SILKORP SARL. Cette politique s’applique à l’appli BOUFF (Android), au site bouff-apps.vercel.app et à l’appli BOUFF Cuisine utilisée par notre équipe.</p> },
+  { title: "Qui sommes-nous", body: <p>BOUFF est un restaurant fast-food situé route de Tranza, face ancien SBEE, à Parakou (Bénin), exploité par SILKORP SARL. Cette politique s’applique à l’appli BOUFF (Android), au site bouff-apps.vercel.app et à l’appli BOUFF Cuisine utilisée par notre équipe.</p> },
   { title: "Données que nous collectons", body: <ul className="list-disc pl-6 space-y-1">
     <li><b>Compte :</b> nom, e-mail, numéro de téléphone et identifiant de compte. Notre service d’authentification gère la connexion par mot de passe ou via Google lorsqu’elle est disponible.</li>
     <li><b>Commandes :</b> plats choisis, montants, mode de paiement, historique, notes pour la cuisine ou le livreur, avis et messages liés à la commande.</li>
@@ -29,7 +29,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
   { title: "Sécurité et conservation", body: <p>Les données sont chiffrées pendant leur transfert et l’accès aux données chez BOUFF est limité à l’équipe concernée. Les données de votre compte sont conservées dans nos systèmes tant qu’il est actif. Après suppression, les données comptables des commandes sont gardées le temps exigé par la loi, sans lien avec votre identité.</p> },
   { title: "Vos droits", body: <p>Vous pouvez consulter, corriger ou supprimer vos données, et retirer votre accord aux offres à tout moment. Pour supprimer votre compte, utilisez le menu <b>Profil → Supprimer le compte</b> dans l’appli ou notre <a className="text-orange-500 underline" href="/suppression-compte">formulaire de suppression</a>. Ce formulaire permet aussi de demander la suppression de certaines données tout en conservant votre compte. Nous traitons chaque demande sous 30 jours.</p> },
   { title: "Enfants", body: <p>Nos services s’adressent aux personnes de 18 ans et plus.</p> },
-  { title: "Contact", body: <p>SILKORP SARL – BOUFF, en face de Ecobank Tranza, Parakou, Bénin.<br />E-mail : <a className="text-orange-500 underline" href="mailto:bienvenu082003@gmail.com">bienvenu082003@gmail.com</a> · Téléphone : <a className="text-orange-500 underline" href="tel:+2290165409059">+229 01 65 40 90 59</a></p> },
+  { title: "Contact", body: <p>SILKORP SARL – BOUFF, route de Tranza, face ancien SBEE, Parakou, Bénin.<br />E-mail : <a className="text-orange-500 underline" href="mailto:bienvenu082003@gmail.com">bienvenu082003@gmail.com</a> · Téléphone : <a className="text-orange-500 underline" href="tel:+2290165409059">+229 01 65 40 90 59</a></p> },
 ];
 
 export default function Privacy() {

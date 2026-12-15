@@ -8,8 +8,6 @@ import {
   counterLogout,
   counterCancelOrder,
   counterCompleteOrder,
-  counterCloseDay,
-  counterDaySummary,
   counterOrderReceipt,
   counterOrderReceipts,
   counterPlaceOrder,
@@ -18,7 +16,6 @@ import {
   counterUpdateOrder,
   isSessionError,
   readCounterSession,
-  type CounterDaySummary,
 } from "@/lib/bouff-data/counter";
 import type { Receipt, ReceiptExtras } from "@/lib/bouff-data/receipt";
 import { canEditCounterOrder, cashSuggestions, editSettlement, normalizeTable, type EditSettlement } from "@/lib/bouff-data/till";
@@ -201,7 +198,6 @@ function Register({
     };
   }, [printJob]);
   const [showRecent, setShowRecent] = useState(false);
-  const [showClose, setShowClose] = useState(false);
   const [ticketOpen, setTicketOpen] = useState(false);
   useEffect(() => {
     if (!lines.length) setTicketOpen(false);
@@ -463,9 +459,6 @@ function Register({
         <div className="flex shrink-0 gap-2">
           <button onClick={() => setShowRecent(true)} className="rounded-bouff-md border border-bouff-line px-4 py-2">
             <span className="xl:hidden">Ventes</span><span className="hidden xl:inline">Commandes du jour</span>
-          </button>
-          <button onClick={() => setShowClose(true)} className="rounded-bouff-md border border-bouff-primary px-4 py-2 text-bouff-primary">
-            <span className="xl:hidden">Clôture</span><span className="hidden xl:inline">Clôturer ma caisse</span>
           </button>
           <button onClick={onLogout} className="rounded-bouff-md border border-bouff-line px-4 py-2 text-bouff-text-muted">
             <span className="xl:hidden">Changer</span><span className="hidden xl:inline">Changer d&apos;hôtesse</span>
@@ -785,7 +778,7 @@ function Register({
           </p>
           {done.points && <p className="mt-2 text-center text-bouff-success">Points BOUFF ajoutés à son compte à la remise.</p>}
           {printError && <p className="mt-4 text-center text-bouff-danger">{printError}</p>}
-          <p className="mt-4 text-center text-bouff-text-muted">Les tickets Cuisine et Caisse s’impriment à la caisse quand la commande est acceptée.</p>
+          <p className="mt-4 text-center text-bouff-text-muted">Les 3 tickets (Cuisine, Client, Caisse) s’impriment à la caisse quand la commande est acceptée.</p>
           <button onClick={() => setDone(null)} className="mt-4 w-full rounded-bouff-md bg-bouff-primary py-4 text-xl font-bold text-bouff-on-primary">
             Client suivant
           </button>
@@ -812,7 +805,6 @@ function Register({
         />
       )}
       {printJob && <ReceiptSheet key={printJob.at} receipts={printJob.receipts} extras={printJob.extras} copies={printJob.copies} />}
-      {showClose && <CloseDay token={session.token} name={session.name} onClose={() => setShowClose(false)} onExpired={onExpired} />}
     </div>
   );
 }
@@ -1196,7 +1188,7 @@ function RecentOrders({
             <p className="text-sm text-bouff-text-muted">
               {new Date(r.created_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })} ·{" "}
               {r.dine_in ? (r.table_label ? `Table ${r.table_label}` : "Sur place") : "À emporter"} ·{" "}
-              {r.status === "cancelled" ? (r.payment_method === "mobile_money" ? "MoMo" : "Espèces") : !r.paid_at ? <span className="font-semibold text-bouff-danger">À encaisser</span> : r.payment_method === "mobile_money" ? "MoMo" : "Espèces"}
+              {r.status === "cancelled" ? (r.payment_method === "mobile_money" ? "MoMo" : "Espèces") : !r.paid_at ? <span className="text-bouff-text-muted">Paiement à la caisse</span> : r.payment_method === "mobile_money" ? "MoMo" : "Espèces"}
               {r.edited_at ? " · modifiée" : ""}
             </p>
             {r.status === "cancelled" && r.cancel_reason && <p className="text-sm text-bouff-danger">{r.cancel_reason}</p>}
@@ -1276,144 +1268,3 @@ function RecentOrders({
   );
 }
 
-function CloseDay({ token, name, onClose, onExpired }: { token: string; name: string; onClose: () => void; onExpired: () => void }) {
-  const [summary, setSummary] = useState<CounterDaySummary | null>(null);
-  const [counted, setCounted] = useState("");
-  const [note, setNote] = useState("");
-  const [result, setResult] = useState<CounterDaySummary | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [settled, setSettled] = useState(false);
-  const liveGap = summary && counted !== "" ? Number(counted) - summary.cash_fcfa : null;
-
-  useEffect(() => {
-    counterDaySummary(token)
-      .then(setSummary)
-      .catch((e) => (isSessionError(e) ? onExpired() : setError(e.message)));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
-
-  const submit = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const fix =
-        liveGap && settled
-          ? liveGap < 0
-            ? `Manque de ${fcfa(-liveGap)} remboursé par l'hôtesse.`
-            : `Surplus de ${fcfa(liveGap)} retiré du tiroir.`
-          : "";
-      setResult(await counterCloseDay(token, Number(counted), [fix, note.trim()].filter(Boolean).join(" ")));
-    } catch (e) {
-      if (isSessionError(e)) onExpired();
-      else setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  if (result) {
-    const gap = result.gap_fcfa ?? 0;
-    return (
-      <Modal onClose={onClose}>
-        <p className="mb-4 text-center text-2xl font-semibold">Caisse clôturée · {name}</p>
-        <Row label="Ventes" value={String(result.orders_count)} />
-        <Row label="Espèces attendues" value={fcfa(result.cash_fcfa)} />
-        <Row label="Espèces comptées" value={fcfa(result.cash_counted_fcfa ?? 0)} />
-        <Row label="MoMo" value={fcfa(result.momo_fcfa)} />
-        <p className={`my-5 text-center font-bouff-display text-4xl ${gap === 0 ? "text-bouff-success" : "text-bouff-danger"}`}>
-          {gap === 0 ? "Caisse juste" : gap > 0 ? `Surplus ${fcfa(gap)}` : `Manque ${fcfa(-gap)}`}
-        </p>
-        <button onClick={onClose} className="w-full rounded-bouff-md bg-bouff-primary py-4 text-xl font-bold text-bouff-on-primary">
-          Terminer
-        </button>
-      </Modal>
-    );
-  }
-
-  return (
-    <Modal onClose={() => !busy && onClose()}>
-      <p className="mb-1 text-2xl font-semibold">Clôturer ma caisse</p>
-      {summary && (
-        <p className="mb-4 text-sm text-bouff-text-muted">
-          Depuis {new Date(summary.period_start).toLocaleString("fr-FR", { weekday: "long", hour: "2-digit", minute: "2-digit" })}
-        </p>
-      )}
-      {!summary && !error && <p className="text-bouff-text-muted">Chargement…</p>}
-      {summary && (
-        <>
-          <Row label="Ventes" value={String(summary.orders_count)} />
-          <Row label="Annulées" value={String(summary.cancelled_count)} />
-          <Row label="MoMo" value={fcfa(summary.momo_fcfa)} />
-          <Row label="Espèces attendues" value={fcfa(summary.cash_fcfa)} />
-          {(summary.unpaid_count ?? 0) > 0 && (
-            <p className="mt-3 rounded-bouff-md border border-bouff-danger p-3 text-bouff-danger">
-              {summary.unpaid_count} commande{(summary.unpaid_count ?? 0) > 1 ? "s" : ""} pas encore encaissée{(summary.unpaid_count ?? 0) > 1 ? "s" : ""} ({fcfa(summary.unpaid_fcfa ?? 0)}). Encaisse-les avant de clôturer.
-            </p>
-          )}
-          {(summary.change_fcfa ?? 0) > 0 && <Row label="Monnaie rendue" value={fcfa(summary.change_fcfa ?? 0)} />}
-          {(summary.edited_count ?? 0) > 0 && <Row label="Commandes modifiées" value={String(summary.edited_count)} />}
-          <p className="mt-5 mb-2 font-semibold">Compte l&apos;argent du tiroir et saisis le montant</p>
-          <input
-            value={counted}
-            onChange={(e) => {
-              setCounted(e.target.value.replace(/\D/g, ""));
-              setSettled(false);
-            }}
-            inputMode="numeric"
-            placeholder="Espèces comptées (F)"
-            className="w-full rounded-bouff-md border border-bouff-line bg-bouff-background px-3 py-3 text-2xl text-bouff-text placeholder:text-base placeholder:text-bouff-text-muted placeholder:opacity-100"
-          />
-          {liveGap !== null && (
-            <p className={`mt-3 text-center font-bouff-display text-3xl ${liveGap === 0 ? "text-bouff-success" : "text-bouff-danger"}`}>
-              {liveGap === 0 ? "Caisse juste" : liveGap < 0 ? `Il manque ${fcfa(-liveGap)}` : `Surplus de ${fcfa(liveGap)}`}
-            </p>
-          )}
-          {liveGap !== null && liveGap !== 0 && (
-            <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-bouff-md border border-bouff-line bg-bouff-surface-raised p-3">
-              <input
-                type="checkbox"
-                checked={settled}
-                onChange={(e) => setSettled(e.target.checked)}
-                className="mt-1 h-6 w-6 shrink-0 accent-bouff-primary"
-              />
-              <span className="text-bouff-text">
-                {liveGap < 0
-                  ? `Je confirme avoir remboursé les ${fcfa(-liveGap)} manquants : le tiroir contient maintenant ${fcfa(summary.cash_fcfa)}.`
-                  : `Je confirme avoir retiré et remis le surplus de ${fcfa(liveGap)} : le tiroir contient maintenant ${fcfa(summary.cash_fcfa)}.`}
-              </span>
-            </label>
-          )}
-          <input
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Remarque (facultatif)"
-            className="mt-2 w-full rounded-bouff-md border border-bouff-line bg-bouff-background px-3 py-2 text-bouff-text placeholder:text-bouff-text-muted placeholder:opacity-100"
-          />
-        </>
-      )}
-      {error && <p className="mt-3 text-bouff-danger">{error}</p>}
-      <div className="mt-5 grid grid-cols-2 gap-3">
-        <button onClick={onClose} disabled={busy} className="rounded-bouff-md bg-bouff-surface-raised py-4 text-lg">
-          Retour
-        </button>
-        <button
-          onClick={submit}
-          disabled={busy || !summary || counted === "" || (liveGap !== null && liveGap !== 0 && !settled)}
-          className="rounded-bouff-md bg-bouff-primary py-4 text-lg font-bold text-bouff-on-primary disabled:opacity-40"
-        >
-          {busy ? "Envoi…" : "Clôturer"}
-        </button>
-      </div>
-    </Modal>
-  );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex justify-between border-b border-bouff-line py-2 text-lg">
-      <span className="text-bouff-text-muted">{label}</span>
-      <span className="font-semibold">{value}</span>
-    </div>
-  );
-}

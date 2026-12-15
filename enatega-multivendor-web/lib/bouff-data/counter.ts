@@ -176,22 +176,41 @@ export async function counterRecentOrders(token: string) {
   }>;
 }
 
-export interface CounterUnpaidOrder {
-  id: string;
-  order_number: string;
-  status: string;
-  total_fcfa: number;
-  dine_in: boolean;
-  table_label: string | null;
-  created_at: string;
-  lines: CounterOrderLine[];
+export interface TillSummary {
+  period_start: string;
+  orders_count: number;
+  sales_fcfa: number;
+  cancelled_count: number;
+  pending_count: number;
 }
 
-// Commandes servies ou en cours qui ne sont pas encore encaissées (écran Caisse).
-export async function counterUnpaidOrders(token: string) {
-  const { data, error } = await bouffDb().rpc("counter_unpaid_orders", { p_token: token });
+export interface TillClosure {
+  orders_count: number;
+  cancelled_count: number;
+  sales_fcfa: number;
+  cash_counted_fcfa: number;
+  momo_fcfa: number;
+  gap_fcfa: number;
+  cashier_name: string;
+}
+
+// Point de caisse du restaurant : toutes les ventes du comptoir pas encore clôturées.
+export async function counterTillSummary(token: string) {
+  const { data, error } = await bouffDb().rpc("counter_till_summary", { p_token: token });
   if (error) throw new Error(error.message);
-  return (data ?? []) as CounterUnpaidOrder[];
+  return data as TillSummary;
+}
+
+// Clôture par le caissier : espèces comptées + MoMo reçu, l'écart est calculé par la base.
+export async function counterTillClose(token: string, cashCounted: number, momo: number, note?: string) {
+  const { data, error } = await bouffDb().rpc("counter_till_close", {
+    p_token: token,
+    p_cash_counted: cashCounted,
+    p_momo: momo,
+    p_note: note || null,
+  });
+  if (error) throw new Error(error.message);
+  return data as TillClosure;
 }
 
 export async function counterCancelOrder(token: string, orderId: string, reason: string) {

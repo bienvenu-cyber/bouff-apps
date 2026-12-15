@@ -2,12 +2,12 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import Button from '@/lib/ui/useable-components/button';
 import ReceiptSheet from '../service/ReceiptSheet';
-import Payments from './Payments';
+import Closure from './Closure';
 import type {Receipt} from '@/lib/bouff-data/receipt';
 import {kitchenOrders,prepareKitchenOrder,refuseKitchenOrder,kitchenReceipt,type KitchenOrder,type KitchenStatus} from '@/lib/bouff-data/kitchen';
 
 const labels:Record<KitchenStatus,string>={received:'À préparer',in_kitchen:'En préparation',ready:'Prêtes'};
-const TICKETS=['Cuisine','Caisse'];
+const TICKETS=['Cuisine','Client','Caisse'];
 const actionClass='rounded-bouff-md border border-bouff-line px-4 py-3 font-semibold';
 // Poste du caissier (ancien écran /cuisine) : ouvert sans connexion, sauf l'encaissement (code personnel).
 export default function CaissePage(){
@@ -28,7 +28,7 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
   const [minutes,setMinutes]=useState(15);
   const [sound,setSound]=useState(false);
   const [printJob,setPrintJob]=useState<{receipts:Receipt[];copies?:string[];at:number}|null>(null);
-  const [paying,setPaying]=useState(false);
+  const [closing,setClosing]=useState(false);
   const [refusing,setRefusing]=useState<KitchenOrder|null>(null);
   const [reason,setReason]=useState('');
   const audio=useRef<AudioContext|null>(null);
@@ -68,7 +68,7 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
     if(busy)return;setBusy(order.id);setError('');
     try{
       await prepareKitchenOrder(order,minutes);
-      // Commande acceptée : les tickets Cuisine et Caisse sortent tout de suite.
+      // Commande acceptée : les 3 tickets (Cuisine, Client, Caisse) sortent tout de suite.
       if(order.status==='received'){try{setPrintJob({receipts:[await kitchenReceipt(order.id)],copies:TICKETS,at:Date.now()})}catch{setError('Commande acceptée, mais tickets non imprimés. Utilise « Réimprimer ».')}}
       await refresh();
     }catch(e){setError((e as Error).message);await refresh()}finally{setBusy(null)}
@@ -89,7 +89,7 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
   return <main className="min-h-screen">
     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-bouff-line bg-bouff-surface px-5 py-4">
       <h1 className="flex items-center gap-3 text-xl"><span className="font-bouff-display text-3xl text-bouff-primary">BOUFF</span> Caisse</h1>
-      <div className="flex flex-wrap gap-2"><a href="/service" className={actionClass}>Prise de commande</a><Button label={sound?'Son activé':'Activer le son'} onClick={async()=>{if(!audio.current)audio.current=new AudioContext();await audio.current.resume();setSound(!sound)}} className={actionClass}/><Button label="Actualiser" loading={loading} onClick={()=>void refresh()} className={actionClass}/></div>
+      <div className="flex flex-wrap gap-2"><a href="/service" className={actionClass}>Prise de commande</a><Button label="Clôturer la caisse" onClick={()=>setClosing(true)} className="rounded-bouff-md border border-bouff-primary px-4 py-3 font-semibold text-bouff-primary"/><Button label={sound?'Son activé':'Activer le son'} onClick={async()=>{if(!audio.current)audio.current=new AudioContext();await audio.current.resume();setSound(!sound)}} className={actionClass}/><Button label="Actualiser" loading={loading} onClick={()=>void refresh()} className={actionClass}/></div>
     </header>
     <section className="space-y-4 border-b border-bouff-line px-5 py-4">
       <div className="flex flex-wrap items-end gap-4">
@@ -98,11 +98,10 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
         <label>Délai de préparation<select aria-label="Délai de préparation" value={minutes} onChange={e=>setMinutes(Number(e.target.value))} className="ml-2 rounded-bouff-md border border-bouff-line bg-bouff-surface p-2">{[5,10,15,20,30,45,60].map(n=><option key={n} value={n}>{n} min</option>)}</select></label>
         <p className="text-sm text-bouff-text-muted">{updated?`Actualisé à ${updated}`:'Chargement…'}</p>
       </div>
-      <nav className="flex flex-wrap gap-2" aria-label="Étapes">{(Object.keys(labels) as KitchenStatus[]).map(s=><Button key={s} label={labels[s]} onClick={()=>{setPaying(false);setStatus(s);setPage(0);setRows([])}} className={`${actionClass} ${!paying&&status===s?'bg-bouff-primary text-bouff-on-primary':'bg-bouff-surface'}`}/>)}<Button label="À encaisser" onClick={()=>setPaying(true)} className={`${actionClass} ${paying?'bg-bouff-primary text-bouff-on-primary':'bg-bouff-surface'}`}/></nav>
+      <nav className="flex flex-wrap gap-2" aria-label="Étapes">{(Object.keys(labels) as KitchenStatus[]).map(s=><Button key={s} label={labels[s]} onClick={()=>{setStatus(s);setPage(0);setRows([])}} className={`${actionClass} ${status===s?'bg-bouff-primary text-bouff-on-primary':'bg-bouff-surface'}`}/>)}</nav>
     </section>
     {error&&<p role="alert" className="m-5 border border-bouff-danger p-4 text-bouff-danger">{error}</p>}
-    {paying&&<Payments onPrint={(receipts,copies)=>setPrintJob({receipts,copies,at:Date.now()})}/>}
-    {!paying&&<><div className="px-5 pt-4 text-bouff-text-muted">{count} commande{count>1?'s':''} · {labels[status]}</div>
+    <div className="px-5 pt-4 text-bouff-text-muted">{count} commande{count>1?'s':''} · {labels[status]}</div>
     <section className="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3">
       {!rows.length&&!loading&&!error&&<p className="py-12 text-bouff-text-muted">Aucune commande {status==='received'?'en attente':status==='in_kitchen'?'en préparation':'prête'}.</p>}
       {rows.map(order=><article key={order.id} className="flex min-w-0 flex-col rounded-bouff-md border border-bouff-line bg-bouff-surface p-5">
@@ -110,18 +109,19 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
         <p className="my-3 text-sm">{order.source==='counter'?'Service':'En ligne'} · {order.dine_in?'Sur place':order.order_type==='delivery'?'Livraison':'À emporter'}{order.table_label?` · Table ${order.table_label}`:''}</p>
         <ul className="flex-1 space-y-3 border-t border-bouff-line py-4">{order.order_items.map(item=><li key={item.id} className="break-words"><p className="text-lg font-semibold">{item.quantity} × {item.item_name}</p>{item.variant_name&&<p>{item.variant_name}</p>}{item.order_item_options.map(o=><p key={o.id} className="text-bouff-text-muted">{o.name}</p>)}{item.note&&<p className="text-bouff-primary">{item.note}</p>}</li>)}</ul>
         {order.note&&<p className="mb-4 break-words border-l-2 border-bouff-primary pl-3">{order.note}</p>}
-        <Button label="Réimprimer tickets cuisine + caisse" loading={busy===order.id&&!refusing} disabled={busy!==null} onClick={()=>void print(order)} className={`mb-2 w-full justify-center ${actionClass}`}/>
+        <Button label="Réimprimer les 3 tickets" loading={busy===order.id&&!refusing} disabled={busy!==null} onClick={()=>void print(order)} className={`mb-2 w-full justify-center ${actionClass}`}/>
         {status==='received'&&<Button label="Refuser" disabled={busy!==null} onClick={()=>{setReason('');setRefusing(order)}} className="mb-2 w-full justify-center rounded-bouff-md border border-bouff-danger p-3 font-semibold text-bouff-danger"/>}
         {status!=='ready'?<Button label={status==='received'?'Accepter et préparer':'Marquer prête'} loading={busy===order.id} disabled={busy!==null} onClick={()=>void advance(order)} className="w-full justify-center rounded-bouff-md bg-bouff-primary p-4 text-bouff-on-primary"/>:<p className="border-t border-bouff-line pt-3 text-bouff-text-muted">En attente de remise au client</p>}
       </article>)}
-    </section></>}
+    </section>
     {refusing&&<div role="dialog" aria-label="Refuser la commande" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"><div className="w-full max-w-md rounded-bouff-md border border-bouff-line bg-bouff-surface p-5">
       <h2 className="text-xl font-bold">Refuser {refusing.order_number} ?</h2>
       <p className="mt-2 text-bouff-text-muted">La commande sera annulée. Préviens l’hôtesse.</p>
       <label className="mt-4 block">Raison du refus *<input aria-label="Raison du refus" required value={reason} maxLength={150} onChange={e=>setReason(e.target.value)} placeholder="Ex. produit épuisé" className="mt-1 w-full rounded-bouff-md border border-bouff-line bg-bouff-background p-3"/></label>
       <div className="mt-5 grid grid-cols-2 gap-3"><Button label="Retour" disabled={busy!==null} onClick={()=>setRefusing(null)} className={`justify-center ${actionClass}`}/><Button label="Confirmer le refus" loading={busy===refusing.id} disabled={busy!==null||reason.trim().length<3} onClick={()=>void refuse()} className="justify-center rounded-bouff-md bg-bouff-danger p-3 font-semibold text-white"/></div>
     </div></div>}
+    {closing&&<Closure onClose={()=>setClosing(false)}/>}
     {printJob&&<ReceiptSheet key={printJob.at} receipts={printJob.receipts} extras={{}} copies={printJob.copies}/>}
-    {!paying&&count>50&&<footer className="flex items-center justify-center gap-4 p-5"><Button label="Précédent" disabled={!page} onClick={()=>{setPage(page-1);setRows([])}} className={actionClass}/><span>{page+1} / {Math.ceil(count/50)}</span><Button label="Suivant" disabled={(page+1)*50>=count} onClick={()=>{setPage(page+1);setRows([])}} className={actionClass}/></footer>}
+    {count>50&&<footer className="flex items-center justify-center gap-4 p-5"><Button label="Précédent" disabled={!page} onClick={()=>{setPage(page-1);setRows([])}} className={actionClass}/><span>{page+1} / {Math.ceil(count/50)}</span><Button label="Suivant" disabled={(page+1)*50>=count} onClick={()=>{setPage(page+1);setRows([])}} className={actionClass}/></footer>}
   </main>;
 }

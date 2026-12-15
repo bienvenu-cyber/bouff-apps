@@ -36,8 +36,8 @@ export function cashSuggestions(total: number) {
   return out.slice(0, 6);
 }
 
-// Monnaie à rendre à l'encaissement : null tant que le montant reçu ne couvre pas le total.
-export function changeDue(total: number, received: number | null) {
-  if (received === null || !Number.isFinite(received) || received < total) return null;
-  return Math.round(received) - Math.round(total);
+// Écart de clôture : espèces comptées + MoMo reçu, comparés au total des ventes.
+// Négatif : il manque de l'argent ; positif : surplus.
+export function closureGap(sales: number, cashCounted: number, momo: number) {
+  return Math.round(cashCounted) + Math.round(momo) - Math.round(sales);
 }

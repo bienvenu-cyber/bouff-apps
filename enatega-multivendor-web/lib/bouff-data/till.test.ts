@@ -30,15 +30,11 @@ describe("numéro de table", () => {
   });
 });
 
-describe("encaissement après le repas", () => {
-  it("rend la différence entre le montant reçu et le total", async () => {
-    const { changeDue } = await import("./till");
-    expect(changeDue(3400, 5000)).toBe(1600);
-    expect(changeDue(3400, 3400)).toBe(0);
-  });
-  it("ne calcule pas de monnaie si le montant reçu est insuffisant ou absent", async () => {
-    const { changeDue } = await import("./till");
-    expect(changeDue(3400, 3000)).toBeNull();
-    expect(changeDue(3400, null)).toBeNull();
+describe("clôture de caisse", () => {
+  it("compare espèces comptées + MoMo reçu au total des ventes", async () => {
+    const { closureGap } = await import("./till");
+    expect(closureGap(25000, 16000, 9000)).toBe(0);
+    expect(closureGap(25000, 15000, 9000)).toBe(-1000);
+    expect(closureGap(25000, 16500, 9000)).toBe(500);
   });
 });
