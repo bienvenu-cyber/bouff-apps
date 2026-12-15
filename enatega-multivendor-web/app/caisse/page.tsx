@@ -922,7 +922,7 @@ function Register({
           </p>
           {done.points && <p className="mt-2 text-center text-bouff-success">Points BOUFF ajoutés à son compte à la remise.</p>}
           {printError && <p className="mt-4 text-center text-bouff-danger">{printError}</p>}
-          <p className="mt-4 text-center text-bouff-text-muted">Les tickets Cuisine et Caisse s’impriment sur l’écran cuisine.</p>
+          <p className="mt-4 text-center text-bouff-text-muted">Les 3 tickets (Cuisine, Client, Caisse) s’impriment sur l’écran cuisine.</p>
           <button onClick={() => setDone(null)} className="mt-4 w-full rounded-bouff-md bg-bouff-primary py-4 text-xl font-bold text-bouff-on-primary">
             Client suivant
           </button>

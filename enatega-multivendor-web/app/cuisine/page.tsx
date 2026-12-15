@@ -101,7 +101,7 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
         <p className="my-3 text-sm">{order.source==='counter'?'Caisse':'En ligne'} · {order.dine_in?'Sur place':order.order_type==='delivery'?'Livraison':'À emporter'}{order.table_label?` · Table ${order.table_label}`:''}</p>
         <ul className="flex-1 space-y-3 border-t border-bouff-line py-4">{order.order_items.map(item=><li key={item.id} className="break-words"><p className="text-lg font-semibold">{item.quantity} × {item.item_name}</p>{item.variant_name&&<p>{item.variant_name}</p>}{item.order_item_options.map(o=><p key={o.id} className="text-bouff-text-muted">{o.name}</p>)}{item.note&&<p className="text-bouff-primary">{item.note}</p>}</li>)}</ul>
         {order.note&&<p className="mb-4 break-words border-l-2 border-bouff-primary pl-3">{order.note}</p>}
-        <Button label="Imprimer tickets cuisine + caisse" loading={busy===order.id&&!refusing} disabled={busy!==null} onClick={()=>void print(order)} className={`mb-2 w-full justify-center ${actionClass}`}/>
+        <Button label="Imprimer les 3 tickets (cuisine, client, caisse)" loading={busy===order.id&&!refusing} disabled={busy!==null} onClick={()=>void print(order)} className={`mb-2 w-full justify-center ${actionClass}`}/>
         {status==='received'&&<Button label="Refuser" disabled={busy!==null} onClick={()=>{setReason('');setRefusing(order)}} className="mb-2 w-full justify-center rounded-bouff-md border border-bouff-danger p-3 font-semibold text-bouff-danger"/>}
         {status!=='ready'?<Button label={status==='received'?'Accepter et préparer':'Marquer prête'} loading={busy===order.id} disabled={busy!==null} onClick={()=>void advance(order)} className="w-full justify-center rounded-bouff-md bg-bouff-primary p-4 text-bouff-on-primary"/>:<p className="border-t border-bouff-line pt-3 text-bouff-text-muted">En attente de remise au client</p>}
       </article>)}
@@ -112,7 +112,7 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
       <label className="mt-4 block">Raison du refus *<input aria-label="Raison du refus" required value={reason} maxLength={150} onChange={e=>setReason(e.target.value)} placeholder="Ex. produit épuisé" className="mt-1 w-full rounded-bouff-md border border-bouff-line bg-bouff-background p-3"/></label>
       <div className="mt-5 grid grid-cols-2 gap-3"><Button label="Retour" disabled={busy!==null} onClick={()=>setRefusing(null)} className={`justify-center ${actionClass}`}/><Button label="Confirmer le refus" loading={busy===refusing.id} disabled={busy!==null||reason.trim().length<3} onClick={()=>void refuse()} className="justify-center rounded-bouff-md bg-bouff-danger p-3 font-semibold text-white"/></div>
     </div></div>}
-    {printJob&&<ReceiptSheet key={printJob.at} receipts={[printJob.receipt]} extras={{}} copies={['Cuisine','Caisse']}/>}
+    {printJob&&<ReceiptSheet key={printJob.at} receipts={[printJob.receipt]} extras={{}} copies={['Cuisine','Client','Caisse']}/>}
     {count>50&&<footer className="flex items-center justify-center gap-4 p-5"><Button label="Précédent" disabled={!page} onClick={()=>{setPage(page-1);setRows([])}} className={actionClass}/><span>{page+1} / {Math.ceil(count/50)}</span><Button label="Suivant" disabled={(page+1)*50>=count} onClick={()=>{setPage(page+1);setRows([])}} className={actionClass}/></footer>}
   </main>;
 }
