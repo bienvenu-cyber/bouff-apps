@@ -25,3 +25,19 @@ export function normalizeTable(dineIn: boolean, value: string) {
 export function canEditCounterOrder(status: string) {
   return status === "received";
 }
+
+// Billets courants : compte juste + coupures supérieures au total.
+export function cashSuggestions(total: number) {
+  const out = [total];
+  for (const step of [500, 1000, 2000, 5000, 10000]) {
+    const v = Math.ceil(total / step) * step;
+    if (v > total && !out.includes(v)) out.push(v);
+  }
+  return out.slice(0, 6);
+}
+
+// Monnaie à rendre à l'encaissement : null tant que le montant reçu ne couvre pas le total.
+export function changeDue(total: number, received: number | null) {
+  if (received === null || !Number.isFinite(received) || received < total) return null;
+  return Math.round(received) - Math.round(total);
+}

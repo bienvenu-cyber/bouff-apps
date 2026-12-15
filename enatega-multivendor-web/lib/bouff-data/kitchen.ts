@@ -40,7 +40,7 @@ export function nextKitchenStatus(status:KitchenStatus): 'in_kitchen'|'ready'|nu
   return status==='received' ? 'in_kitchen' : status==='in_kitchen' ? 'ready' : null;
 }
 export async function prepareKitchenOrder(order:KitchenOrder,minutes:number) {
-  if(!nextKitchenStatus(order.status)) throw new Error('La remise au client se fait à la caisse.');
+  if(!nextKitchenStatus(order.status)) throw new Error('La remise au client se fait par l’hôtesse.');
   const {error}=await kitchenDb().rpc('kitchen_open_advance',{p_order_id:order.id,p_minutes:minutes});
   if(error) throw new Error(error.message);
 }

@@ -2938,6 +2938,7 @@ export type Database = {
         }
         Returns: Json
       }
+      counter_unpaid_orders: { Args: { p_token: string }; Returns: Json }
       counter_update_order: {
         Args: {
           p_dine_in: boolean

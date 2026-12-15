@@ -29,3 +29,16 @@ describe("numéro de table", () => {
     expect(normalizeTable(true, "Terrasse-gauche-2")).toHaveLength(12);
   });
 });
+
+describe("encaissement après le repas", () => {
+  it("rend la différence entre le montant reçu et le total", async () => {
+    const { changeDue } = await import("./till");
+    expect(changeDue(3400, 5000)).toBe(1600);
+    expect(changeDue(3400, 3400)).toBe(0);
+  });
+  it("ne calcule pas de monnaie si le montant reçu est insuffisant ou absent", async () => {
+    const { changeDue } = await import("./till");
+    expect(changeDue(3400, 3000)).toBeNull();
+    expect(changeDue(3400, null)).toBeNull();
+  });
+});

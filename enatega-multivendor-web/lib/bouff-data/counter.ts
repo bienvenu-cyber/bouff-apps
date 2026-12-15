@@ -176,6 +176,24 @@ export async function counterRecentOrders(token: string) {
   }>;
 }
 
+export interface CounterUnpaidOrder {
+  id: string;
+  order_number: string;
+  status: string;
+  total_fcfa: number;
+  dine_in: boolean;
+  table_label: string | null;
+  created_at: string;
+  lines: CounterOrderLine[];
+}
+
+// Commandes servies ou en cours qui ne sont pas encore encaissées (écran Caisse).
+export async function counterUnpaidOrders(token: string) {
+  const { data, error } = await bouffDb().rpc("counter_unpaid_orders", { p_token: token });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as CounterUnpaidOrder[];
+}
+
 export async function counterCancelOrder(token: string, orderId: string, reason: string) {
   const { error } = await bouffDb().rpc("counter_cancel_order", { p_token: token, p_order_id: orderId, p_reason: reason });
   if (error) throw new Error(error.message);
