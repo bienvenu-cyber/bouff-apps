@@ -121,7 +121,7 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
       <div className="mt-5 grid grid-cols-2 gap-3"><Button label="Retour" disabled={busy!==null} onClick={()=>setRefusing(null)} className={`justify-center ${actionClass}`}/><Button label="Confirmer le refus" loading={busy===refusing.id} disabled={busy!==null||reason.trim().length<3} onClick={()=>void refuse()} className="justify-center rounded-bouff-md bg-bouff-danger p-3 font-semibold text-white"/></div>
     </div></div>}
     {closing&&<Closure onClose={()=>setClosing(false)}/>}
-    {printJob&&<ReceiptSheet key={printJob.at} receipts={printJob.receipts} extras={{}} copies={printJob.copies}/>}
+    {printJob&&!closing&&<ReceiptSheet key={printJob.at} receipts={printJob.receipts} extras={{}} copies={printJob.copies}/>}
     {count>50&&<footer className="flex items-center justify-center gap-4 p-5"><Button label="Précédent" disabled={!page} onClick={()=>{setPage(page-1);setRows([])}} className={actionClass}/><span>{page+1} / {Math.ceil(count/50)}</span><Button label="Suivant" disabled={(page+1)*50>=count} onClick={()=>{setPage(page+1);setRows([])}} className={actionClass}/></footer>}
   </main>;
 }

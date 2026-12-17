@@ -5,13 +5,15 @@ import {
   checkCounterSession,
   clearCounterSession,
   counterTillClose,
-  counterTillSummary,
+  counterTillDetails,
   isSessionError,
   readCounterSession,
   type TillClosure,
   type TillSummary,
+  type TillOrder,
 } from "@/lib/bouff-data/counter";
 import { closureGap } from "@/lib/bouff-data/till";
+import ClosureSheet from "./ClosureSheet";
 import { Login } from "../service/Login";
 
 const fcfa = (n: number) => `${n.toLocaleString("fr-FR").replace(/\u202f|\u00a0/g, " ")} F`;
@@ -32,6 +34,10 @@ export default function Closure({ onClose }: { onClose: () => void }) {
   const [session, setSession] = useState<{ token: string; name: string } | null>(null);
   const [checked, setChecked] = useState(false);
   const [summary, setSummary] = useState<TillSummary | null>(null);
+  const [orders, setOrders] = useState<TillOrder[]>([]);
+  const [offset, setOffset] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [printing, setPrinting] = useState(false);
   const [cash, setCash] = useState("");
   const [momo, setMomo] = useState("");
   const [note, setNote] = useState("");
@@ -58,18 +64,30 @@ export default function Closure({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     if (!session) return;
     setSummary(null);
-    counterTillSummary(session.token).then(setSummary).catch(fail);
+    void refresh(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session]);
 
+  const refresh = async (nextOffset = offset) => {
+    if (!session) return;
+    setLoading(true); setError("");
+    try {
+      const data = await counterTillDetails(session.token, nextOffset);
+      setSummary(data.summary); setOrders(data.orders); setOffset(nextOffset);
+    } catch (e) { setSummary(null); setOrders([]); fail(e); } finally { setLoading(false); }
+  };
+
   const submit = async () => {
-    if (!session || busy) return;
+    if (!session || !summary || busy || loading) return;
     setBusy(true);
     setError("");
     try {
-      setResult(await counterTillClose(session.token, Number(cash), Number(momo || 0), note.trim()));
+      setResult(await counterTillClose(session.token, Number(cash), Number(momo || 0), note.trim(), summary));
     } catch (e) {
       fail(e);
+      if (e instanceof Error && e.message.includes("Les ventes ont changé")) {
+        setSummary(null);
+      }
     } finally {
       setBusy(false);
     }
@@ -87,7 +105,7 @@ export default function Closure({ onClose }: { onClose: () => void }) {
       {!checked && <p className="p-10 text-center text-bouff-text-muted">Chargement…</p>}
       {checked && !session && <Login onDone={setSession} title="Clôture de caisse" prompt="Qui clôture la caisse ?" />}
       {session && (
-        <div className="mx-auto w-full max-w-lg px-5 pb-10">
+        <div className="mx-auto w-full max-w-3xl px-5 pb-10">
           {result ? (
             <>
               <p className="mb-4 text-center text-2xl font-semibold">Caisse clôturée · {result.cashier_name}</p>
@@ -98,6 +116,8 @@ export default function Closure({ onClose }: { onClose: () => void }) {
               <p className={`my-5 text-center font-bouff-display text-4xl ${result.gap_fcfa === 0 ? "text-bouff-success" : "text-bouff-danger"}`}>
                 {gapText(result.gap_fcfa)}
               </p>
+              <button onClick={() => setPrinting(true)} className="mb-4 w-full rounded-bouff-md border border-bouff-primary py-4 text-lg font-bold text-bouff-primary">Imprimer la clôture</button>
+              {printing && <ClosureSheet result={result} onPrinted={() => setPrinting(false)} />}
               <button onClick={onClose} className="w-full rounded-bouff-md bg-bouff-primary py-4 text-xl font-bold text-bouff-on-primary">
                 Terminer
               </button>
@@ -105,21 +125,38 @@ export default function Closure({ onClose }: { onClose: () => void }) {
           ) : (
             <>
               <p className="mb-1 text-2xl font-semibold">Clôturer la caisse · {session.name}</p>
+              <button disabled={loading || busy} onClick={() => void refresh(0)} className="my-3 rounded-bouff-md border border-bouff-line px-4 py-3 font-semibold">Actualiser le détail</button>
               {!summary && !error && <p className="text-bouff-text-muted">Chargement…</p>}
               {summary && (
                 <>
                   <p className="mb-4 text-sm text-bouff-text-muted">
                     Depuis{" "}
-                    {new Date(summary.period_start).toLocaleString("fr-FR", { timeZone: "Africa/Porto-Novo", weekday: "long", hour: "2-digit", minute: "2-digit" })}
+                    {new Date(summary.period_start).toLocaleString("fr-FR", { timeZone: "Africa/Porto-Novo", weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
                   </p>
                   <Row label="Ventes" value={String(summary.orders_count)} />
                   <Row label="Annulées" value={String(summary.cancelled_count)} />
                   <Row label="Total des ventes" value={fcfa(summary.sales_fcfa)} />
                   {summary.pending_count > 0 && (
                     <p className="mt-3 rounded-bouff-md border border-bouff-danger p-3 text-bouff-danger">
-                      {summary.pending_count} commande{summary.pending_count > 1 ? "s" : ""} pas encore acceptée{summary.pending_count > 1 ? "s" : ""} : elle{summary.pending_count > 1 ? "s ne sont" : " n’est"} pas comptée{summary.pending_count > 1 ? "s" : ""}.
+                      {summary.pending_count} commande{summary.pending_count > 1 ? "s" : ""} pas encore acceptée{summary.pending_count > 1 ? "s" : ""} : elle{summary.pending_count > 1 ? "s ne sont" : " n’est"} pas comptée{summary.pending_count > 1 ? "s" : ""}. Elle{summary.pending_count > 1 ? "s seront reportées" : " sera reportée"} après acceptation.
                     </p>
                   )}
+                  <section aria-label="Détail des commandes" className="mt-5 space-y-3">
+                    <h2 className="text-xl font-semibold">Détail des commandes</h2>
+                    {orders.length === 0 && <p>Aucune commande dans cette période.</p>}
+                    {orders.map((order) => <article key={order.id} className="rounded-bouff-md border border-bouff-line p-3">
+                      <div className="flex flex-wrap justify-between gap-2"><h3 className="font-bold">{order.order_number}</h3><span>{fcfa(order.total_fcfa)}</span></div>
+                      <p className="text-sm text-bouff-text-muted">{new Date(order.created_at).toLocaleString("fr-FR", { timeZone: "Africa/Porto-Novo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })} · {order.dine_in ? "Sur place" : "À emporter"}{order.table_label ? ` · Table ${order.table_label}` : ""}</p>
+                      <p className={order.status === "cancelled" || order.status === "received" ? "text-bouff-danger" : "text-bouff-success"}>{order.status === "cancelled" ? "Annulée · exclue du total" : order.status === "received" ? "En attente · non comptée" : order.status === "in_kitchen" ? "En préparation · comptée" : order.status === "ready" ? "Prête · comptée" : "Remise · comptée"}</p>
+                      {order.cancel_reason && <p>Motif : {order.cancel_reason}</p>}
+                      <ul className="mt-2 space-y-1">{order.lines.map((line, i) => <li key={i} className="break-words">{line.quantity} × {line.name}{line.variant ? ` · ${line.variant}` : ""} · {fcfa(line.total_fcfa)}{line.options.length > 0 && <p className="text-sm text-bouff-text-muted">{line.options.join(", ")}</p>}</li>)}</ul>
+                    </article>)}
+                    <div className="flex items-center justify-between gap-2">
+                      <button disabled={loading || busy || offset === 0} onClick={() => void refresh(Math.max(0, offset - 50))} className="rounded-bouff-md border border-bouff-line px-3 py-3 disabled:opacity-40">Précédent</button>
+                      <span>Page {Math.floor(offset / 50) + 1}</span>
+                      <button disabled={loading || busy || offset + orders.length >= summary.orders_count + summary.cancelled_count + summary.pending_count} onClick={() => void refresh(offset + orders.length)} className="rounded-bouff-md border border-bouff-line px-3 py-3 disabled:opacity-40">Suivant</button>
+                    </div>
+                  </section>
                   <label className="mt-5 block font-semibold">
                     Espèces comptées (F)
                     <input aria-label="Espèces comptées" value={cash} onChange={(e) => setCash(e.target.value.replace(/\D/g, ""))} inputMode="numeric" className={`mt-1 ${field}`} />
@@ -144,7 +181,7 @@ export default function Closure({ onClose }: { onClose: () => void }) {
               {error && <p role="alert" className="mt-3 text-bouff-danger">{error}</p>}
               <button
                 onClick={() => void submit()}
-                disabled={busy || !summary || cash === ""}
+                disabled={busy || loading || !summary || cash === "" || summary.orders_count + summary.cancelled_count === 0}
                 className="mt-5 w-full rounded-bouff-md bg-bouff-primary py-4 text-lg font-bold text-bouff-on-primary disabled:opacity-40"
               >
                 {busy ? "Envoi…" : "Clôturer"}

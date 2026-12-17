@@ -142,3 +142,10 @@ Aucune nouvelle application ne sera créée. On réutilise les applications déj
 - [x] Livreur : plus de déconnexion si le téléphone est lent
 - [x] App client : recherche d'adresse OpenStreetMap (sans Google)
 - [ ] Tester ces corrections sur vrai téléphone (nouvelle compilation nécessaire)
+
+## Clôture et tickets — 17 décembre 2026
+- [x] Détail paginé : tickets, heure, table, produits, options, montant, statut et motif de refus.
+- [x] Report entre clôtures, sélection commune et confirmation des ventes vérifiées ; tests temporaires annulés.
+- [x] Récapitulatif enregistré imprimable ; essai navigateur sur téléphone, tablette et ordinateur.
+- [x] Trois tickets Cuisine + Client + Caisse vérifiés sur reçu enregistré, à la suite sans saut forcé.
+- [ ] Vérifier sur l’imprimante physique et déployer le site sur Vercel — matériel et hébergement externes.

@@ -137,6 +137,7 @@ export type Database = {
           id: string
           momo_total_fcfa: number
           note: string | null
+          opening_cutoff: string | null
           orders_count: number
           period_start: string
           restaurant_id: string
@@ -152,6 +153,7 @@ export type Database = {
           id?: string
           momo_total_fcfa: number
           note?: string | null
+          opening_cutoff?: string | null
           orders_count: number
           period_start: string
           restaurant_id: string
@@ -166,6 +168,7 @@ export type Database = {
           id?: string
           momo_total_fcfa?: number
           note?: string | null
+          opening_cutoff?: string | null
           orders_count?: number
           period_start?: string
           restaurant_id?: string
@@ -2958,6 +2961,22 @@ export type Database = {
           p_note?: string
           p_token: string
         }
+        Returns: Json
+      }
+      counter_till_close_reviewed: {
+        Args: {
+          p_cash_counted: number
+          p_expected_cancelled: number
+          p_expected_count: number
+          p_expected_sales: number
+          p_momo: number
+          p_note?: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      counter_till_details: {
+        Args: { p_offset?: number; p_token: string }
         Returns: Json
       }
       counter_till_summary: { Args: { p_token: string }; Returns: Json }

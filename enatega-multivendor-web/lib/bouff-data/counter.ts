@@ -184,7 +184,20 @@ export interface TillSummary {
   pending_count: number;
 }
 
+export interface TillOrder {
+  id: string; order_number: string; created_at: string; table_label: string | null;
+  dine_in: boolean; status: string; total_fcfa: number; cancel_reason: string | null;
+  lines: Array<{ name: string; variant: string | null; quantity: number; total_fcfa: number; options: string[] }>;
+}
+
+export async function counterTillDetails(token: string, offset = 0) {
+  const { data, error } = await bouffDb().rpc("counter_till_details", { p_token: token, p_offset: offset });
+  if (error) throw new Error(error.message);
+  return data as { orders: TillOrder[]; summary: TillSummary };
+}
+
 export interface TillClosure {
+  closure_id: string; period_start: string; closed_at: string; note: string | null;
   orders_count: number;
   cancelled_count: number;
   sales_fcfa: number;
@@ -202,8 +215,9 @@ export async function counterTillSummary(token: string) {
 }
 
 // Clôture par le caissier : espèces comptées + MoMo reçu, l'écart est calculé par la base.
-export async function counterTillClose(token: string, cashCounted: number, momo: number, note?: string) {
-  const { data, error } = await bouffDb().rpc("counter_till_close", {
+export async function counterTillClose(token: string, cashCounted: number, momo: number, note?: string, expected?: TillSummary) {
+  const { data, error } = await bouffDb().rpc(expected ? "counter_till_close_reviewed" : "counter_till_close", {
+    ...(expected ? { p_expected_sales: expected.sales_fcfa, p_expected_count: expected.orders_count, p_expected_cancelled: expected.cancelled_count } : {}),
     p_token: token,
     p_cash_counted: cashCounted,
     p_momo: momo,
