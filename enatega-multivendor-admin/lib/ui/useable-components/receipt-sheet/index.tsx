@@ -30,6 +30,21 @@ export default function ReceiptSheet({ receipts, extras }: { receipts: Receipt[]
     setRoot(el);
   }, []);
 
+  useEffect(() => {
+    if (!root || receipts.length === 0) return;
+    let cancelled = false;
+    let frame = 0;
+    void (document.fonts?.ready ?? Promise.resolve()).then(() => {
+      if (cancelled) return;
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          if (!cancelled && root.isConnected && root.querySelector('.bouff-receipt')?.textContent?.trim()) window.print();
+        });
+      });
+    });
+    return () => { cancelled = true; cancelAnimationFrame(frame); };
+  }, [root, receipts.length]);
+
   if (!root || receipts.length === 0) return null;
   return createPortal(
     receipts.length === 1 ? <SingleReceipt r={receipts[0]} extras={extras} /> : <GroupReceipt list={receipts} />,

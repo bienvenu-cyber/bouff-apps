@@ -73,11 +73,6 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
       await refresh();
     }catch(e){setError((e as Error).message);await refresh()}finally{setBusy(null)}
   }
-  useEffect(()=>{
-    if(!printJob)return;let off=false;
-    void (document.fonts?.ready??Promise.resolve()).then(()=>{if(!off)window.setTimeout(()=>window.print(),60)});
-    return()=>{off=true};
-  },[printJob]);
   async function print(order:KitchenOrder){
     if(busy)return;setBusy(order.id);setError('');
     try{setPrintJob({receipts:[await kitchenReceipt(order.id)],copies:TICKETS,at:Date.now()})}catch(e){setError((e as Error).message)}finally{setBusy(null)}

@@ -3,9 +3,13 @@
 
 @media print {
   @page { margin: 2mm; }
-  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important;
+    height: auto !important; min-height: 0 !important; overflow: visible !important;
+    color: #000 !important; color-scheme: light !important; }
   body > *:not(#bouff-receipt-root) { display: none !important; }
-  #bouff-receipt-root { display: block !important; }
+  #bouff-receipt-root { display: block !important; position: static !important;
+    height: auto !important; overflow: visible !important; visibility: visible !important;
+    color: #000 !important; background: #fff !important; color-scheme: light !important; }
 }
 
 /* Papier blanc, encre noire : seules couleurs qu'une imprimante thermique sait rendre. */

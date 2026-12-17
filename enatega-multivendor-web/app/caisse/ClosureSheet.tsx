@@ -18,12 +18,18 @@ export default function ClosureSheet({ result, onPrinted }: { result: TillClosur
   useEffect(() => {
     if (!root) return;
     let cancelled = false;
+    let frame = 0;
     const done = () => onPrinted();
     window.addEventListener("afterprint", done);
     void (document.fonts?.ready ?? Promise.resolve()).then(() => {
-      requestAnimationFrame(() => requestAnimationFrame(() => { if (!cancelled) window.print(); }));
+      if (cancelled) return;
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          if (!cancelled && root.isConnected && root.querySelector('.bouff-receipt')?.textContent?.trim()) window.print();
+        });
+      });
     });
-    return () => { cancelled = true; window.removeEventListener("afterprint", done); };
+    return () => { cancelled = true; cancelAnimationFrame(frame); window.removeEventListener("afterprint", done); };
   }, [root, onPrinted]);
   if (!root) return null;
   const rows = [

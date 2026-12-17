@@ -38,6 +38,27 @@ export default function ReceiptSheet({
     setRoot(el);
   }, []);
 
+  // Start only after React has committed the portal and every copy exists.
+  // A timer in the parent can fire while this body's print root is still empty.
+  useEffect(() => {
+    if (!root || receipts.length === 0) return;
+    let cancelled = false;
+    let frame = 0;
+    const expected = copies?.length && receipts.length === 1 ? copies.length : 1;
+    void (document.fonts?.ready ?? Promise.resolve()).then(() => {
+      if (cancelled) return;
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          if (cancelled || !root.isConnected) return;
+          const tickets = root.querySelectorAll('.bouff-receipt');
+          if (tickets.length !== expected || Array.from(tickets).some(ticket => !ticket.textContent?.trim())) return;
+          window.print();
+        });
+      });
+    });
+    return () => { cancelled = true; cancelAnimationFrame(frame); };
+  }, [root, receipts.length, copies?.length]);
+
   if (!root || receipts.length === 0) return null;
   const one = (copy?: string) =>
     receipts.length === 1 ? <SingleReceipt r={receipts[0]} extras={extras} copy={copy} /> : <GroupReceipt list={receipts} />;

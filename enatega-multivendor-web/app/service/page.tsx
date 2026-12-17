@@ -187,17 +187,6 @@ function Register({
     }
   };
 
-  useEffect(() => {
-    if (!printJob) return;
-    let cancelled = false;
-    const ready = document.fonts?.ready ?? Promise.resolve();
-    void ready.then(() => {
-      if (!cancelled) window.setTimeout(() => window.print(), 60);
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [printJob]);
   const [showRecent, setShowRecent] = useState(false);
   const [ticketOpen, setTicketOpen] = useState(false);
   useEffect(() => {
