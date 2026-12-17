@@ -3,7 +3,9 @@
 
 @media print {
   @page { margin: 2mm; }
-  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
+  /* La page écran est bloquée à la hauteur de l'écran : sans ces règles, l'impression s'arrête à la première page. */
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important;
+    height: auto !important; min-height: 0 !important; width: auto !important; overflow: visible !important; }
   body > *:not(#bouff-receipt-root) { display: none !important; }
   #bouff-receipt-root { display: block !important; }
 }
@@ -27,4 +29,6 @@
 .bouff-receipt .r-cancelled { border: 2px solid #000; padding: 3px; font-weight: 800; text-align: center; margin: 6px 0; }
 .bouff-receipt .r-order { break-inside: avoid; }
 .bouff-receipt .r-strike { text-decoration: line-through; }
-.bouff-receipt-copy { border-top: 1px dashed #000; padding-top: 8mm; margin-top: 4mm; break-before: auto; page-break-before: auto; }
+/* Un exemplaire n'est jamais coupé entre deux pages ; les suivants sont séparés par un trait de découpe. */
+.bouff-receipt-copy { break-inside: avoid; page-break-inside: avoid; }
+.bouff-receipt-copy + .bouff-receipt-copy { border-top: 1px dashed #000; padding-top: 8mm; margin-top: 4mm; }

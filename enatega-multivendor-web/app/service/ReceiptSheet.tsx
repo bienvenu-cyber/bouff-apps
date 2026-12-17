@@ -45,7 +45,7 @@ export default function ReceiptSheet({
     copies?.length && receipts.length === 1 ? (
       <>
         {copies.map((c, i) => (
-          <div key={c} className={i > 0 ? "bouff-receipt-copy" : undefined}>{one(c)}</div>
+          <div key={c} className="bouff-receipt-copy">{one(`${c} · ${i + 1}/${copies.length}`)}</div>
         ))}
       </>
     ) : (
