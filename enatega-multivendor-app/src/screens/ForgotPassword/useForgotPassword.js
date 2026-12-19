@@ -52,12 +52,14 @@ export const useForgotPassword = () => {
   }
 
   function onCompleted(data) {
+    // BOUFF : le nouveau mot de passe se choisit depuis le lien reçu par e-mail.
     FlashMessage({
-      message: t('otpSentToEmail')
+      message: i18n.language?.startsWith('en')
+        ? 'We sent you an e-mail. Open the link inside to choose a new password, then sign in here.'
+        : 'Un e-mail vient de vous être envoyé. Ouvrez le lien pour choisir un nouveau mot de passe, puis reconnectez-vous ici.',
+      duration: 8000
     })
-    navigation.navigate('ForgotPasswordOtp', {
-      email: email.toLowerCase().trim()
-    })
+    navigation.navigate('Login', { email: email.toLowerCase().trim() })
   }
 
   function onError(error) {

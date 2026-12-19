@@ -221,8 +221,7 @@ const CreateAccount = (props) => {
 
           {/* Login Buttons */}
           <View style={styles().buttonsContainer}>
-            {renderGoogleAction()}
-            {Platform.OS === 'ios' && enableApple && renderAppleAction()}
+            {/* BOUFF : connexion par e-mail uniquement ; Google et Apple ne sont pas reliés aux comptes BOUFF. */}
             {renderEmailAction()}
             {renderGuestButton()}
           </View>

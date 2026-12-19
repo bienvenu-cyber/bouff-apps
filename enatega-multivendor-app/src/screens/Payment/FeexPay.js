@@ -94,7 +94,7 @@ export default function FeexPay({ route, navigation }) {
     {seconds !== null && <TextDefault textColor={currentTheme.colors.textPrimary}>{seconds > 0 ? `Temps restant : ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : 'Délai atteint, vérification du paiement…'}</TextDefault>}
     {state === 'cancelled' ? <>
       <TextDefault textColor={currentTheme.colors.textPrimary}>Paiement non reçu à temps, commande annulée</TextDefault>
-      <TextDefault textColor={currentTheme.colors.textPrimary}>Si vous avez été débité, contactez BOUFF au 01 65 40 90 59 : le montant sera vérifié.</TextDefault>
+      <TextDefault textColor={currentTheme.colors.textPrimary}>Si vous avez été débité, contactez BOUFF au 01 99 92 74 42 : le montant sera vérifié.</TextDefault>
       {action('Retour au menu', () => navigation.popToTop(), false)}
     </> : <>
       {!!message && <TextDefault textColor={currentTheme.colors.textPrimary}>{message}</TextDefault>}

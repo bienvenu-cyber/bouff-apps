@@ -1,6 +1,6 @@
 import { bouffStorage } from "./storage";
 import { bouffDb } from "./supabase";
-import { GUEST_STORAGE_KEY } from "./config";
+import { GUEST_STORAGE_KEY, MEDIA_BASE_URL } from "./config";
 
 export interface GuestIdentity {
   name: string;
@@ -174,8 +174,8 @@ export async function updateUser(variables: {
 
 export async function forgotPassword(email: string) {
   const db = bouffDb();
-  const redirectTo =
-    undefined;
+  // Le lien de l'e-mail ouvre la page du site où l'on choisit le nouveau mot de passe.
+  const redirectTo = `${MEDIA_BASE_URL}/auth/reset`;
   const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo });
   if (error) throw new Error(error.message);
   return { result: true };

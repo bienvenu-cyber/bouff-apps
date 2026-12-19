@@ -40,7 +40,7 @@ export default function DeletionRequestPage() {
           </button>
         </form>
       )}
-      <p className="mt-8 text-sm opacity-70">Questions : bienvenu082003@gmail.com · +229 01 65 40 90 59</p>
+      <p className="mt-8 text-sm opacity-70">Questions : bienvenu082003@gmail.com · +229 01 99 92 74 42</p>
     </main>
   );
 }
