@@ -242,11 +242,16 @@ export async function loadMenu(force = false): Promise<BouffMenu> {
   }
 }
 
+// Le jour compte à l'heure du Bénin (UTC+1, sans changement d'heure), pas à celle de l'appareil.
+export function beninWeekday(now: number = Date.now()): number {
+  return new Date(now + 3_600_000).getUTCDay();
+}
+
 // Un article programmé un jour précis (« Le Repas du Monde ») n'apparaît que ce jour-là.
 function isVisible(item: BouffItem): boolean {
   if (item.availableWeekday === null || item.availableWeekday === undefined)
     return true;
-  return new Date().getDay() === item.availableWeekday;
+  return beninWeekday() === item.availableWeekday;
 }
 
 export function findItem(menu: BouffMenu, id: string): BouffItem | undefined {

@@ -915,9 +915,7 @@ async function addressesKey() {
   return uid ? `${ADDRESSES_STORAGE_KEY}/${uid}` : null;
 }
 
-async function readAddresses(): Promise<StoredAddress[]> {
-  const key = await addressesKey();
-  if (!key) return [];
+function readLocalAddresses(key: string): StoredAddress[] {
   try {
     const parsed = JSON.parse(bouffStorage.getItem(key) ?? "[]");
     return Array.isArray(parsed) ? parsed : [];
@@ -926,10 +924,75 @@ async function readAddresses(): Promise<StoredAddress[]> {
   }
 }
 
+// Les adresses suivent le compte : le téléphone garde une copie pour l'affichage
+// immédiat et le hors-ligne, le compte fait foi dès qu'il a répondu une fois.
+const addressesSynced = new Set<string>();
+const pendingAddressPush = new Set<string>();
+
+async function pushAddresses(list: StoredAddress[]) {
+  const { error } = await bouffDb().rpc("customer_addresses_replace", {
+    p_addresses: list.slice(0, 20),
+  });
+  if (error) throw new Error(error.message);
+}
+
+async function pullAddresses(key: string): Promise<void> {
+  if (addressesSynced.has(key)) return;
+  const { data, error } = await bouffDb()
+    .from("customer_addresses")
+    .select("client_id,label,delivery_address,details,latitude,longitude,selected")
+    .order("position", { ascending: true })
+    .limit(20);
+  if (error) return; // hors ligne : on réessaiera à la prochaine lecture
+  addressesSynced.add(key);
+  const local = readLocalAddresses(key);
+  if ((data ?? []).length === 0) {
+    // Premier passage : on remonte les adresses déjà saisies sur ce téléphone.
+    if (local.length > 0) {
+      await pushAddresses(local).catch(() => addressesSynced.delete(key));
+    }
+    return;
+  }
+  const remote: StoredAddress[] = (data ?? []).map((r: any) => ({
+    _id: r.client_id,
+    label: r.label,
+    deliveryAddress: r.delivery_address,
+    details: r.details,
+    latitude: r.latitude,
+    longitude: r.longitude,
+    selected: !!r.selected,
+  }));
+  bouffStorage.setItem(key, JSON.stringify(remote));
+}
+
+async function readAddresses(): Promise<StoredAddress[]> {
+  const key = await addressesKey();
+  if (!key) return [];
+  if (pendingAddressPush.has(key)) {
+    // Une modification faite hors ligne attend encore : on la renvoie d'abord.
+    await pushAddresses(readLocalAddresses(key))
+      .then(() => pendingAddressPush.delete(key))
+      .catch(() => {});
+  } else {
+    await pullAddresses(key).catch(() => {});
+  }
+  return readLocalAddresses(key);
+}
+
 async function writeAddresses(list: StoredAddress[]) {
   const key = await addressesKey();
   if (!key) throw new Error("Connectez-vous pour enregistrer une adresse.");
-  bouffStorage.setItem(key, JSON.stringify(list.slice(0, 20)));
+  const next = list.slice(0, 20);
+  bouffStorage.setItem(key, JSON.stringify(next));
+  try {
+    await pushAddresses(next);
+    addressesSynced.add(key);
+  } catch {
+    // Sans réseau, l'adresse reste sur le téléphone ; on ne relira pas le compte
+    // avant d'avoir réussi à l'y envoyer, pour ne pas l'écraser.
+    addressesSynced.add(key);
+    pendingAddressPush.add(key);
+  }
 }
 
 function normalizeAddress(input: any): Omit<StoredAddress, "_id" | "selected"> {

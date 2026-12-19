@@ -431,6 +431,49 @@ export type Database = {
           },
         ]
       }
+      customer_addresses: {
+        Row: {
+          client_id: string
+          created_at: string
+          delivery_address: string
+          details: string | null
+          id: string
+          label: string
+          latitude: number | null
+          longitude: number | null
+          position: number
+          selected: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          created_at?: string
+          delivery_address?: string
+          details?: string | null
+          id?: string
+          label?: string
+          latitude?: number | null
+          longitude?: number | null
+          position?: number
+          selected?: boolean
+          user_id?: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          delivery_address?: string
+          details?: string | null
+          id?: string
+          label?: string
+          latitude?: number | null
+          longitude?: number | null
+          position?: number
+          selected?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
       customer_birthdays: {
         Row: {
           created_at: string
@@ -3002,6 +3045,10 @@ export type Database = {
         Returns: Json
       }
       current_escale: { Args: { p_restaurant: string }; Returns: Json }
+      customer_addresses_replace: {
+        Args: { p_addresses: Json }
+        Returns: number
+      }
       daily_ops_tick: { Args: Record<PropertyKey, never>; Returns: undefined }
       daily_report_tick: { Args: Record<PropertyKey, never>; Returns: number }
       effective_variant_price: {

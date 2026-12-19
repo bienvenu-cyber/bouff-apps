@@ -73,7 +73,7 @@ export default function PaymentPanel({ orderNumber, amount, customerPhone, onCon
     <p>{amount.toLocaleString("fr-FR")} F CFA · {choice.method === "momo" ? `Mobile Money (${choice.network === "mtn" ? "MTN" : choice.network === "moov" ? "Moov" : "Celtiis"})` : "Carte bancaire"}</p>
     {remaining !== null && <p>Temps restant : {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}{remaining === 0 ? " · Vérification de la commande…" : ""}</p>}
     <div role="status" aria-live="polite">
-      {state === "confirmed" ? <p>Paiement confirmé, votre commande part en cuisine</p> : state === "cancelled" ? <><p>Paiement non reçu à temps, commande annulée</p><p>Si vous avez été débité, contactez BOUFF au 01 65 40 90 59 : le montant sera vérifié.</p><Link href="/" className={button}>Retour au menu</Link></> : <>
+      {state === "confirmed" ? <p>Paiement confirmé, votre commande part en cuisine</p> : state === "cancelled" ? <><p>Paiement non reçu à temps, commande annulée</p><p>Si vous avez été débité, contactez BOUFF au 01 99 92 74 42 : le montant sera vérifié.</p><Link href="/" className={button}>Retour au menu</Link></> : <>
         {message && <p>{message}</p>}
         {state === "pending" && <><span aria-hidden="true" className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-primary-color border-t-transparent" /><p>{choice.method === "momo" ? `Validez le paiement sur votre téléphone (${choice.network === "mtn" ? "MTN" : choice.network === "moov" ? "Moov" : "Celtiis"}). Ne communiquez jamais votre code secret.` : "Paiement en cours de vérification."}</p>{reply?.payment?.paymentUrl && <a className={button} href={reply.payment.paymentUrl}>Ouvrir la page de paiement</a>}</>}
       </>}

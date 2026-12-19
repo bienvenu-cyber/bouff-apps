@@ -29,7 +29,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
   { title: "Sécurité et conservation", body: <p>Les données sont chiffrées pendant leur transfert et l’accès aux données chez BOUFF est limité à l’équipe concernée. Les données de votre compte sont conservées dans nos systèmes tant qu’il est actif. Après suppression, les données comptables des commandes sont gardées le temps exigé par la loi, sans lien avec votre identité.</p> },
   { title: "Vos droits", body: <p>Vous pouvez consulter, corriger ou supprimer vos données, et retirer votre accord aux offres à tout moment. Pour supprimer votre compte, utilisez le menu <b>Profil → Supprimer le compte</b> dans l’appli ou notre <a className="text-orange-500 underline" href="/suppression-compte">formulaire de suppression</a>. Ce formulaire permet aussi de demander la suppression de certaines données tout en conservant votre compte. Nous traitons chaque demande sous 30 jours.</p> },
   { title: "Enfants", body: <p>Nos services s’adressent aux personnes de 18 ans et plus.</p> },
-  { title: "Contact", body: <p>SILKORP SARL – BOUFF, route de Tranza, face ancien SBEE, Parakou, Bénin.<br />E-mail : <a className="text-orange-500 underline" href="mailto:bienvenu082003@gmail.com">bienvenu082003@gmail.com</a> · Téléphone : <a className="text-orange-500 underline" href="tel:+2290165409059">+229 01 65 40 90 59</a></p> },
+  { title: "Contact", body: <p>SILKORP SARL – BOUFF, route de Tranza, face ancien SBEE, Parakou, Bénin.<br />E-mail : <a className="text-orange-500 underline" href="mailto:bienvenu082003@gmail.com">bienvenu082003@gmail.com</a> · Téléphone : <a className="text-orange-500 underline" href="tel:+2290199927442">+229 01 99 92 74 42</a></p> },
 ];
 
 export default function Privacy() {

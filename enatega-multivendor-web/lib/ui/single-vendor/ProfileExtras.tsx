@@ -45,7 +45,7 @@ export function FavoriteProducts() {
   return (
     <Shell title="Mes plats favoris">
       {loading ? (
-        <p>Loading…</p>
+        <p>Chargement…</p>
       ) : (
         <SingleVendorProductSection
           title=""
@@ -61,7 +61,7 @@ export function Vouchers() {
     <Shell title="Mes bons de réduction">
       <div className="grid gap-3 sm:grid-cols-2">
         {loading ? (
-          <p>Loading…</p>
+          <p>Chargement…</p>
         ) : (
           (data?.couponsbyRestaurant ?? []).map((item: any) => (
             <div
@@ -70,7 +70,7 @@ export function Vouchers() {
             >
               <p className="font-bold text-primary-color">{item.title}</p>
               <p className="mt-2 dark:text-gray-200">
-                {item.discount}% discount
+                {item.discount} % de réduction
               </p>
             </div>
           ))
@@ -85,7 +85,7 @@ export function Wallet() {
   return (
     <Shell title="Mon portefeuille">
       <div className="rounded-3xl bg-primary-color p-8 text-white">
-        <p>Available credits</p>
+        <p>Crédit disponible</p>
         <p className="mt-2 text-4xl font-bold">
           {loading
             ? "—"
@@ -202,9 +202,9 @@ export function Membership() {
   return (
     <Shell title="Abonnement">
       {loading ? (
-        <p>Loading…</p>
+        <p>Chargement…</p>
       ) : !stripePromise ? (
-        <p>Membership payments are temporarily unavailable.</p>
+        <p>L’abonnement n’est pas encore disponible.</p>
       ) : (
         <Elements stripe={stripePromise}>
           <MembershipForm plans={plans} />
@@ -220,7 +220,7 @@ export function Referral() {
     <Shell title="Parrainer un ami">
       <div className="max-w-xl rounded-3xl bg-primary-light p-8 text-center dark:bg-gray-800">
         <p className="text-gray-600 dark:text-gray-300">
-          Share your referral code with friends.
+          Partagez votre code de parrainage avec vos amis.
         </p>
         <p className="my-5 text-3xl font-bold tracking-widest text-primary-color">
           {loading ? "…" : code}
@@ -229,7 +229,7 @@ export function Referral() {
           onClick={() => void navigator.clipboard.writeText(code)}
           className="rounded-full bg-primary-color px-6 py-3 font-semibold text-white"
         >
-          Copy code
+          Copier le code
         </button>
       </div>
     </Shell>

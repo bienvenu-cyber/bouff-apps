@@ -12,7 +12,7 @@ export default function PaymentFields({ value, onChange, disabled, theme, online
     {value.method === 'momo' && <>
       <View style={{ flexDirection: 'row', gap: 8 }}>{[['mtn', 'MTN'], ['moov', 'Moov'], ['celtiis', 'Celtiis']].map(([network, label]) => button(label, { network }, value.network === network))}</View>
       <TextDefault textColor={text}>Numéro payeur — Bénin</TextDefault>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><TextDefault textColor={text}>+229</TextDefault><TextInput accessibilityLabel='Numéro payeur' editable={!disabled} keyboardType='phone-pad' value={value.payerPhone} onChangeText={payerPhone => onChange({ ...value, payerPhone })} placeholder='01 65 40 90 59' placeholderTextColor={theme.colors.textSecondary} style={inputStyle} /></View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><TextDefault textColor={text}>+229</TextDefault><TextInput accessibilityLabel='Numéro payeur' editable={!disabled} keyboardType='phone-pad' value={value.payerPhone} onChangeText={payerPhone => onChange({ ...value, payerPhone })} placeholder='01 99 92 74 42' placeholderTextColor={theme.colors.textSecondary} style={inputStyle} /></View>
     </>}
     {value.method === 'card' && <>
       <TextInput accessibilityLabel='E-mail pour le reçu' editable={!disabled} keyboardType='email-address' autoCapitalize='none' value={value.email} onChangeText={email => onChange({ ...value, email })} placeholder='E-mail pour le reçu' placeholderTextColor={theme.colors.textSecondary} style={inputStyle} />

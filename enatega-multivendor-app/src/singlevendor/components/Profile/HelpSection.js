@@ -17,10 +17,9 @@ const HelpSection = () => {
     ...theme[themeContext.ThemeValue]
   }
 
-  // TODO URGENT AVANT PROD : définir EXPO_PUBLIC_BOUFF_SUPPORT_WHATSAPP (numéro WhatsApp BOUFF)
-  // et renseigner restaurants.whatsapp_number. Sans ça, Support + Avis affichent « bientôt ».
+  // Numéro WhatsApp BOUFF ; EXPO_PUBLIC_BOUFF_SUPPORT_WHATSAPP permet de le changer sans toucher au code.
   // Support et avis passent par WhatsApp BOUFF (pas de système de tickets).
-  const supportNumber = String(process.env.EXPO_PUBLIC_BOUFF_SUPPORT_WHATSAPP || '').replace(/\D/g, '')
+  const supportNumber = String(process.env.EXPO_PUBLIC_BOUFF_SUPPORT_WHATSAPP || '2290199927442').replace(/\D/g, '')
   const openWhatsApp = async (message) => {
     if (!supportNumber) {
       Alert.alert('BOUFF', 'Le contact WhatsApp arrive bientôt. En attendant, écris-nous depuis le suivi de ta commande.')

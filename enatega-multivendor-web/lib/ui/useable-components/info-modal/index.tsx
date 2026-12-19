@@ -41,7 +41,7 @@ const InfoModal = ({ visible, onHide, restaurantInfo }: IInfoModalProps) => {
       "Saturday",
     ];
     console.log(restaurantInfo);
-    const today = days[new Date().getDay()];
+    const today = days[new Date(Date.now() + 3_600_000).getUTCDay()];
     setCurrentDay(today.slice(0, 3).toUpperCase());
 
     if (restaurantInfo?.location?.coordinates) {

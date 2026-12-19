@@ -108,6 +108,7 @@ let inflight: Promise<BouffMenu> | null = null;
 const TTL_MS = 2 * 60_000;
 const PERSIST_KEY = "bouff/menu-cache-v3";
 const PERSIST_MAX_AGE_MS = 24 * 60 * 60_000;
+const FRESH_WAIT_MS = 2_500;
 let persistedLoaded = false;
 
 function effectivePrice(v: any): number {
@@ -142,10 +143,17 @@ export async function loadMenu(force = false): Promise<BouffMenu> {
   if (!force && !cache) {
     const persisted = await readPersisted();
     if (persisted) {
-      // Affichage immédiat de la carte connue, rafraîchie en arrière-plan.
-      cache = { at: 0, menu: persisted.menu };
-      void fetchMenu().catch(() => {});
-      return persisted.menu;
+      // Prix à jour d'abord : la carte gardée ne sert que si le réseau tarde
+      // (elle est alors rafraîchie en arrière-plan).
+      const fresh = fetchMenu();
+      fresh.catch(() => {});
+      const quick = await Promise.race([
+        fresh.catch(() => null),
+        new Promise<null>((resolve) => setTimeout(() => resolve(null), FRESH_WAIT_MS)),
+      ]);
+      if (quick) return quick;
+      if (!cache) cache = { at: 0, menu: persisted.menu };
+      return cache.menu;
     }
   }
   if (!force && cache && !inflight) {
@@ -310,11 +318,16 @@ async function fetchMenu(): Promise<BouffMenu> {
   }
 }
 
+// Le jour compte à l'heure du Bénin (UTC+1, sans changement d'heure), pas à celle de l'appareil.
+export function beninWeekday(now: number = Date.now()): number {
+  return new Date(now + 3_600_000).getUTCDay();
+}
+
 // Un article programmé un jour précis (« Le Repas du Monde ») n'apparaît que ce jour-là.
 function isVisible(item: BouffItem): boolean {
   if (item.availableWeekday === null || item.availableWeekday === undefined)
     return true;
-  return new Date().getDay() === item.availableWeekday;
+  return beninWeekday() === item.availableWeekday;
 }
 
 export function findItem(menu: BouffMenu, id: string): BouffItem | undefined {
