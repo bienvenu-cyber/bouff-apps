@@ -208,7 +208,7 @@ const CreateAccount = (props) => {
         </View>
 
         {/* Content Section */}
-        <View styl>
+        <View>
           {/* Welcome Text */}
           <View style={styles().welcomeSection}>
             <TextDefault H1 bolder center textColor={currentTheme.newFontcolor} style={styles(currentTheme).mainTitle}>

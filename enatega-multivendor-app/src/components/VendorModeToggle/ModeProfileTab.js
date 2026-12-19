@@ -10,6 +10,7 @@ import ThemeContext from '../../ui/ThemeContext/ThemeContext'
 import { theme } from '../../utils/themeColors'
 import { scale } from '../../utils/scaling'
 import { useAppMode } from '../../mode/AppModeContext'
+import { ErrorBoundary } from '../ErrorBoundary'
 
 const ModeProfileTab = ({
   AuthenticatedComponent,
@@ -48,7 +49,10 @@ const ModeProfileTab = ({
           )
         : null}
       <View style={{ flex: 1 }}>
-        <Screen {...screenProps} embeddedInModeProfileTab />
+        {/* BOUFF : un souci dans le profil ne doit pas remplacer toute l'appli. */}
+        <ErrorBoundary name={isLoggedIn ? 'profil' : 'profil-invite'}>
+          <Screen {...screenProps} embeddedInModeProfileTab />
+        </ErrorBoundary>
       </View>
     </SafeAreaView>
   )
