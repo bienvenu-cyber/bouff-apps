@@ -2804,6 +2804,7 @@ export type Database = {
         Args: { p_restaurant_id: string }
         Returns: undefined
       }
+      admin_till_status: { Args: { p_restaurant_id: string }; Returns: Json }
       advance_order_status: {
         Args: {
           p_cancel_reason?: string
@@ -3226,6 +3227,7 @@ export type Database = {
         Args: { p_order_id: string; p_reason?: string; p_slug?: string }
         Returns: string
       }
+      kitchen_open_till_status: { Args: { p_slug?: string }; Returns: Json }
       list_order_messages: {
         Args: { p_order: string; p_phone?: string }
         Returns: {

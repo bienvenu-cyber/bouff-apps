@@ -6,6 +6,7 @@ import OrderStats from '@/lib/ui/screen-components/protected/restaurant/dashboar
 import RestaurantStatesTable from '@/lib/ui/screen-components/protected/restaurant/dashboard/restaurant-stats-table';
 import DashboardSubHeader from '@/lib/ui/screen-components/protected/restaurant/dashboard/sub-header';
 import DashboardDateFilter from '@/lib/ui/useable-components/date-filter';
+import TillStatus from '@/lib/ui/screen-components/protected/restaurant/till-status';
 
 import { IDateFilter } from '@/lib/utils/interfaces';
 import { useState } from 'react';
@@ -30,6 +31,7 @@ export default function AdminRestaurantDashboard() {
         dateFilter={dateFilter}
         handleDateFilter={handleDateFilter}
       />
+      <TillStatus />
       <DashboardDateFilter
         dateFilter={dateFilter}
         setDateFilter={setDateFilter}

@@ -4,6 +4,7 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { RestaurantLayoutContext } from '@/lib/context/restaurant/layout-restaurant.context';
 import { bouffDb } from '@/lib/bouff-data/supabase';
+import TillStatus from '@/lib/ui/screen-components/protected/restaurant/till-status';
 
 type Bucket = { k: any; orders: number; sales?: number; qty?: number; minutes?: number };
 
@@ -216,6 +217,7 @@ export default function StatsScreen() {
             <Card title="Motifs d'annulation"><Bars rows={s?.cancel_reasons ?? []} label={(x) => x} /></Card>
           </div>
 
+          <div className="-mx-4"><TillStatus /></div>
           <Card title="Clôtures de caisse">
             {(s?.closures ?? []).length === 0 ? <p className="text-sm opacity-60">Aucune clôture sur la période.</p> : (
               <div className="overflow-x-auto">

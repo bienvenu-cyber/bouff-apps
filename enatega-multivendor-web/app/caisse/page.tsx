@@ -4,7 +4,8 @@ import Button from '@/lib/ui/useable-components/button';
 import ReceiptSheet from '../service/ReceiptSheet';
 import Closure from './Closure';
 import type {Receipt} from '@/lib/bouff-data/receipt';
-import {kitchenOrders,prepareKitchenOrder,refuseKitchenOrder,kitchenReceipt,type KitchenOrder,type KitchenStatus} from '@/lib/bouff-data/kitchen';
+import {kitchenOrders,prepareKitchenOrder,refuseKitchenOrder,kitchenReceipt,kitchenTillStatus,type KitchenOrder,type KitchenStatus,type TillStatus} from '@/lib/bouff-data/kitchen';
+import {beninHour,tillAlert,tillDayLabel} from '@/lib/bouff-data/till';
 
 const labels:Record<KitchenStatus,string>={received:'À préparer',in_kitchen:'En préparation',ready:'Prêtes'};
 const TICKETS=['Cuisine','Client','Caisse'];
@@ -29,6 +30,8 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
   const [sound,setSound]=useState(false);
   const [printJob,setPrintJob]=useState<{receipts:Receipt[];copies?:string[];at:number}|null>(null);
   const [closing,setClosing]=useState(false);
+  const [till,setTill]=useState<TillStatus|null>(null);
+  const [hour,setHour]=useState(()=>beninHour());
   const [refusing,setRefusing]=useState<KitchenOrder|null>(null);
   const [reason,setReason]=useState('');
   const audio=useRef<AudioContext|null>(null);
@@ -64,6 +67,15 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
     return()=>{stopped=true;generation.current+=1;clearTimeout(timer);document.removeEventListener('visibilitychange',wake);window.removeEventListener('online',wake)};
   },[restaurant,refresh]);
   useEffect(()=>()=>{void audio.current?.close()},[]);
+  // Alerte de clôture : relue à l'ouverture, toutes les 5 minutes et après chaque passage par la clôture.
+  useEffect(()=>{
+    if(closing)return;
+    let stopped=false;
+    const load=()=>{setHour(beninHour());kitchenTillStatus().then(s=>{if(!stopped)setTill(s)}).catch(()=>{})};
+    load();const timer=setInterval(load,300000);
+    return()=>{stopped=true;clearInterval(timer)};
+  },[closing]);
+  const alert=till?tillAlert(till,hour):null;
   async function advance(order:KitchenOrder){
     if(busy)return;setBusy(order.id);setError('');
     try{
@@ -86,6 +98,10 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
       <h1 className="flex items-center gap-3 text-xl"><span className="font-bouff-display text-3xl text-bouff-primary">BOUFF</span> Caisse</h1>
       <div className="flex flex-wrap gap-2"><a href="/service" className={actionClass}>Prise de commande</a><Button label="Clôturer la caisse" onClick={()=>setClosing(true)} className="rounded-bouff-md border border-bouff-primary px-4 py-3 font-semibold text-bouff-primary"/><Button label={sound?'Son activé':'Activer le son'} onClick={async()=>{if(!audio.current)audio.current=new AudioContext();await audio.current.resume();setSound(!sound)}} className={actionClass}/><Button label="Actualiser" loading={loading} onClick={()=>void refresh()} className={actionClass}/></div>
     </header>
+    {alert&&<div role="alert" aria-label="Alerte de clôture" className={`flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-lg font-semibold ${alert.kind==='late'?'bg-bouff-danger text-white':'border-b border-bouff-primary text-bouff-primary'}`}>
+      <p>{alert.kind==='late'?<>Caisse non clôturée : {alert.days.map(d=>`${tillDayLabel(d.day)} (${d.orders_count} commande${d.orders_count>1?'s':''})`).join(', ')}.</>:'Pense à clôturer la caisse avant de partir.'}</p>
+      <Button label="Clôturer maintenant" onClick={()=>setClosing(true)} className={`rounded-bouff-md px-4 py-3 font-bold ${alert.kind==='late'?'bg-white text-bouff-danger':'bg-bouff-primary text-bouff-on-primary'}`}/>
+    </div>}
     <section className="space-y-4 border-b border-bouff-line px-5 py-4">
       <div className="flex flex-wrap items-end gap-4">
         <label>Restaurant<select aria-label="Restaurant" value={restaurant} onChange={e=>{setRestaurant(e.target.value);setPage(0);setRows([])}} className="ml-2 rounded-bouff-md border border-bouff-line bg-bouff-surface p-2">{restaurants.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>

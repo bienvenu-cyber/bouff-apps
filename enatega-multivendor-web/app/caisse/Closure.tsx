@@ -12,7 +12,7 @@ import {
   type TillSummary,
   type TillOrder,
 } from "@/lib/bouff-data/counter";
-import { closureGap } from "@/lib/bouff-data/till";
+import { closureGap, tillDayLabel } from "@/lib/bouff-data/till";
 import ClosureSheet from "./ClosureSheet";
 import { Login } from "../service/Login";
 
@@ -93,6 +93,12 @@ export default function Closure({ onClose }: { onClose: () => void }) {
     }
   };
 
+  // Après une journée oubliée, on enchaîne sur la suivante avec un formulaire vide.
+  const nextDay = () => {
+    setResult(null); setPrinting(false); setCash(""); setMomo(""); setNote(""); setSummary(null); setOrders([]);
+    void refresh(0);
+  };
+
   const gap = summary && cash !== "" ? closureGap(summary.sales_fcfa, Number(cash), Number(momo || 0)) : null;
 
   return (
@@ -108,7 +114,8 @@ export default function Closure({ onClose }: { onClose: () => void }) {
         <div className="mx-auto w-full max-w-3xl px-5 pb-10">
           {result ? (
             <>
-              <p className="mb-4 text-center text-2xl font-semibold">Caisse clôturée · {result.cashier_name}</p>
+              <p className="mb-1 text-center text-2xl font-semibold">Caisse clôturée · {result.cashier_name}</p>
+              <p className="mb-4 text-center text-bouff-text-muted">Journée du {tillDayLabel(result.day)}</p>
               <Row label="Ventes" value={String(result.orders_count)} />
               <Row label="Total des ventes" value={fcfa(result.sales_fcfa)} />
               <Row label="Espèces comptées" value={fcfa(result.cash_counted_fcfa)} />
@@ -118,9 +125,23 @@ export default function Closure({ onClose }: { onClose: () => void }) {
               </p>
               <button onClick={() => setPrinting(true)} className="mb-4 w-full rounded-bouff-md border border-bouff-primary py-4 text-lg font-bold text-bouff-primary">Imprimer la clôture</button>
               {printing && <ClosureSheet result={result} onPrinted={() => setPrinting(false)} />}
-              <button onClick={onClose} className="w-full rounded-bouff-md bg-bouff-primary py-4 text-xl font-bold text-bouff-on-primary">
-                Terminer
-              </button>
+              {result.remaining_days > 0 ? (
+                <>
+                  <p role="alert" className="mb-3 rounded-bouff-md border border-bouff-danger p-3 text-bouff-danger">
+                    Il reste {result.remaining_days} journée{result.remaining_days > 1 ? "s" : ""} à clôturer.
+                  </p>
+                  <button onClick={nextDay} className="mb-3 w-full rounded-bouff-md bg-bouff-primary py-4 text-xl font-bold text-bouff-on-primary">
+                    Clôturer la journée suivante
+                  </button>
+                  <button onClick={onClose} className="w-full rounded-bouff-md border border-bouff-line py-4 text-lg font-semibold">
+                    Plus tard
+                  </button>
+                </>
+              ) : (
+                <button onClick={onClose} className="w-full rounded-bouff-md bg-bouff-primary py-4 text-xl font-bold text-bouff-on-primary">
+                  Terminer
+                </button>
+              )}
             </>
           ) : (
             <>
@@ -129,10 +150,13 @@ export default function Closure({ onClose }: { onClose: () => void }) {
               {!summary && !error && <p className="text-bouff-text-muted">Chargement…</p>}
               {summary && (
                 <>
-                  <p className="mb-4 text-sm text-bouff-text-muted">
-                    Depuis{" "}
-                    {new Date(summary.period_start).toLocaleString("fr-FR", { timeZone: "Africa/Porto-Novo", weekday: "long", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
-                  </p>
+                  <p className="mb-3 text-xl font-semibold">Journée du {tillDayLabel(summary.day)}</p>
+                  {!summary.is_today && (
+                    <p role="alert" className="mb-4 rounded-bouff-md border border-bouff-danger p-3 text-bouff-danger">
+                      Cette journée n’a pas été clôturée. Compte uniquement l’argent de ce jour-là
+                      {summary.later_days > 0 ? " : la journée suivante viendra juste après." : "."}
+                    </p>
+                  )}
                   <Row label="Ventes" value={String(summary.orders_count)} />
                   <Row label="Annulées" value={String(summary.cancelled_count)} />
                   <Row label="Total des ventes" value={fcfa(summary.sales_fcfa)} />

@@ -309,6 +309,13 @@
       "when": 1797639880828,
       "tag": "0043_customer_addresses",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797967895708,
+      "tag": "0044_till_closure_per_day",
+      "breakpoints": true
     }
   ]
 }

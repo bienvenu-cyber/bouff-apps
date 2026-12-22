@@ -41,3 +41,30 @@ export function cashSuggestions(total: number) {
 export function closureGap(sales: number, cashCounted: number, momo: number) {
   return Math.round(cashCounted) + Math.round(momo) - Math.round(sales);
 }
+
+// Rappel du soir : à partir de 21 h (heure du Bénin) et jusqu'à la fin de la journée de caisse (4 h).
+export const CLOSURE_REMINDER_HOUR = 21;
+
+export function beninHour(now: Date = new Date()) {
+  return Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Porto-Novo", hour: "2-digit", hourCycle: "h23" }).format(now));
+}
+
+export interface TillAlert {
+  // late : une journée précédente n'est pas clôturée (bandeau rouge permanent) ; evening : rappel de fin de journée.
+  kind: "late" | "evening";
+  days: Array<{ day: string; orders_count: number }>;
+}
+
+// Une journée oubliée passe toujours avant le rappel du soir.
+export function tillAlert(status: { today_count: number; late: Array<{ day: string; orders_count: number }> }, hour: number): TillAlert | null {
+  if (status.late.length > 0) return { kind: "late", days: status.late };
+  if (status.today_count > 0 && (hour >= CLOSURE_REMINDER_HOUR || hour < 4)) return { kind: "evening", days: [] };
+  return null;
+}
+
+// « 2026-12-21 » → « lundi 21/12 »
+export function tillDayLabel(day: string) {
+  const d = new Date(`${day}T12:00:00Z`);
+  if (Number.isNaN(d.getTime())) return day;
+  return d.toLocaleDateString("fr-FR", { timeZone: "UTC", weekday: "long", day: "2-digit", month: "2-digit" });
+}

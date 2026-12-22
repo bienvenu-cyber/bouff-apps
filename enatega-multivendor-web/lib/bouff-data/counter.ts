@@ -178,6 +178,10 @@ export async function counterRecentOrders(token: string) {
 
 export interface TillSummary {
   period_start: string;
+  // Journée de caisse concernée (AAAA-MM-JJ, de 4 h à 4 h, heure du Bénin) : toujours la plus ancienne encore ouverte.
+  day: string;
+  is_today: boolean;
+  later_days: number;
   orders_count: number;
   sales_fcfa: number;
   cancelled_count: number;
@@ -198,6 +202,8 @@ export async function counterTillDetails(token: string, offset = 0) {
 
 export interface TillClosure {
   closure_id: string; period_start: string; closed_at: string; note: string | null;
+  day: string;
+  remaining_days: number;
   orders_count: number;
   cancelled_count: number;
   sales_fcfa: number;
@@ -215,7 +221,7 @@ export async function counterTillSummary(token: string) {
 }
 
 // Clôture par le caissier : espèces comptées + MoMo reçu, l'écart est calculé par la base.
-export async function counterTillClose(token: string, cashCounted: number, momo: number, note?: string, expected?: TillSummary) {
+export async function counterTillClose(token: string, cashCounted: number, momo: number, note?: string, expected?: Pick<TillSummary, "sales_fcfa" | "orders_count" | "cancelled_count">) {
   const { data, error } = await bouffDb().rpc(expected ? "counter_till_close_reviewed" : "counter_till_close", {
     ...(expected ? { p_expected_sales: expected.sales_fcfa, p_expected_count: expected.orders_count, p_expected_cancelled: expected.cancelled_count } : {}),
     p_token: token,

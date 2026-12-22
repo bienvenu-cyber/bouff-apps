@@ -55,3 +55,12 @@ export async function kitchenReceipt(orderId:string) {
   if(error||!data) throw new Error('Ticket non imprimé. Vérifiez la connexion.');
   return data as unknown as import('./receipt').Receipt;
 }
+
+// Journées de caisse pas encore clôturées (sans montant) : sert au bandeau d'alerte de l'écran Caisse.
+export interface TillStatus { today:string; today_count:number; late:{day:string;orders_count:number}[] }
+export async function kitchenTillStatus(): Promise<TillStatus> {
+  const {data,error}=await kitchenDb().rpc('kitchen_open_till_status');
+  if(error) throw new Error(error.message);
+  const r=(data ?? {}) as Partial<TillStatus>;
+  return {today:String(r.today ?? ''),today_count:Number(r.today_count ?? 0),late:r.late ?? []};
+}
