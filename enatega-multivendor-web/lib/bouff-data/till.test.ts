@@ -44,14 +44,15 @@ import { tillAlert as alertOf, tillDayLabel as dayLabel } from "./till";
 describe("alerte de clôture", () => {
   it("signale une journée précédente non clôturée à toute heure", () => {
     const late = [{ day: "2026-12-21", orders_count: 7 }];
-    expect(alertOf({ today_count: 0, late }, 10)).toEqual({ kind: "late", days: late });
-    expect(alertOf({ today_count: 4, late }, 22)?.kind).toBe("late");
+    expect(alertOf({ today_count: 0, late }, 10 * 60)).toEqual({ kind: "late", days: late });
+    expect(alertOf({ today_count: 4, late }, 23 * 60)?.kind).toBe("late");
   });
-  it("rappelle la clôture le soir seulement s'il y a des ventes du jour", () => {
-    expect(alertOf({ today_count: 4, late: [] }, 20)).toBeNull();
-    expect(alertOf({ today_count: 4, late: [] }, 21)?.kind).toBe("evening");
-    expect(alertOf({ today_count: 4, late: [] }, 2)?.kind).toBe("evening");
-    expect(alertOf({ today_count: 0, late: [] }, 23)).toBeNull();
+  it("rappelle la clôture dès 22 h 30 (fermeture 23 h 30) s'il y a des ventes du jour", () => {
+    expect(alertOf({ today_count: 4, late: [] }, 22 * 60 + 29)).toBeNull();
+    expect(alertOf({ today_count: 4, late: [] }, 22 * 60 + 30)?.kind).toBe("evening");
+    expect(alertOf({ today_count: 4, late: [] }, 23 * 60 + 30)?.kind).toBe("evening");
+    expect(alertOf({ today_count: 4, late: [] }, 2 * 60)?.kind).toBe("evening");
+    expect(alertOf({ today_count: 0, late: [] }, 23 * 60 + 30)).toBeNull();
   });
   it("affiche la journée en clair", () => {
     expect(dayLabel("2026-12-21")).toBe("lundi 21/12");

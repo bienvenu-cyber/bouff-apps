@@ -42,11 +42,14 @@ export function closureGap(sales: number, cashCounted: number, momo: number) {
   return Math.round(cashCounted) + Math.round(momo) - Math.round(sales);
 }
 
-// Rappel du soir : à partir de 21 h (heure du Bénin) et jusqu'à la fin de la journée de caisse (4 h).
-export const CLOSURE_REMINDER_HOUR = 21;
+// Fermeture à 23 h 30 : rappel du soir à partir de 22 h 30 (heure du Bénin) jusqu'à la fin de la journée de caisse (4 h).
+export const CLOSURE_REMINDER_MINUTES = 22 * 60 + 30;
 
-export function beninHour(now: Date = new Date()) {
-  return Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Porto-Novo", hour: "2-digit", hourCycle: "h23" }).format(now));
+export function beninMinutes(now: Date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Porto-Novo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(now);
+  const h = Number(parts.find((p) => p.type === "hour")?.value ?? 0);
+  const m = Number(parts.find((p) => p.type === "minute")?.value ?? 0);
+  return h * 60 + m;
 }
 
 export interface TillAlert {
@@ -56,9 +59,9 @@ export interface TillAlert {
 }
 
 // Une journée oubliée passe toujours avant le rappel du soir.
-export function tillAlert(status: { today_count: number; late: Array<{ day: string; orders_count: number }> }, hour: number): TillAlert | null {
+export function tillAlert(status: { today_count: number; late: Array<{ day: string; orders_count: number }> }, minutesOfDay: number): TillAlert | null {
   if (status.late.length > 0) return { kind: "late", days: status.late };
-  if (status.today_count > 0 && (hour >= CLOSURE_REMINDER_HOUR || hour < 4)) return { kind: "evening", days: [] };
+  if (status.today_count > 0 && (minutesOfDay >= CLOSURE_REMINDER_MINUTES || minutesOfDay < 4 * 60)) return { kind: "evening", days: [] };
   return null;
 }
 

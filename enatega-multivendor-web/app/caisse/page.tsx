@@ -5,7 +5,7 @@ import ReceiptSheet from '../service/ReceiptSheet';
 import Closure from './Closure';
 import type {Receipt} from '@/lib/bouff-data/receipt';
 import {kitchenOrders,prepareKitchenOrder,refuseKitchenOrder,kitchenReceipt,kitchenTillStatus,type KitchenOrder,type KitchenStatus,type TillStatus} from '@/lib/bouff-data/kitchen';
-import {beninHour,tillAlert,tillDayLabel} from '@/lib/bouff-data/till';
+import {beninMinutes,tillAlert,tillDayLabel} from '@/lib/bouff-data/till';
 
 const labels:Record<KitchenStatus,string>={received:'À préparer',in_kitchen:'En préparation',ready:'Prêtes'};
 const TICKETS=['Cuisine','Client','Caisse'];
@@ -31,7 +31,7 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
   const [printJob,setPrintJob]=useState<{receipts:Receipt[];copies?:string[];at:number}|null>(null);
   const [closing,setClosing]=useState(false);
   const [till,setTill]=useState<TillStatus|null>(null);
-  const [hour,setHour]=useState(()=>beninHour());
+  const [clockMin,setClockMin]=useState(()=>beninMinutes());
   const [refusing,setRefusing]=useState<KitchenOrder|null>(null);
   const [reason,setReason]=useState('');
   const audio=useRef<AudioContext|null>(null);
@@ -71,11 +71,11 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
   useEffect(()=>{
     if(closing)return;
     let stopped=false;
-    const load=()=>{setHour(beninHour());kitchenTillStatus().then(s=>{if(!stopped)setTill(s)}).catch(()=>{})};
+    const load=()=>{setClockMin(beninMinutes());kitchenTillStatus().then(s=>{if(!stopped)setTill(s)}).catch(()=>{})};
     load();const timer=setInterval(load,300000);
     return()=>{stopped=true;clearInterval(timer)};
   },[closing]);
-  const alert=till?tillAlert(till,hour):null;
+  const alert=till?tillAlert(till,clockMin):null;
   async function advance(order:KitchenOrder){
     if(busy)return;setBusy(order.id);setError('');
     try{
