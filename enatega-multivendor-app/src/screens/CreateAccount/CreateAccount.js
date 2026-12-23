@@ -29,7 +29,7 @@ const APPLE_AUTH_NONCE = gql`
 `
 
 const CreateAccount = (props) => {
-  const { enableApple, loginButton, loginButtonSetter, loading, setLoading, themeContext, currentTheme, statusBarBackgroundColor, mutateLogin, navigateToLogin, navigation, signIn } = useCreateAccount()
+  const { googleConfigured, enableApple, loginButton, loginButtonSetter, loading, setLoading, themeContext, currentTheme, statusBarBackgroundColor, mutateLogin, navigateToLogin, navigation, signIn } = useCreateAccount()
   const apolloClient = useApolloClient()
   const { mode } = useAppMode()
 
@@ -221,7 +221,8 @@ const CreateAccount = (props) => {
 
           {/* Login Buttons */}
           <View style={styles().buttonsContainer}>
-            {/* BOUFF : connexion par e-mail uniquement ; Google et Apple ne sont pas reliés aux comptes BOUFF. */}
+            {/* BOUFF : Google s'affiche seulement une fois ses identifiants installés ; Apple n'est pas relié. */}
+            {googleConfigured && renderGoogleAction()}
             {renderEmailAction()}
             {renderGuestButton()}
           </View>

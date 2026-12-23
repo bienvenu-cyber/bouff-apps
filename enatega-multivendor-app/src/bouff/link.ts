@@ -549,7 +549,7 @@ const resolvers: Record<string, Resolver> = {
   PhoneExist: async () => ({ phoneExist: null }),
   ForgotPassword: async (v) => ({ forgotPassword: await auth.forgotPassword(v.email) }),
   ResetPassword: async (v) => ({ resetPassword: await auth.resetPassword(v.password) }),
-  SendOtpToEmail: async () => ({ sendOtpToEmail: { result: true } }),
+  SendOtpToEmail: async (v) => ({ sendOtpToEmail: await auth.resendConfirmation(v.email) }),
   SendOtpToPhoneNumber: async () => ({ sendOtpToPhoneNumber: { result: true } }),
   VerifyOtp: async () => ({ verifyOtp: { result: true } }),
 

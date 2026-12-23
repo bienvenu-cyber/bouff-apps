@@ -1,48 +1,35 @@
 import React, { useLayoutEffect } from 'react'
-import {
-  View,
-  TouchableOpacity,
-  StatusBar,
-  Image,
-  ScrollView
-} from 'react-native'
+import { View, TouchableOpacity, StatusBar, ScrollView } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import styles from '../styles'
 import Spinner from '../../../components/Spinner/Spinner'
 import TextDefault from '../../../components/Text/TextDefault/TextDefault'
 import { alignment } from '../../../utils/alignment'
 import screenOptions from '../screenOptions'
-import OTPInputView from '@twotalltotems/react-native-otp-input'
 import useEmailOtp from './useEmailOtp'
-import { useTranslation } from 'react-i18next'
-import { SimpleLineIcons } from '@expo/vector-icons'
 import { useRoute } from '@react-navigation/native'
-import { scale } from '../../../utils/scaling'
-import SignUpSvg from '../../../assets/SVG/imageComponents/SignUpSvg'
+import { tr } from '../../../utils/tr'
 
+// BOUFF : écran « Confirmez votre e-mail » (vraie confirmation, pas de faux code).
 function EmailOtp(props) {
   const route = useRoute()
-  const userData = route?.params?.user
-   const isPhoneExists = route?.params?.isPhoneExists || false
+  const isPhoneExists = route?.params?.isPhoneExists || false
   const {
-    otp,
-    setOtp,
-    otpError,
+    email,
+    status,
+    message,
+    accountExists,
     seconds,
-    loading,
-    updateUserLoading,
-    onCodeFilled,
-    resendOtp,
+    checking,
+    resending,
+    checkConfirmed,
+    resend,
+    retryCreate,
+    goToLogin,
     currentTheme,
-    themeContext,
-    demoOtp,
-    isDemoOtpEnabled
+    themeContext
   } = useEmailOtp(isPhoneExists)
 
-  
- 
-
-  const { t, i18n } = useTranslation()
   useLayoutEffect(() => {
     props?.navigation.setOptions(
       screenOptions({
@@ -54,13 +41,39 @@ function EmailOtp(props) {
     )
   }, [props?.navigation])
 
+  const primary = (label, onPress, disabled) => (
+    <TouchableOpacity
+      activeOpacity={0.7}
+      accessibilityRole='button'
+      style={[styles(currentTheme).btn, disabled && styles(currentTheme).disabledBtn]}
+      disabled={disabled}
+      onPress={onPress}
+    >
+      <TextDefault H4 textColor={currentTheme.black} bold>
+        {label}
+      </TextDefault>
+    </TouchableOpacity>
+  )
+
+  const secondary = (label, onPress, disabled) => (
+    <TouchableOpacity
+      activeOpacity={0.7}
+      accessibilityRole='button'
+      style={{ ...alignment.PTmedium, ...alignment.PBmedium, opacity: disabled ? 0.5 : 1 }}
+      disabled={disabled}
+      onPress={onPress}
+    >
+      <TextDefault center H5 bold textColor={currentTheme.newFontcolor}>
+        {label}
+      </TextDefault>
+    </TouchableOpacity>
+  )
+
   return (
     <SafeAreaView style={styles(currentTheme).safeAreaViewStyles}>
       <StatusBar
         backgroundColor={currentTheme.themeBackground}
-        barStyle={
-          themeContext.ThemeValue === 'Dark' ? 'light-content' : 'dark-content'
-        }
+        barStyle={themeContext.ThemeValue === 'Dark' ? 'light-content' : 'dark-content'}
       />
       <ScrollView
         style={styles().flex}
@@ -69,125 +82,97 @@ function EmailOtp(props) {
         alwaysBounceVertical={false}
       >
         <View style={styles(currentTheme).mainContainer}>
-          <View style={styles().subContainer}>
-            <View>
-              <SignUpSvg fillColor={currentTheme.svgFill} strokeColor={currentTheme.newIconColor} />
-            </View>
-            <View>
-              <TextDefault
-                H2
-                bolder
-                textColor={currentTheme.newFontcolor}
-                style={{
-                  ...alignment.MTlarge,
-                  ...alignment.MBmedium
-                }}
-                isRTL
-              >
-                {t('verifyEmail')}
-              </TextDefault>
-              <TextDefault
-                H5
-                bold
-                textColor={currentTheme.fontSecondColor}
-                isRTL
-              >
-                {t('otpSentToEmail')}
-              </TextDefault>
-              {isDemoOtpEnabled && (
-                <TextDefault
-                  H5
-                  textColor={currentTheme.fontSecondColor}
-                  style={{ ...alignment.MTsmall, lineHeight: scale(20) }}
-                >
-                  {`Demo login mode is on. We're using test OTP ${demoOtp} and verifying it automatically for you.`}
-                </TextDefault>
-              )}
-            </View>
-            <View>
-              <OTPInputView
-                pinCount={6}
-                style={styles().otpInput}
-                codeInputFieldStyle={[
-                  styles(currentTheme).otpBox,
-                  otpError && styles(currentTheme).errorInput
-                ]}
-                codeInputHighlightStyle={{
-                  borderColor: currentTheme.main
-                }}
-                autoFocusOnLoad={!isDemoOtpEnabled}
-                code={isDemoOtpEnabled ? demoOtp : otp}
-                onCodeChanged={(code) => {
-                  if (!isDemoOtpEnabled) setOtp(code)
-                }}
-                onCodeFilled={(code) => {
-                  if (!isDemoOtpEnabled) onCodeFilled(code)
-                }}
-                editable={!isDemoOtpEnabled}
-              />
-              {otpError && (
-                <TextDefault
-                  style={styles(currentTheme).error}
-                  bold
-                  textColor={currentTheme.textErrorColor}
-                >
-                  {t('wrongOtp')}
-                </TextDefault>
-              )}
-            </View>
-          </View>
-          <View>
-            {(loading || updateUserLoading || isDemoOtpEnabled) && (
+          <View style={{ width: '100%' }}>
+            <TextDefault
+              H2
+              bolder
+              textColor={currentTheme.newFontcolor}
+              style={{ ...alignment.MTlarge, ...alignment.MBmedium }}
+            >
+              {status === 'error'
+                ? tr('Inscription impossible', 'Sign-up failed')
+                : tr('Confirmez votre e-mail', 'Confirm your email')}
+            </TextDefault>
+
+            {status === 'creating' && (
               <Spinner
                 backColor={currentTheme.themeBackground}
                 spinnerColor={currentTheme.main}
                 size='large'
               />
             )}
-          </View>
-          {!isDemoOtpEnabled && (
-            <View
-              style={{
-                ...alignment.MTlarge,
-                ...alignment.MTlarge,
-                width: '100%',
-                marginBottom: 20
-              }}
-            >
-              <View style={alignment.MBxSmall}>
+
+            {status === 'waiting' && (
+              <>
+                <TextDefault H5 textColor={currentTheme.fontSecondColor}>
+                  {tr('Nous avons envoyé un lien de confirmation à :', 'We sent a confirmation link to:')}
+                </TextDefault>
                 <TextDefault
-                  center
                   H4
                   bold
-                  style={alignment.MTsmall}
-                  textColor={currentTheme.fontNewColor}
+                  textColor={currentTheme.newFontcolor}
+                  style={{ ...alignment.MTsmall, ...alignment.MBmedium }}
                 >
-                  {seconds === 0 ? '' : `${t('retry')} ${seconds}s`}
+                  {email}
                 </TextDefault>
-              </View>
-              {loading || updateUserLoading ? (
-                <Spinner
-                  backColor={currentTheme.color3}
-                  spinnerColor={currentTheme.color3}
-                  size='small'
-                />
-              ) : (
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  style={[
-                    styles(currentTheme).btn,
-                    seconds !== 0 && styles(currentTheme).disabledBtn
-                  ]}
-                  disabled={seconds !== 0}
-                  onPress={() => resendOtp()}
-                >
-                  <TextDefault H4 textColor={currentTheme.black} bold>
-                    {t('resendOtpBtn')}
-                  </TextDefault>
-                </TouchableOpacity>
+                <TextDefault H5 textColor={currentTheme.fontSecondColor}>
+                  {tr(
+                    'Ouvrez ce lien, puis revenez ici. Pensez à regarder dans les courriers indésirables.',
+                    'Open the link, then come back here. Check your spam folder too.'
+                  )}
+                </TextDefault>
+              </>
+            )}
+
+            {!!message && (
+              <TextDefault
+                bold
+                textColor={currentTheme.textErrorColor}
+                style={alignment.MTmedium}
+              >
+                {message}
+              </TextDefault>
+            )}
+          </View>
+
+          <View style={{ width: '100%', marginBottom: 20, ...alignment.MTlarge }}>
+            {status === 'waiting' && (
+              <>
+                {checking ? (
+                  <Spinner
+                    backColor={currentTheme.themeBackground}
+                    spinnerColor={currentTheme.main}
+                    size='small'
+                  />
+                ) : (
+                  primary(
+                    tr('J’ai confirmé mon e-mail', 'I confirmed my email'),
+                    () => checkConfirmed(false),
+                    false
+                  )
+                )}
+                {secondary(
+                  seconds > 0
+                    ? tr(`Renvoyer l’e-mail dans ${seconds} s`, `Resend email in ${seconds}s`)
+                    : tr('Renvoyer l’e-mail', 'Resend email'),
+                  resend,
+                  seconds > 0 || resending
+                )}
+              </>
+            )}
+
+            {status === 'error' &&
+              (accountExists
+                ? primary(tr('Se connecter', 'Sign in'), goToLogin, false)
+                : primary(tr('Réessayer', 'Try again'), retryCreate, false))}
+
+            {status !== 'creating' &&
+              secondary(
+                tr('Modifier mes informations', 'Edit my details'),
+                () => props?.navigation.goBack(),
+                false
               )}
-            </View>
-          )}
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>

@@ -363,6 +363,17 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
           isPhoneExists: user.isPhoneExists,
         },
       });
+      // E-mail à confirmer : le compte existe mais personne n'est encore connecté.
+      if (userData.data?.createUser?.userId && !userData.data.createUser.token) {
+        showToast({
+          type: "info",
+          title: "Confirmez votre e-mail",
+          message:
+            "Compte créé. Ouvrez le lien reçu par e-mail pour le confirmer, puis connectez-vous.",
+          duration: 9000,
+        });
+        return { pendingConfirmation: true } as unknown as ICreateUserData;
+      }
       if (userData.data?.createUser && userData.data.createUser.userId) {
         setAuthTokens({
           userId: userData.data.createUser.userId,
@@ -416,8 +427,12 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       showToast({
         type: "error",
         title: t("create_user_label"),
-        message: t("phone_number_already_associated_with_different_account"),
-        duration: 3000
+        message:
+          error?.networkError?.message ||
+          error?.graphQLErrors?.[0]?.message ||
+          error?.message ||
+          t("phone_number_already_associated_with_different_account"),
+        duration: 5000
       });
       return {} as ICreateUserData;
     } finally {

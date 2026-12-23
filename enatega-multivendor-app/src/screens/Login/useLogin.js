@@ -127,15 +127,12 @@ export const useLogin = () => {
   }
 
   function onError(error) {
-    try {
-      FlashMessage({
-        message: error.graphQLErrors[0].message
-      })
-    } catch (e) {
-      FlashMessage({
-        message: t('mailCheckingError')
-      })
-    }
+    FlashMessage({
+      message:
+        error?.graphQLErrors?.[0]?.message ||
+        error?.networkError?.message ||
+        t('mailCheckingError')
+    })
   }
 
   async function onLoginCompleted(data) {
@@ -168,13 +165,20 @@ export const useLogin = () => {
   }
 
   function onLoginError(error) {
-    try {
-      FlashMessage({
-        message: error.graphQLErrors[0].message
+    const message =
+      error?.graphQLErrors?.[0]?.message ||
+      error?.networkError?.message ||
+      error?.message ||
+      t('errorInLoginError')
+    // Compte créé mais e-mail pas encore confirmé : on reprend la confirmation.
+    if (/pas encore confirmé|not confirmed/i.test(message)) {
+      navigation.navigate('EmailOtp', {
+        user: { email: emailRef.current.trim().toLowerCase(), password },
+        pending: true
       })
-    } catch (e) {
-      FlashMessage({ message: t('errorInLoginError') })
+      return
     }
+    FlashMessage({ message })
   }
 
   async function loginAction(email, password) {

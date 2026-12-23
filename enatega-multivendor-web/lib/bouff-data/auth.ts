@@ -35,6 +35,46 @@ function sessionPayload(session: {
   };
 }
 
+// Messages du service de connexion, traduits pour le client.
+export function authMessage(error: { message?: string; code?: string } | null | undefined): string {
+  const code = error?.code ?? "";
+  const raw = (error?.message ?? "").toLowerCase();
+  if (code === "email_not_confirmed" || raw.includes("email not confirmed"))
+    return "E-mail pas encore confirmé. Ouvrez le lien reçu par e-mail.";
+  if (code === "invalid_credentials" || raw.includes("invalid login credentials"))
+    return "E-mail ou mot de passe incorrect.";
+  if (code === "user_already_exists" || raw.includes("already registered"))
+    return "Un compte existe déjà avec cet e-mail. Connectez-vous.";
+  if (code === "over_email_send_rate_limit" || raw.includes("rate limit") || raw.includes("security purposes"))
+    return "Trop de demandes. Patientez une minute puis réessayez.";
+  if (code === "weak_password" || raw.includes("password should"))
+    return "Mot de passe trop faible : 8 caractères minimum, avec une lettre et un chiffre.";
+  return error?.message || "Une erreur est survenue. Réessayez.";
+}
+
+// À la première connexion après confirmation de l'e-mail, le compte n'a pas
+// encore de fiche client : on la crée à partir des informations d'inscription.
+async function ensureProfile(user: { id: string; user_metadata?: Record<string, unknown> | null }) {
+  const db = bouffDb();
+  try {
+    const { data: existing } = await db.from("profiles").select("id").eq("id", user.id).maybeSingle();
+    if (!existing) {
+      const meta = user.user_metadata ?? {};
+      const name = String(meta["full_name"] ?? meta["name"] ?? "").trim();
+      const phone = String(meta["phone"] ?? "").trim();
+      await db.from("profiles").upsert({ id: user.id, full_name: name || null, phone: phone || null });
+    }
+    await db
+      .from("user_roles")
+      .upsert(
+        { user_id: user.id, role: "client" },
+        { onConflict: "user_id,role,restaurant_id", ignoreDuplicates: true },
+      );
+  } catch {
+    /* la connexion reste valable ; la fiche sera recréée au prochain passage */
+  }
+}
+
 export async function login(variables: {
   email?: string;
   password?: string;
@@ -46,10 +86,11 @@ export async function login(variables: {
     throw new Error("E-mail et mot de passe requis.");
   }
   const { data, error } = await db.auth.signInWithPassword({
-    email: variables.email,
+    email: variables.email.trim().toLowerCase(),
     password: variables.password,
   });
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(authMessage(error));
+  if (data.user) await ensureProfile(data.user);
   const profile = await fetchProfile();
   return {
     ...sessionPayload(data.session!),
@@ -75,13 +116,18 @@ export async function createUser(variables: {
     throw new Error("E-mail et mot de passe requis.");
   }
   const { data, error } = await db.auth.signUp({
-    email: variables.email,
+    email: variables.email.trim().toLowerCase(),
     password: variables.password,
     options: {
       data: { full_name: variables.name ?? "", phone: variables.phone ?? "" },
+      emailRedirectTo: typeof window !== "undefined" ? window.location.origin : undefined,
     },
   });
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(authMessage(error));
+  // Un e-mail déjà inscrit et confirmé revient sans identité : ce n'est pas un nouveau compte.
+  if (!data.session && data.user && (data.user.identities ?? []).length === 0) {
+    throw new Error("Un compte existe déjà avec cet e-mail. Connectez-vous.");
+  }
 
   if (data.session) {
     await db.from("profiles").upsert({

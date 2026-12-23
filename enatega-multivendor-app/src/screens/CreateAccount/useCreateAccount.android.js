@@ -58,11 +58,11 @@ export const useCreateAccount = () => {
       : currentTheme.main
   const socialLoginMessages = {
     missingToken:
-      'Your social sign-in did not return a valid token. Please try again.',
+      'La connexion n’a pas abouti. Réessayez.',
     invalidToken:
-      'Your social sign-in token is invalid or expired. Please sign in again.',
+      'La connexion a expiré. Reconnectez-vous.',
     notConfigured:
-      'Social login is not configured right now. Please use email and password.'
+      'Cette connexion n’est pas encore activée. Utilisez votre e-mail.'
   }
 
   const {
@@ -154,7 +154,7 @@ export const useCreateAccount = () => {
       ) {
         FlashMessage({ message: socialLoginMessages.invalidToken })
       } else if (error.code !== 'SIGN_IN_CANCELLED') {
-        FlashMessage({ message: i18next.t('Google sign in failed') })
+        FlashMessage({ message: 'La connexion Google a échoué. Réessayez.' })
       }
 
       setLoading(false)
@@ -270,7 +270,7 @@ export const useCreateAccount = () => {
         !data?.login?.name?.trim()
 
       await setTokenAsync(data.login.token)
-      FlashMessage({ message: i18next.t('Successfully logged in') })
+      FlashMessage({ message: 'Connexion réussie.' })
 
       if (needsName) {
         logStep('onCompleted: Apple account has no persisted name → request name')
@@ -295,7 +295,7 @@ export const useCreateAccount = () => {
   function onError(error) {
     logError('onError: LOGIN mutation failed', error)
     FlashMessage({
-      message: getSocialLoginErrorMessage(error) || 'Login failed. Please try again.'
+      message: getSocialLoginErrorMessage(error) || 'La connexion a échoué. Réessayez.'
     })
 
     setLoading(false)
@@ -352,6 +352,8 @@ export const useCreateAccount = () => {
   }
 
   return {
+    // Google n'apparaît que si les identifiants Google de BOUFF sont installés dans l'appli.
+    googleConfigured: !!EXPO_CLIENT_ID && !!ANDROID_CLIENT_ID_GOOGLE,
     enableApple,
     loginButton,
     loginButtonSetter,

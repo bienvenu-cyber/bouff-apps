@@ -36,21 +36,93 @@ function sessionPayload(session: {
   };
 }
 
+// Messages du service de connexion, traduits pour le client.
+export const EMAIL_NOT_CONFIRMED = "E-mail pas encore confirmé. Ouvrez le lien reçu par e-mail.";
+
+export function authMessage(error: { message?: string; code?: string } | null | undefined): string {
+  const code = error?.code ?? "";
+  const raw = (error?.message ?? "").toLowerCase();
+  if (code === "email_not_confirmed" || raw.includes("email not confirmed")) return EMAIL_NOT_CONFIRMED;
+  if (code === "invalid_credentials" || raw.includes("invalid login credentials"))
+    return "E-mail ou mot de passe incorrect.";
+  if (code === "user_already_exists" || raw.includes("already registered"))
+    return "Un compte existe déjà avec cet e-mail. Connectez-vous.";
+  if (code === "over_email_send_rate_limit" || raw.includes("rate limit") || raw.includes("security purposes"))
+    return "Trop de demandes. Patientez une minute puis réessayez.";
+  if (code === "weak_password" || raw.includes("password should"))
+    return "Mot de passe trop faible : 8 caractères minimum, avec une lettre et un chiffre.";
+  if (code === "provider_disabled" || raw.includes("provider is not enabled") || raw.includes("unsupported provider"))
+    return "Cette connexion n'est pas encore activée. Utilisez votre e-mail.";
+  if (raw.includes("network") || raw.includes("fetch")) return "Pas de connexion internet. Réessayez.";
+  return error?.message || "Une erreur est survenue. Réessayez.";
+}
+
+// À la première connexion (après confirmation de l'e-mail ou via Google), le
+// compte n'a pas encore de fiche client : on la crée à partir de l'inscription.
+async function ensureProfile(user: {
+  id: string;
+  user_metadata?: Record<string, unknown> | null;
+}) {
+  const db = bouffDb();
+  try {
+    const { data: existing } = await db
+      .from("profiles")
+      .select("id")
+      .eq("id", user.id)
+      .maybeSingle();
+    if (!existing) {
+      const meta = user.user_metadata ?? {};
+      const name = String(meta["full_name"] ?? meta["name"] ?? "").trim();
+      const phone = String(meta["phone"] ?? "").trim();
+      await db.from("profiles").upsert({
+        id: user.id,
+        full_name: name || null,
+        phone: phone || null,
+      });
+    }
+    await db
+      .from("user_roles")
+      .upsert(
+        { user_id: user.id, role: "client" },
+        { onConflict: "user_id,role,restaurant_id", ignoreDuplicates: true },
+      );
+  } catch {
+    /* la connexion reste valable ; la fiche sera recréée au prochain passage */
+  }
+}
+
 export async function login(variables: {
   email?: string;
   password?: string;
   type?: string;
   name?: string;
+  idToken?: string;
 }) {
   const db = bouffDb();
-  if (!variables.email || !variables.password) {
-    throw new Error("E-mail et mot de passe requis.");
+  let data;
+  if (variables.type === "google") {
+    if (!variables.idToken) throw new Error("La connexion Google n'a pas abouti. Réessayez.");
+    const res = await db.auth.signInWithIdToken({
+      provider: "google",
+      token: variables.idToken,
+    });
+    if (res.error) throw new Error(authMessage(res.error));
+    data = res.data;
+  } else if (variables.type === "apple") {
+    throw new Error("Cette connexion n'est pas encore activée. Utilisez votre e-mail.");
+  } else {
+    if (!variables.email || !variables.password) {
+      throw new Error("E-mail et mot de passe requis.");
+    }
+    const res = await db.auth.signInWithPassword({
+      email: variables.email.trim().toLowerCase(),
+      password: variables.password,
+    });
+    if (res.error) throw new Error(authMessage(res.error));
+    data = res.data;
   }
-  const { data, error } = await db.auth.signInWithPassword({
-    email: variables.email,
-    password: variables.password,
-  });
-  if (error) throw new Error(error.message);
+  if (!data.session || !data.user) throw new Error("La connexion n'a pas abouti. Réessayez.");
+  await ensureProfile(data.user);
   const profile = await fetchProfile();
   return {
     ...sessionPayload(data.session!),
@@ -76,13 +148,17 @@ export async function createUser(variables: {
     throw new Error("E-mail et mot de passe requis.");
   }
   const { data, error } = await db.auth.signUp({
-    email: variables.email,
+    email: variables.email.trim().toLowerCase(),
     password: variables.password,
     options: {
       data: { full_name: variables.name ?? "", phone: variables.phone ?? "" },
     },
   });
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(authMessage(error));
+  // Un e-mail déjà inscrit et confirmé revient sans identité : ce n'est pas un nouveau compte.
+  if (!data.session && data.user && (data.user.identities ?? []).length === 0) {
+    throw new Error("Un compte existe déjà avec cet e-mail. Connectez-vous.");
+  }
 
   if (data.session) {
     await db.from("profiles").upsert({
@@ -172,12 +248,23 @@ export async function updateUser(variables: {
   };
 }
 
+// Renvoie l'e-mail de confirmation d'inscription (vrai envoi, limité par le service).
+export async function resendConfirmation(email?: string) {
+  if (!email) throw new Error("E-mail requis.");
+  const { error } = await bouffDb().auth.resend({
+    type: "signup",
+    email: email.trim().toLowerCase(),
+  });
+  if (error) throw new Error(authMessage(error));
+  return { result: true };
+}
+
 export async function forgotPassword(email: string) {
   const db = bouffDb();
   // Le lien de l'e-mail ouvre la page du site où l'on choisit le nouveau mot de passe.
   const redirectTo = `${MEDIA_BASE_URL}/auth/reset`;
   const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo });
-  if (error) throw new Error(error.message);
+  if (error) throw new Error(authMessage(error));
   return { result: true };
 }
 

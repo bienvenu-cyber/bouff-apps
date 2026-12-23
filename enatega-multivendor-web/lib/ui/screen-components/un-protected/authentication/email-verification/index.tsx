@@ -92,6 +92,14 @@ export default function EmailVerification({
     setStoredOtp("");
     setEmailOtp("");
 
+    // E-mail à confirmer par le lien reçu : on revient à la connexion sans annoncer de réussite.
+    if ((userData as { pendingConfirmation?: boolean })?.pendingConfirmation) {
+      setIsRegistering(false);
+      handleChangePanel(0);
+      setIsAuthModalVisible(false);
+      return;
+    }
+
     if (userData?.phone && !userData?.phoneIsVerified) {
       setIsRegistering(false);
       await sendOtpToPhoneNumber(userData.phone);
