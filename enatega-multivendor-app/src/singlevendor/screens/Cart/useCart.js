@@ -22,32 +22,22 @@
 
 // export default useCart
 
-import { useContext, useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useQuery } from '@apollo/client'
 import { GET_USER_CART } from '../../apollo/queries'
 import useCartStore from '../../stores/useCartStore'
 import useNetworkStatus from '../../../utils/useNetworkStatus'
-import AuthContext from '../../../context/Auth'
 
 const useCart = () => {
-  const { clearCart, setCartFromServer, setLoading, setError, setHasFetchedCart, hasFetchedCart } = useCartStore()
+  const { setCartFromServer, setLoading, setError, setHasFetchedCart, hasFetchedCart } = useCartStore()
   const { isConnected } = useNetworkStatus()
-  const { token } = useContext(AuthContext)
   const wasOfflineRef = useRef(false)
   const { data, loading, error, refetch } = useQuery(GET_USER_CART, {
     fetchPolicy: 'network-only',
     notifyOnNetworkStatusChange: true,
-    skip: !token || !isConnected || hasFetchedCart
+    // BOUFF : le panier vit sur le téléphone, il se lit aussi sans compte.
+    skip: !isConnected || hasFetchedCart
   })
-
-  useEffect(() => {
-    if (!token) {
-      clearCart()
-      setHasFetchedCart(false)
-      setLoading(false)
-      setError(null)
-    }
-  }, [clearCart, setError, setHasFetchedCart, setLoading, token])
 
   useEffect(() => {
     if (!isConnected) {
@@ -83,13 +73,12 @@ const useCart = () => {
   }, [data])
 
   useEffect(() => {
-    if (token && error) {
+    if (error) {
       setError(error.message)
     }
-  }, [error, setError, token])
+  }, [error, setError])
 
   const retry = async() => {
-    if (!token) return null
     setError(null)
     const result = await refetch()
     return result

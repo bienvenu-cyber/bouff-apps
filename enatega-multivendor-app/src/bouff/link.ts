@@ -78,9 +78,11 @@ function variations(item: BouffItem) {
   }));
 }
 
-function comboPrice(item: BouffItem): number {
-  const c = item.variations.find((x) => x.kind === "combo");
-  return c ? c.price : Number.MAX_SAFE_INTEGER;
+// « Nos combos » : seulement les plats marqués comme combos du menu, avec une formule combo en vente.
+export function menuCombos<T extends Pick<BouffItem, "comboLabel" | "comboRank" | "variations">>(items: T[]): T[] {
+  return items
+    .filter((i) => !!i.comboLabel && i.variations.some((x) => x.kind === "combo" && !x.isOutOfStock))
+    .sort((a, b) => a.comboRank - b.comboRank);
 }
 
 // Fiche combo : seule la formule combo est proposée, au prix combo.
@@ -89,6 +91,7 @@ function comboItem(item: BouffItem) {
   const combo = item.variations.find((x) => x.kind === "combo");
   return {
     ...base,
+    title: item.comboLabel ?? base.title,
     variations: base.variations.filter((x: any) => !combo || x.id === combo.id),
   };
 }
@@ -646,10 +649,8 @@ const resolvers: Record<string, Resolver> = {
       // complétées par les plats mis en avant tant qu'il y a peu de commandes.
       list = await popularItems(menu, available, 10);
     } else if (section === "COMBOS") {
-      // Plats qui ont une formule « combo », du moins cher au plus cher.
-      list = available
-        .filter((i) => i.variations.some((x) => x.kind === "combo" && !x.isOutOfStock))
-        .sort((a, b) => comboPrice(a) - comboPrice(b));
+      // Uniquement les combos du menu papier, dans l'ordre du menu.
+      list = menuCombos(available);
     } else if (section === "LIMITED_TIME") {
       // Promos : seulement les plats qui ont au moins une formule en prix promo actif.
       list = available.filter((i) => i.variations.some((x) => x.regularPrice > x.price));

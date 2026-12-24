@@ -323,6 +323,13 @@
       "when": 1798071068257,
       "tag": "0045_stock_suivi_simple",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1798074194309,
+      "tag": "0046_menu_combo_labels",
+      "breakpoints": true
     }
   ]
 }

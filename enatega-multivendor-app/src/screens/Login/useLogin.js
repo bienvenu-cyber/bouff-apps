@@ -16,6 +16,7 @@ import { useNavigation } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import { useAppMode } from '../../mode/AppModeContext'
 import { getModeHomeRoute } from '../../mode/navigation'
+import { routesAfterLogin } from '../../bouff/afterLogin'
 import { APP_MODES } from '../../mode/constants'
 import {
   EMAIL_EXIST_SINGLE_VENDOR,
@@ -152,11 +153,10 @@ export const useLogin = () => {
           email: data.login.email
         })
         await setTokenAsync(data.login.token)
+        const routes = routesAfterLogin(getModeHomeRoute(mode))
         navigation.reset({
-          index: 0,
-          routes: [
-            getModeHomeRoute(mode)
-          ]
+          index: routes.length - 1,
+          routes
         })
       } catch (e) {
         if (__DEV__) console.log(e)

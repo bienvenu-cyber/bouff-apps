@@ -14,6 +14,7 @@ import * as Notifications from 'expo-notifications'
 import analytics from '../../../utils/analytics'
 import { useAppMode } from '../../../mode/AppModeContext'
 import { getModeHomeRoute } from '../../../mode/navigation'
+import { routesAfterLogin } from '../../../bouff/afterLogin'
 import { APP_MODES } from '../../../mode/constants'
 import { LOGIN_SINGLE_VENDOR } from '../../../singlevendor/apollo/mutations'
 import { tr } from '../../../utils/tr'
@@ -63,7 +64,8 @@ const useEmailOtp = (isPhoneExists) => {
   const goHome = useCallback(
     async (token) => {
       await setTokenAsync(token)
-      navigation.reset({ index: 0, routes: [getModeHomeRoute(mode)] })
+      const routes = routesAfterLogin(getModeHomeRoute(mode))
+      navigation.reset({ index: routes.length - 1, routes })
     },
     [mode, navigation, setTokenAsync]
   )

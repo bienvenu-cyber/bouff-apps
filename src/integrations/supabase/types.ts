@@ -949,6 +949,8 @@ export type Database = {
           image_url: string | null
           is_available: boolean
           is_featured: boolean
+          menu_combo_label: string | null
+          menu_combo_rank: number | null
           name: string
           out_of_stock_at: string | null
           restaurant_id: string
@@ -966,6 +968,8 @@ export type Database = {
           image_url?: string | null
           is_available?: boolean
           is_featured?: boolean
+          menu_combo_label?: string | null
+          menu_combo_rank?: number | null
           name: string
           out_of_stock_at?: string | null
           restaurant_id: string
@@ -982,6 +986,8 @@ export type Database = {
           image_url?: string | null
           is_available?: boolean
           is_featured?: boolean
+          menu_combo_label?: string | null
+          menu_combo_rank?: number | null
           name?: string
           out_of_stock_at?: string | null
           restaurant_id?: string
@@ -3511,6 +3517,8 @@ export type Database = {
           image_url: string | null
           is_available: boolean
           is_featured: boolean
+          menu_combo_label: string | null
+          menu_combo_rank: number | null
           name: string
           out_of_stock_at: string | null
           restaurant_id: string

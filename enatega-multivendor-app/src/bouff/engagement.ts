@@ -11,10 +11,44 @@ import { bouffStorage } from "./storage";
 let favCache: Set<string> | null = null;
 let favUser: string | null = null;
 
+// Sans compte, les favoris restent sur le téléphone ; à la connexion ils sont
+// ajoutés au compte (jamais retirés), puis la copie locale est vidée.
+const GUEST_FAV_KEY = "bouff/guest-favorites";
+
+function guestFavorites(): string[] {
+  try {
+    const parsed = JSON.parse(bouffStorage.getItem(GUEST_FAV_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed.map(String) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function toggleGuestFavorite(current: string[], foodId: string): string[] {
+  return current.includes(foodId) ? current.filter((id) => id !== foodId) : [foodId, ...current];
+}
+
+async function syncGuestFavorites() {
+  const local = guestFavorites();
+  if (!local.length) return;
+  // Seuls les plats encore au menu : un plat retiré ne doit pas bloquer les autres.
+  const menu = await loadMenu();
+  const known = new Set(menu.items.map((i) => i.id));
+  const rows = local.filter((id) => known.has(id)).map((id) => ({ menu_item_id: id }));
+  if (rows.length) {
+    const { error } = await bouffDb()
+      .from("favorites")
+      .upsert(rows, { onConflict: "user_id,menu_item_id", ignoreDuplicates: true });
+    if (error) return; // on réessaiera à la prochaine lecture
+  }
+  bouffStorage.removeItem(GUEST_FAV_KEY);
+}
+
 export async function favoriteIds(): Promise<Set<string>> {
   const uid = await currentUserId();
-  if (!uid) return new Set();
+  if (!uid) return new Set(guestFavorites());
   if (favCache && favUser === uid) return favCache;
+  await syncGuestFavorites().catch(() => {});
   const { data, error } = await bouffDb()
     .from("favorites")
     .select("menu_item_id")
@@ -37,7 +71,14 @@ export async function isFavorite(foodId: string) {
 export async function toggleFavorite(foodId: string) {
   const uid = await currentUserId();
   if (!uid) {
-    return { success: false, message: "Connectez-vous pour ajouter des favoris.", isFavorite: false };
+    const next = toggleGuestFavorite(guestFavorites(), foodId);
+    bouffStorage.setItem(GUEST_FAV_KEY, JSON.stringify(next));
+    const added = next.includes(foodId);
+    return {
+      success: true,
+      message: added ? "Ajouté aux favoris." : "Retiré des favoris.",
+      isFavorite: added,
+    };
   }
   const ids = await favoriteIds();
   const db = bouffDb();

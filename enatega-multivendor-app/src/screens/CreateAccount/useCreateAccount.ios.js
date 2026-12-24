@@ -21,6 +21,7 @@ import AuthContext from '../../context/Auth'
 import { useTranslation } from 'react-i18next'
 import { useAppMode } from '../../mode/AppModeContext'
 import { getModeHomeRoute } from '../../mode/navigation'
+import { routesAfterLogin } from '../../bouff/afterLogin'
 import { APP_MODES } from '../../mode/constants'
 import { LOGIN_SINGLE_VENDOR } from '../../singlevendor/apollo/mutations'
 import * as WebBrowser from 'expo-web-browser'
@@ -216,8 +217,9 @@ export const useCreateAccount = () => {
   }
 
   const navigateToMain = () => {
-    const route = getModeHomeRoute(mode)
-    navigation.navigate(route.name, route.params)
+    const routes = routesAfterLogin(getModeHomeRoute(mode))
+    if (routes.length > 1) navigation.reset({ index: routes.length - 1, routes })
+    else navigation.navigate(routes[0].name, routes[0].params)
   }
 
   async function mutateLogin(user) {

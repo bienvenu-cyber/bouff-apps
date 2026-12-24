@@ -6,8 +6,6 @@ import { useTranslation } from 'react-i18next'
 import { UPDATE_USER_CART } from '../../apollo/mutations'
 import { FlashMessage } from '../../../ui/FlashMessage/FlashMessage'
 import useCartStore from '../../stores/useCartStore'
-import UserContext from '../../../context/User'
-import { useNavigation } from '@react-navigation/native'
 import useCartQueueStore from '../../stores/useCartQueueStore'
 import useUpdateUserCartCount from '../../hooks/useUpdateUserCartCount'
 import useCartQueue from '../../hooks/useCartQueue'
@@ -16,9 +14,7 @@ const useAddToCart = ({ foodId, onCartUpdateSuccess }) => {
   const themeContext = useContext(ThemeContext)
   const currentTheme = { isRTL: i18n.dir() === 'rtl', ...theme[themeContext.ThemeValue] }
 
-  const { isLoggedIn } = useContext(UserContext)
   const { setCartFromServer, items } = useCartStore()
-  const navigation = useNavigation()
   const { updateUserCartCount } = useUpdateUserCartCount()
 
   const loadingItemIds = useCartQueueStore((state) => state.loadingItemIds)
@@ -59,11 +55,7 @@ const useAddToCart = ({ foodId, onCartUpdateSuccess }) => {
   })
 
   const addItemToCart = (foodId, categoryId, variationId, addons, count, orderItems, specialInstructions = '') => {
-    if (!isLoggedIn) {
-      navigation.navigate('CreateAccount')
-      return
-    }
-
+    // BOUFF : le panier se remplit sans compte ; la connexion est demandée au moment de commander.
     const existingItem = items?.find((item) => item?.foodId === foodId && Array.isArray(item?.variations) && item.variations.some((v) => v?.variationId === variationId || v?._id === variationId))
 
     if (existingItem) {

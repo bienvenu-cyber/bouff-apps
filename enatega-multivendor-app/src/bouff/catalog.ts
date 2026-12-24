@@ -46,6 +46,9 @@ export interface BouffItem {
   isOutOfStock: boolean;
   isFeatured: boolean;
   availableWeekday: number | null;
+  /** Nom du combo du menu papier (« Nos combos ») ; null = pas un combo du menu. */
+  comboLabel: string | null;
+  comboRank: number;
   variations: BouffVariant[];
   optionGroups: BouffOptionGroup[];
 }
@@ -230,6 +233,8 @@ async function fetchMenu(): Promise<BouffMenu> {
       isOutOfStock: !item.is_available,
       isFeatured: item.is_featured,
       availableWeekday: item.available_weekday,
+      comboLabel: (item as any).menu_combo_label ?? null,
+      comboRank: Number((item as any).menu_combo_rank ?? 999),
       variations: (variants.data ?? [])
         .filter((v) => v.menu_item_id === item.id && v.is_available)
         .map((v) => ({

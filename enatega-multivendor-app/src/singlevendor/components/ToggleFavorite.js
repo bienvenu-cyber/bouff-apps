@@ -6,19 +6,15 @@ import { theme } from '../../utils/themeColors'
 import { useTranslation } from 'react-i18next'
 import useFavorite from '../screens/Favorite/useFavorite'
 import Spinner from '../../components/Spinner/Spinner'
-import UserContext from '../../context/User'
-import { useNavigation } from '@react-navigation/native'
 
 const ToggleFavorite = ({ id }) => {
   const { i18n } = useTranslation()
   const themeContext = useContext(ThemeContext)
   const currentTheme = { isRTL: i18n.dir() === 'rtl', ...theme[themeContext.ThemeValue] }
-  const navigation = useNavigation()
-  const { profile } = useContext(UserContext)
   const { loading, handleMutate, isFavorite } = useFavorite({id})
 
   const toggleFavorite = () => {
-    if (!profile) return navigation?.navigate('CreateAccount')
+    // BOUFF : favoris gardés sur le téléphone sans compte, puis rattachés au compte à la connexion.
     handleMutate(id)
   }
 

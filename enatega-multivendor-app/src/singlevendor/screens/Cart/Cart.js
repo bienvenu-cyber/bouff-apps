@@ -26,11 +26,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { usePullToRefresh } from '../../hooks/usePullToRefresh'
 import SectionErrorCard from '../../components/SectionErrorCard'
 import AuthContext from '../../../context/Auth'
+import { requestCheckoutAfterLogin } from '../../../bouff/afterLogin'
 
 const Cart = (props) => {
   const { items, grandTotal, loading, error, isBelowMinimumOrder, clearCart } = useCartStore()
   const { token } = useContext(AuthContext)
-  const visibleItems = token ? items : []
+  const visibleItems = items
   const { refetch } = useCart()
   const { refreshing, handleRefresh, spinnerColor } = usePullToRefresh([refetch])
   // const items = [] // For testing empty cart
@@ -113,6 +114,12 @@ const Cart = (props) => {
   }
 
   const handleCheckout = () => {
+    // BOUFF : le compte n'est demandé qu'ici, puis on revient directement à la commande.
+    if (!token) {
+      requestCheckoutAfterLogin()
+      navigation.navigate('CreateAccount')
+      return
+    }
     navigation.navigate('SingleVendorCheckout')
   }
 
