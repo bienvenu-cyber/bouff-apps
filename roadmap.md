@@ -1,5 +1,11 @@
 # Feuille de route BOUFF
 
+## Menu — 24 décembre
+- [x] Ajouter Panini au jambon 2 000 F avec badge Offre limitée (appli ; test de transmission réussi)
+- [x] Corriger les pizzas normales à 5 000 F et retirer Mini des noms
+- [x] Remplacer les visuels génériques par des photos de canettes Coca-Cola, Fanta, Sprite (trois fiches vérifiées dans le navigateur)
+- [x] Vérifier les articles enregistrés et la transmission du badge (5 tests réussis, prix et sauces vérifiés)
+
 ## Vérification caisse et cuisine — 14 décembre 2026
 - [x] Rejouer le parcours réel avec des accès temporaires : combo Classique + Coca-Cola 3 800 F, reçu 5 000 F, monnaie 1 200 F ; montant insuffisant bloqué
 - [x] Confirmer l'arrivée automatique en cuisine, table et options, acceptation, préparation puis remise en caisse ; statut livré vérifié en base

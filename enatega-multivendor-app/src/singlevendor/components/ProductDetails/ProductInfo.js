@@ -67,6 +67,12 @@ const ProductInfo = ({ t, productInfoData, currentTheme, selectedVariationId, se
           <ToggleFavorite id={productInfoData?.id} />
         </View>
 
+        {productInfoData?.offerLabel && (
+          <View style={[styles(currentTheme).popular, { alignSelf: 'flex-start', maxWidth: undefined }]}>
+            <TextDefault bold textColor={currentTheme.singleVendorOnBrand}>{productInfoData.offerLabel}</TextDefault>
+          </View>
+        )}
+
         <View style={[styles().priceRow, { alignItems: 'center' }]}>
           <View style={styles().priceLeft}>
             <View style={[styles().flex, { alignItems: 'center', gap: 12 }]}>

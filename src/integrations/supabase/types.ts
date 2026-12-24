@@ -952,6 +952,7 @@ export type Database = {
           menu_combo_label: string | null
           menu_combo_rank: number | null
           name: string
+          offer_label: string | null
           out_of_stock_at: string | null
           restaurant_id: string
           sort_order: number
@@ -971,6 +972,7 @@ export type Database = {
           menu_combo_label?: string | null
           menu_combo_rank?: number | null
           name: string
+          offer_label?: string | null
           out_of_stock_at?: string | null
           restaurant_id: string
           sort_order?: number
@@ -989,6 +991,7 @@ export type Database = {
           menu_combo_label?: string | null
           menu_combo_rank?: number | null
           name?: string
+          offer_label?: string | null
           out_of_stock_at?: string | null
           restaurant_id?: string
           sort_order?: number
@@ -3520,6 +3523,7 @@ export type Database = {
           menu_combo_label: string | null
           menu_combo_rank: number | null
           name: string
+          offer_label: string | null
           out_of_stock_at: string | null
           restaurant_id: string
           sort_order: number

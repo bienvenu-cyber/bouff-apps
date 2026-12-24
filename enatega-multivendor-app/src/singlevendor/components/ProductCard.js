@@ -77,6 +77,11 @@ const ProductCard = ({ product, onCardPress, containerStyles, layout = 'horizont
         <Text style={styles(currentTheme).productName} numberOfLines={isGrid ? 2 : 3} ellipsizeMode='tail'>
           {product?.title}
         </Text>
+        {product?.offerLabel && (
+          <View style={{ alignSelf: 'flex-start', backgroundColor: currentTheme.singleVendorBrand, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 }}>
+            <Text style={styles(currentTheme).dealBadgeText}>{product.offerLabel}</Text>
+          </View>
+        )}
         {/* Todo: can show variations specific price and product size. */}
         {/* <View style={styles(currentTheme).volumeContainer}>
                 <Text style={styles(currentTheme).volume}>{product?.volume}</Text>

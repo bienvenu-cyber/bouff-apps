@@ -121,6 +121,7 @@ function shortItem(item: BouffItem) {
     id: item.id,
     _id: item.id,
     title: item.title,
+    offerLabel: item.offerLabel ?? null,
     description: item.description,
     image: item.image,
     categoryId: item.categoryId,

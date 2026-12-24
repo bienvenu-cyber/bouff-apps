@@ -23,6 +23,7 @@ export const GET_SINGLE_VENDOR_DEALS_SECTION = gql`
         categoryId
         title
         description
+        offerLabel
         image
         isOutOfStock
         variations {
@@ -64,6 +65,7 @@ export const GET_ALL_CATEGORIES_WITH_SUBCATEGORIES_DATA = gql`
       items {
         id
         title
+        offerLabel
         image
         description
         isOutOfStock
@@ -87,6 +89,7 @@ export const GET_ALL_CATEGORIES_WITH_SUBCATEGORIES_DATA = gql`
         items {
           id
           title
+          offerLabel
           image
           description
           isOutOfStock
@@ -132,6 +135,7 @@ export const GET_CATEGORY_ITEMS_SINGLE_VENDOR = gql`
         id
         title
         description
+        offerLabel
         image
         isOutOfStock
         variations {
@@ -180,6 +184,7 @@ export const GET_FOOD_DETAILS = gql`
       id
       title
       description
+      offerLabel
       image
       isPopular
       isOutOfStock
@@ -239,6 +244,7 @@ export const GET_SIMILAR_FOODS = gql`
         id
         title
         description
+        offerLabel
         image
         categoryId
         isOutOfStock
@@ -300,6 +306,7 @@ export const SEARCH_FOOD = gql`
       description
       subCategory
       categoryId
+      offerLabel
       image
       isOutOfStock
       isFavourite
@@ -319,6 +326,7 @@ export const SEARCH_SINGLE_VENDOR_FOODS = gql`
         id
         title
         description
+        offerLabel
         image
         categoryId
         subCategory
@@ -349,6 +357,7 @@ export const GET_LIMITED_TIME_FOODS_DEALS = gql`
         id
         title
         description
+        offerLabel
         image
         variations {
           id
@@ -375,6 +384,7 @@ export const GET_WEEKLY_FOODS_DEALS = gql`
         id
         title
         description
+        offerLabel
         image
         variations {
           id
@@ -402,6 +412,7 @@ export const GET_NEW_OFFERS_FOODS_DEALS = gql`
         id
         title
         description
+        offerLabel
         image
         variations {
           id
@@ -518,6 +529,7 @@ export const GET_RECOMMENDED_FOODS = gql`
           }
         }
         title
+        offerLabel
         image
         id
         description
@@ -996,6 +1008,7 @@ export const GET_FAVORITE_FOODS_SINGLE_VENDOR = gql`
       data {
         _id
         title
+        offerLabel
         image
         subCategory
         categoryId
@@ -1251,6 +1264,7 @@ export const GET_CATEGORY_PRODUCTS = gql`
       items {
         id
         title
+        offerLabel
         image
         description
         subCategory

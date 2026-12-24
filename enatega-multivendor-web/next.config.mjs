@@ -119,6 +119,11 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "bouff-web.lovable.app",
+        pathname: "/__l5e/assets-v1/**",
+      },
+      {
+        protocol: "https",
         hostname: "storage.googleapis.com",
       },
       {

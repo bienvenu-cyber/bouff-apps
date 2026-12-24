@@ -14,6 +14,7 @@ const useProductDetails = ({ foodId, categoryId }) => {
     id: data?.getFoodDetails?.id,
     image: data?.getFoodDetails?.image,
     title: data?.getFoodDetails?.title,
+    offerLabel: data?.getFoodDetails?.offerLabel,
     description: data?.getFoodDetails?.description,
     isPopular: data?.getFoodDetails?.isPopular,
     isOutOfStock: data?.getFoodDetails?.isOutOfStock || false,

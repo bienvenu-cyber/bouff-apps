@@ -1,0 +1,2 @@
+ALTER TABLE public.menu_items ADD COLUMN IF NOT EXISTS offer_label text;
+COMMENT ON COLUMN public.menu_items.offer_label IS 'Badge commercial facultatif affiché sur la fiche et la carte du produit ; ne modifie pas le prix';
