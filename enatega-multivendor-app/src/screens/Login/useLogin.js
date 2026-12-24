@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 import { useAppMode } from '../../mode/AppModeContext'
 import { getModeHomeRoute } from '../../mode/navigation'
 import { routesAfterLogin } from '../../bouff/afterLogin'
+import { validEmail } from '../../utils/regex'
 import { APP_MODES } from '../../mode/constants'
 import {
   EMAIL_EXIST_SINGLE_VENDOR,
@@ -104,8 +105,7 @@ export const useLogin = () => {
       setEmailError(t('emailErr1'))
       result = false
     } else {
-      const emailRegex = /^\w+([\\.-]?\w+)*@\w+([\\.-]?\w+)*(\.\w{2,3})+$/
-      if (emailRegex.test(email) !== true) {
+      if (!validEmail(email)) {
         setEmailError(t('emailErr2'))
         result = false
       }
@@ -141,22 +141,23 @@ export const useLogin = () => {
       FlashMessage({ message: t('accountDeactivated') })
     } else {
       try {
-        await Analytics.identify(
-          {
-            userId: data.login.userId
-          },
-          data.login.userId
-        )
+        await setTokenAsync(data.login.token)
+      } catch (e) {
+        FlashMessage({ message: t('errorWhileLogging') })
+        return
+      }
+      const routes = routesAfterLogin(getModeHomeRoute(mode))
+      navigation.reset({
+        index: routes.length - 1,
+        routes
+      })
+      // La mesure d'audience ne bloque jamais la connexion.
+      try {
+        await Analytics.identify({ userId: data.login.userId }, data.login.userId)
         await Analytics.track(Analytics.events.USER_LOGGED_IN, {
           userId: data.login.userId,
           name: data.login.name,
           email: data.login.email
-        })
-        await setTokenAsync(data.login.token)
-        const routes = routesAfterLogin(getModeHomeRoute(mode))
-        navigation.reset({
-          index: routes.length - 1,
-          routes
         })
       } catch (e) {
         if (__DEV__) console.log(e)
@@ -203,7 +204,7 @@ export const useLogin = () => {
         }
         LoginMutation({
           variables: {
-            email,
+            email: email.trim().toLowerCase(),
             password,
             type: 'default',
             notificationToken

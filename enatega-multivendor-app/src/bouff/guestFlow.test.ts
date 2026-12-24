@@ -40,3 +40,17 @@ test('sauces : 2 maximum', () => {
   expect(canPickOption(['bouff', 'mayo', 'coca'], sauces, 2)).toBe(false);
   expect(canPickOption(['coca'], sauces, 2)).toBe(true);
 });
+
+test('e-mail : mêmes adresses acceptées à la connexion, à l’inscription et au mot de passe oublié', async () => {
+  const { validEmail } = await import('../utils/regex');
+  for (const ok of ['a@b.co', ' Prenom.Nom+bouff@exemple.africa ', 'x_y-z@mail.silkorp.com']) expect(validEmail(ok)).toBe(true);
+  for (const bad of ['', 'a@b', 'a b@c.com', 'a@@b.com', 'a@b..com', '@b.com']) expect(validEmail(bad)).toBe(false);
+});
+
+test('demande de commande : gardée sur le téléphone, pas seulement en mémoire', async () => {
+  const { bouffStorage } = await import('./storage');
+  requestCheckoutAfterLogin();
+  expect(Number(bouffStorage.getItem('bouff/checkout-after-login'))).toBeGreaterThan(0);
+  expect(routesAfterLogin(home)).toHaveLength(2);
+  expect(bouffStorage.getItem('bouff/checkout-after-login')).toBeNull();
+});

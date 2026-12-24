@@ -8,6 +8,7 @@ import { FlashMessage } from '../../ui/FlashMessage/FlashMessage'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import { clearResetSession } from '../../utils/resetPasswordSession'
+import { validEmail } from '../../utils/regex'
 
 const FORGOT_PASSWORD = gql`
   ${forgotPassword}
@@ -34,8 +35,7 @@ export const useForgotPassword = () => {
       setEmailError(t('emailErr1'))
       result = false
     } else {
-      const emailRegex = /^\w+([\\.-]?\w+)*@\w+([\\.-]?\w+)*(\.\w{2,3})+$/
-      if (emailRegex.test(email) !== true) {
+      if (!validEmail(email)) {
         setEmailError(t('emailErr2'))
         result = false
       }
@@ -63,15 +63,15 @@ export const useForgotPassword = () => {
   }
 
   function onError(error) {
-    if (error.networkError) {
-      FlashMessage({
-        message: error.networkError.result.errors[0].message
-      })
-    } else if (error.graphQLErrors) {
-      FlashMessage({
-        message: error.graphQLErrors[0].message
-      })
-    }
+    FlashMessage({
+      message:
+        error?.graphQLErrors?.[0]?.message ||
+        error?.networkError?.result?.errors?.[0]?.message ||
+        error?.message ||
+        (i18n.language?.startsWith('en')
+          ? 'The e-mail could not be sent. Check your connection and try again.'
+          : "L'e-mail n'a pas pu être envoyé. Vérifiez votre connexion et réessayez.")
+    })
   }
   return {
     email,
