@@ -1,26 +1,24 @@
 'use client';
-// BOUFF — Stock & cuisine : la gérante suit sa journée en 6 étapes ; tout est enregistré par la base (stock_*, expense_*, hygiene_save).
+// BOUFF — Stock & dépenses : résumé par période, dépenses, achats, stock et inventaire ; tout est enregistré par la base (stock_*, expense_*).
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { RestaurantLayoutContext } from '@/lib/context/restaurant/layout-restaurant.context';
 import { bouffDb } from '@/lib/bouff-data/supabase';
-import { Ctx, DaySummary, errText, Product } from './shared';
-import Today, { Tab } from './today';
+import { isLowStock } from '@/lib/bouff-data/stock-rules';
+import { Btn, Ctx, errText, Product } from './shared';
+import Summary, { Tab } from './summary';
 import Reception from './reception';
 import Loss from './loss';
 import Expense from './expense';
 import Count from './count';
-import Hygiene from './hygiene';
 import Products from './products';
 import History from './history';
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'today', label: 'Ma journée' },
-  { id: 'reception', label: 'Arrivage' },
-  { id: 'loss', label: 'Perte' },
+  { id: 'summary', label: 'Résumé' },
   { id: 'expense', label: 'Dépense' },
-  { id: 'count', label: 'Comptage' },
-  { id: 'hygiene', label: 'Hygiène' },
+  { id: 'purchase', label: 'Achat' },
   { id: 'stock', label: 'Stock' },
+  { id: 'count', label: 'Inventaire' },
   { id: 'history', label: 'Historique' },
 ];
 
@@ -29,11 +27,11 @@ const bjToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa
 export default function StockScreen() {
   const { restaurantLayoutContextData } = useContext(RestaurantLayoutContext);
   const restaurantId = restaurantLayoutContextData?.restaurantId || '';
-  const [tab, setTab] = useState<Tab>('today');
+  const [tab, setTab] = useState<Tab>('summary');
   const [products, setProducts] = useState<Product[]>([]);
-  const [day, setDay] = useState<DaySummary | null>(null);
-  const [everCounted, setEverCounted] = useState(true);
+  const [showLoss, setShowLoss] = useState(false);
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const today = bjToday();
 
   const notify = useCallback((text: string, ok = true) => {
     setMsg({ text, ok });
@@ -42,17 +40,11 @@ export default function StockScreen() {
 
   const reload = useCallback(async () => {
     if (!restaurantId) return;
-    const db = bouffDb();
-    const [p, d, c] = await Promise.all([
-      db.from('stock_products').select('id, name, category, unit, qty, min_qty, unit_cost_fcfa, supplier, count_daily, is_active, sort_order')
-        .eq('restaurant_id', restaurantId).order('sort_order').order('name'),
-      db.rpc('stock_day', { p_restaurant_id: restaurantId }),
-      db.from('stock_counts').select('id', { count: 'exact', head: true }).eq('restaurant_id', restaurantId).eq('kind', 'complet'),
-    ]);
-    if (p.error || d.error) notify(errText(p.error || d.error), false);
+    const p = await bouffDb().from('stock_products')
+      .select('id, name, category, unit, qty, min_qty, unit_cost_fcfa, supplier, count_daily, is_active, sort_order')
+      .eq('restaurant_id', restaurantId).order('sort_order').order('name');
+    if (p.error) notify(errText(p.error), false);
     setProducts(((p.data as Product[]) ?? []).map((x) => ({ ...x, qty: Number(x.qty), min_qty: Number(x.min_qty) })));
-    if (d.data) setDay(d.data as DaySummary);
-    setEverCounted((c.count ?? 0) > 0);
   }, [restaurantId, notify]);
 
   useEffect(() => { void reload(); }, [reload]);
@@ -63,15 +55,15 @@ export default function StockScreen() {
     return () => clearTimeout(t);
   }, [msg]);
 
-  const ctx: Ctx = useMemo(() => ({ restaurantId, products, reload, notify }), [restaurantId, products, reload, notify]);
-  const back = () => setTab('today');
-  const lowCount = day?.low_stock?.length ?? 0;
+  const ctx: Ctx = useMemo(() => ({ restaurantId, products, today, reload, notify }), [restaurantId, products, today, reload, notify]);
+  const back = () => setTab('summary');
+  const lowCount = products.filter(isLowStock).length;
 
   return (
     <div className="p-4 space-y-4 text-gray-900 dark:text-gray-100 max-w-5xl">
       <div>
-        <h1 className="text-2xl font-bold">Stock & cuisine</h1>
-        <p className="text-sm opacity-70">Arrivages, pertes, dépenses, comptages et hygiène. Chaque saisie garde le nom et l’heure.</p>
+        <h1 className="text-2xl font-bold">Stock & dépenses</h1>
+        <p className="text-sm opacity-70">Ce qui est dépensé, ce qui est acheté, ce qui reste en stock. Chaque saisie garde le nom et l’heure.</p>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -90,14 +82,21 @@ export default function StockScreen() {
       )}
 
       {!restaurantId && <p className="text-sm opacity-60">Chargement du restaurant…</p>}
-      {restaurantId && tab === 'today' && <Today day={day} go={setTab} firstCount={!everCounted} />}
-      {restaurantId && tab === 'reception' && <Reception ctx={ctx} done={back} />}
-      {restaurantId && tab === 'loss' && <Loss ctx={ctx} done={back} />}
+      {restaurantId && tab === 'summary' && <Summary ctx={ctx} go={setTab} />}
       {restaurantId && tab === 'expense' && <Expense ctx={ctx} done={back} />}
-      {restaurantId && tab === 'count' && <Count ctx={ctx} done={back} startFull={!everCounted} />}
-      {restaurantId && tab === 'hygiene' && <Hygiene ctx={ctx} day={day} done={back} />}
-      {restaurantId && tab === 'stock' && <Products ctx={ctx} canEdit />}
-      {restaurantId && tab === 'history' && <History ctx={ctx} today={day?.day ?? bjToday()} />}
+      {restaurantId && tab === 'purchase' && <Reception ctx={ctx} done={back} />}
+      {restaurantId && tab === 'stock' && (
+        <>
+          <div className="flex flex-wrap gap-2">
+            <Btn onClick={() => setShowLoss((v) => !v)}>{showLoss ? 'Fermer la perte' : 'Déclarer une perte'}</Btn>
+            <Btn onClick={() => setTab('count')}>Faire l’inventaire</Btn>
+          </div>
+          {showLoss && <Loss ctx={ctx} done={() => setShowLoss(false)} />}
+          <Products ctx={ctx} canEdit />
+        </>
+      )}
+      {restaurantId && tab === 'count' && <Count ctx={ctx} done={back} />}
+      {restaurantId && tab === 'history' && <History ctx={ctx} today={today} />}
     </div>
   );
 }

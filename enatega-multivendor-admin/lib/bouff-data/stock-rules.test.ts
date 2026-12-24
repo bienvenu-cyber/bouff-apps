@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countGap, freezerOk, fridgeOk, hygieneAllOk, HYGIENE_ITEMS, isLowStock, lossError, parseAmount, parseQty, parseTemp } from './stock-rules';
+import { countGap, entryDayError, isLowStock, lossError, parseAmount, parseQty, periodRange, usedSinceLast } from './stock-rules';
 
 describe('Saisie des quantités', () => {
   it('accepte la virgule française', () => {
@@ -44,20 +44,32 @@ describe('Pertes', () => {
   });
 });
 
-describe('Hygiène', () => {
-  it('frigo 5 °C maximum, congélateur -18 °C maximum', () => {
-    expect(fridgeOk(5)).toBe(true);
-    expect(fridgeOk(6)).toBe(false);
-    expect(freezerOk(-18)).toBe(true);
-    expect(freezerOk(-12)).toBe(false);
-    expect(parseTemp('-18')).toBe(-18);
-    expect(parseTemp('3,5')).toBe(3.5);
+describe('Inventaire', () => {
+  it('on avait 10 kg, on compte 6 kg à 4 000 F/kg : 4 kg sortis, 16 000 F', () => {
+    expect(usedSinceLast(10, 6, 4000)).toEqual({ used: 4, value: 16000 });
   });
-  it('tout doit être coché et les températures bonnes', () => {
-    const items = HYGIENE_ITEMS.ouverture;
-    const all = Object.fromEntries(items.map((i) => [i.key, true]));
-    expect(hygieneAllOk(all, items, 3, -19)).toBe(true);
-    expect(hygieneAllOk({ ...all, gaz: false }, items, 3, -19)).toBe(false);
-    expect(hygieneAllOk(all, items, 3, -12)).toBe(false);
+});
+
+describe('Périodes du suivi', () => {
+  it('la semaine va du lundi au dimanche', () => {
+    expect(periodRange('semaine', '2026-12-24')).toMatchObject({ from: '2026-12-21', to: '2026-12-27' });
+    expect(periodRange('semaine', '2026-12-27')).toMatchObject({ from: '2026-12-21', to: '2026-12-27' });
+    expect(periodRange('semaine', '2026-12-24', -1)).toMatchObject({ from: '2026-12-14', to: '2026-12-20' });
+  });
+  it('le mois va du 1er au dernier jour', () => {
+    expect(periodRange('mois', '2026-12-24')).toMatchObject({ from: '2026-12-01', to: '2026-12-31', label: 'Décembre 2026' });
+    expect(periodRange('mois', '2026-12-24', 2)).toMatchObject({ from: '2027-02-01', to: '2027-02-28' });
+  });
+  it('le jour : aujourd’hui ou hier', () => {
+    expect(periodRange('jour', '2026-12-01', -1)).toMatchObject({ from: '2026-11-30', to: '2026-11-30' });
+  });
+});
+
+describe('Date d’une saisie', () => {
+  it('aujourd’hui ou un jour passé, 31 jours au plus, jamais le futur', () => {
+    expect(entryDayError('2026-12-24', '2026-12-24')).toBeNull();
+    expect(entryDayError('2026-11-23', '2026-12-24')).toBeNull();
+    expect(entryDayError('2026-11-22', '2026-12-24')).toContain('trop ancienne');
+    expect(entryDayError('2026-12-25', '2026-12-24')).toContain('futur');
   });
 });

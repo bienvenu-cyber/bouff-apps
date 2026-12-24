@@ -40,15 +40,14 @@
 - [ ] Mise en ligne du site (bouff-apps) et de l'admin (bouff-admin) sur Vercel pour avoir ces boutons
 - [ ] Essai réel avec l'imprimante thermique
 
-## Demande actuelle — Stock & cuisine (gérante)
-- [x] Base : produits, réceptions, pertes, comptages, dépenses, contrôles hygiène (écritures protégées, auteur + heure)
-- [x] Liste de produits de départ (50 produits, à corriger par la direction)
-- [x] Page admin « Stock & cuisine » : Ma journée (6 étapes), Arrivage, Perte, Dépense, Comptage, Hygiène, Stock, Historique
-- [x] Résumé de 1 h enrichi (dépenses, pertes, stock bas)
-- [x] Tests des règles (10) et essai complet avec un compte gérant ; données d'essai effacées
-- [ ] Mise en ligne de l'administration sur Vercel (au prochain déploiement)
-- [ ] Direction : corriger la liste de produits, prix d'achat et minimums ; premier inventaire complet
-- [ ] Plus tard : recettes (stock automatique), marges, pointage + prime, saisie des pertes dans l'appli cuisine
+## Demande actuelle — Stock & dépenses (refonte du 24/12)
+- [x] Audit : système jamais utilisé (0 saisie), liste de produits dépassée, 8 onglets et 6 étapes par jour, dépenses sans date ni vue semaine/mois
+- [x] Refonte : Résumé (jour/semaine/mois), Dépense et Achat datés, Stock (+ perte), Inventaire à la demande, Historique par période ; hygiène et produits d'entretien retirés
+- [x] Liste de produits alignée sur le menu actuel (53 produits actifs) ; 13 tests des règles
+- [ ] Essai de l'écran avec le compte de la gérante — administration non lançable ici, à faire après mise en ligne
+- [ ] Mise en ligne de l'administration sur Vercel
+- [ ] Direction : premier inventaire complet, prix d'achat et minimums
+- [ ] Plus tard : recettes (stock automatique), marges, saisie par la cuisine
 
 ## Demande actuelle — FeexPay
 - [x] Enregistrer de manière sécurisée la clé privée FeexPay et l’identifiant de la boutique

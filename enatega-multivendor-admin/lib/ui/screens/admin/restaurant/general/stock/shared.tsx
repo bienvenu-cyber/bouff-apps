@@ -1,7 +1,7 @@
 'use client';
-// BOUFF — Stock & cuisine : éléments communs (types, boutons, champs, sélection de produit).
+// BOUFF — Stock & dépenses : éléments communs (types, boutons, champs, sélection de produit).
 import { ReactNode } from 'react';
-import { formatQty } from '@/lib/bouff-data/stock-rules';
+import { addDays, formatQty } from '@/lib/bouff-data/stock-rules';
 
 export type Product = {
   id: string;
@@ -17,28 +17,31 @@ export type Product = {
   sort_order: number;
 };
 
-export type DaySummary = {
-  day: string;
+export type Period = {
+  from: string;
+  to: string;
+  today: string;
   sales: number;
+  orders: number;
   expenses: number;
-  expenses_caisse: number;
   expenses_count: number;
-  received: number;
-  received_count: number;
+  expenses_caisse: number;
+  expenses_direction: number;
+  by_category: { category: string; total: number; n: number }[];
+  by_day: { day: string; sales: number; orders: number; expenses: number }[];
+  purchases: number;
   losses: number;
   losses_count: number;
-  count_gap: number;
-  counts: string[];
-  closures_gap: number;
-  closures_count: number;
-  hygiene: Partial<Record<'ouverture' | 'fermeture', { ok: boolean; by: string | null; at: string }>>;
+  used: number;
+  counts: number;
+  last_count_day: string | null;
   low_stock: { id: string; name: string; qty: number; min_qty: number; unit: string }[];
-  money_left: number;
 };
 
 export type Ctx = {
   restaurantId: string;
   products: Product[];
+  today: string;
   reload: () => Promise<void>;
   notify: (text: string, ok?: boolean) => void;
 };
@@ -128,3 +131,16 @@ export function ProductSelect({ products, value, onChange }: { products: Product
     </select>
   );
 }
+
+/** Date de la saisie : aujourd'hui par défaut, un jour passé si on rattrape le cahier. */
+export function DayField({ value, today, onChange }: { value: string; today: string; onChange: (d: string) => void }) {
+  return (
+    <Field label="Date" hint={value === today ? 'Aujourd’hui. Change la date pour rattraper un jour passé.' : 'Saisie pour un jour passé.'}>
+      <input type="date" value={value} max={today} min={addDays(today, -31)} onChange={(e) => e.target.value && onChange(e.target.value)}
+        className={`${inputCls} max-w-xs dark:bg-gray-900`} />
+    </Field>
+  );
+}
+
+export const frDay = (day: string) =>
+  new Date(`${day}T12:00:00Z`).toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' });

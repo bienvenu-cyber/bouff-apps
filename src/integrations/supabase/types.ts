@@ -3099,6 +3099,37 @@ export type Database = {
         }
       }
       expense_cancel: { Args: { p_expense_id: string }; Returns: undefined }
+      expense_save: {
+        Args: {
+          p_amount: number
+          p_category: string
+          p_day?: string
+          p_description?: string
+          p_paid_from: string
+          p_restaurant_id: string
+        }
+        Returns: {
+          amount_fcfa: number
+          author_id: string | null
+          author_name: string | null
+          cancelled_at: string | null
+          cancelled_by_name: string | null
+          category: string
+          created_at: string
+          description: string | null
+          id: string
+          local_day: string
+          paid_from: string
+          restaurant_id: string
+          source: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "expenses"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       external_delivery_tick: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -3646,6 +3677,21 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      stock_period: {
+        Args: { p_from: string; p_restaurant_id: string; p_to: string }
+        Returns: Json
+      }
+      stock_purchase: {
+        Args: {
+          p_day?: string
+          p_lines: Json
+          p_note?: string
+          p_paid_from?: string
+          p_restaurant_id: string
+          p_supplier?: string
+        }
+        Returns: Json
       }
       stock_receive: {
         Args: {

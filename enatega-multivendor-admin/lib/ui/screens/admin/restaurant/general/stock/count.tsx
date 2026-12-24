@@ -1,12 +1,12 @@
 'use client';
-// BOUFF — Comptage : on saisit ce qu'on voit, l'écart avec le stock prévu s'affiche tout seul.
+// BOUFF — Inventaire : on saisit ce qu'on voit ; ce qui est sorti depuis le dernier inventaire s'affiche tout seul.
 import { useMemo, useState } from 'react';
 import { bouffDb } from '@/lib/bouff-data/supabase';
-import { countGap, parseQty } from '@/lib/bouff-data/stock-rules';
+import { parseQty, usedSinceLast } from '@/lib/bouff-data/stock-rules';
 import { Btn, Card, Ctx, errText, F, Field, inputCls, Q } from './shared';
 
-export default function Count({ ctx, done, startFull }: { ctx: Ctx; done: () => void; startFull: boolean }) {
-  const [kind, setKind] = useState<'soir' | 'complet'>(startFull ? 'complet' : 'soir');
+export default function Count({ ctx, done }: { ctx: Ctx; done: () => void }) {
+  const [kind, setKind] = useState<'soir' | 'complet'>('complet');
   const [vals, setVals] = useState<Record<string, string>>({});
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
@@ -16,7 +16,7 @@ export default function Count({ ctx, done, startFull }: { ctx: Ctx; done: () => 
   );
   const cats = Array.from(new Set(list.map((p) => p.category)));
   const filled = list.filter((p) => parseQty(vals[p.id]) !== null);
-  const totalGap = filled.reduce((s, p) => s + countGap(Number(p.qty), parseQty(vals[p.id]) as number, p.unit_cost_fcfa).value, 0);
+  const totalUsed = filled.reduce((s, p) => s + usedSinceLast(Number(p.qty), parseQty(vals[p.id]) as number, p.unit_cost_fcfa).value, 0);
   const invalid = list.find((p) => (vals[p.id] ?? '').trim() !== '' && parseQty(vals[p.id]) === null);
 
   async function save() {
@@ -30,26 +30,27 @@ export default function Count({ ctx, done, startFull }: { ctx: Ctx; done: () => 
     });
     setBusy(false);
     if (error) return ctx.notify(errText(error), false);
-    const gap = Number((data as { gap_value_fcfa?: number } | null)?.gap_value_fcfa ?? 0);
-    ctx.notify(`Comptage enregistré : ${filled.length} produit(s), écart ${F(gap)}. Le stock est mis à jour.`, gap >= 0);
+    const used = -Number((data as { gap_value_fcfa?: number } | null)?.gap_value_fcfa ?? 0);
+    ctx.notify(`Inventaire enregistré : ${filled.length} produit(s), ${F(used)} sortis du stock depuis le dernier. Le stock est mis à jour.`);
     setVals({}); setNote('');
     await ctx.reload();
     done();
   }
 
   return (
-    <Card title="Comptage">
+    <Card title="Inventaire">
       <div className="flex flex-wrap gap-2">
-        {(['soir', 'complet'] as const).map((k) => (
+        {(['complet', 'soir'] as const).map((k) => (
           <button key={k} type="button" onClick={() => setKind(k)}
             className={`px-3 py-2 rounded text-sm border ${kind === k ? 'bg-orange-500 border-orange-500 text-white' : 'dark:border-gray-600'}`}>
-            {k === 'soir' ? 'Comptage du soir (produits clés)' : 'Inventaire complet (tout le stock)'}
+            {k === 'soir' ? 'Produits clés seulement' : 'Tout le stock'}
           </button>
         ))}
       </div>
       <p className="text-xs opacity-70">
-        Compte ce que tu vois vraiment et écris le chiffre. Laisse vide ce que tu n’as pas compté. Après enregistrement, le stock prend la quantité comptée.
-        {kind === 'soir' && ' Choisis les produits du soir dans l’onglet « Stock » (case « compter le soir »).'}
+        À faire quand c’est nécessaire (une fois par semaine suffit). Compte ce que tu vois vraiment et écris le chiffre ; laisse vide ce que tu n’as pas compté.
+        Le stock prend la quantité comptée, et la différence avec ce qu’on avait (dernier inventaire + achats − pertes) est ce qui est <b>sorti</b> : vendu, utilisé ou perdu sans être noté.
+        {kind === 'soir' && ' Les produits clés se choisissent dans l’onglet « Stock » (case « produit clé »).'}
       </p>
       {list.length === 0 && <p className="text-sm opacity-60">Aucun produit à compter.</p>}
       {cats.map((c) => (
@@ -57,15 +58,15 @@ export default function Count({ ctx, done, startFull }: { ctx: Ctx; done: () => 
           <p className="text-xs font-semibold uppercase opacity-60">{c}</p>
           {list.filter((p) => p.category === c).map((p) => {
             const v = parseQty(vals[p.id]);
-            const g = v === null ? null : countGap(Number(p.qty), v, p.unit_cost_fcfa);
+            const g = v === null ? null : usedSinceLast(Number(p.qty), v, p.unit_cost_fcfa);
             return (
               <div key={p.id} className="grid grid-cols-[1fr_7rem] md:grid-cols-[2fr_8rem_8rem_10rem] gap-2 items-center text-sm border-b py-1 dark:border-gray-800">
                 <span className="font-medium">{p.name}</span>
                 <input inputMode="decimal" value={vals[p.id] ?? ''} onChange={(e) => setVals((s) => ({ ...s, [p.id]: e.target.value }))}
                   className={`${inputCls} py-1`} placeholder={p.unit} aria-label={`Quantité comptée ${p.name}`} />
-                <span className="opacity-70 hidden md:block">prévu {Q(p.qty)} {p.unit}</span>
-                <span className={`hidden md:block ${g && g.gap < 0 ? 'text-red-600 dark:text-red-400 font-semibold' : ''}`}>
-                  {g ? `${g.gap > 0 ? '+' : ''}${Q(g.gap)} ${p.unit}${g.value ? ` · ${F(g.value)}` : ''}` : ''}
+                <span className="opacity-70 hidden md:block">on avait {Q(p.qty)} {p.unit}</span>
+                <span className={`hidden md:block ${g && g.used < 0 ? 'text-orange-600 font-semibold' : ''}`}>
+                  {g ? (g.used >= 0 ? `sorti ${Q(g.used)} ${p.unit}${g.value ? ` · ${F(g.value)}` : ''}` : `${Q(-g.used)} ${p.unit} en plus : achat non saisi ?`) : ''}
                 </span>
               </div>
             );
@@ -74,8 +75,8 @@ export default function Count({ ctx, done, startFull }: { ctx: Ctx; done: () => 
       ))}
       <Field label="Note (facultatif)"><input value={note} onChange={(e) => setNote(e.target.value)} className={inputCls} /></Field>
       <div className="flex items-center justify-between">
-        <span className="text-sm">{filled.length} produit(s) compté(s) · écart <b className={totalGap < 0 ? 'text-red-600 dark:text-red-400' : ''}>{F(totalGap)}</b></span>
-        <Btn primary disabled={busy} onClick={save}>{busy ? 'Enregistrement…' : 'Enregistrer le comptage'}</Btn>
+        <span className="text-sm">{filled.length} produit(s) compté(s) · sorti du stock <b>{F(totalUsed)}</b></span>
+        <Btn primary disabled={busy} onClick={save}>{busy ? 'Enregistrement…' : 'Enregistrer l’inventaire'}</Btn>
       </div>
     </Card>
   );

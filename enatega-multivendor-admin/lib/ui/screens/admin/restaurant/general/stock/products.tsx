@@ -52,7 +52,7 @@ function Editor({ ctx, form, setForm, cats, close }: { ctx: Ctx; form: Form; set
         <Field label="Prix d’achat par unité (F)" hint="Se met à jour à chaque arrivage payé"><input inputMode="numeric" value={form.unit_cost} onChange={(e) => setForm({ ...form, unit_cost: e.target.value })} className={inputCls} /></Field>
         <Field label="Fournisseur"><input value={form.supplier} onChange={(e) => setForm({ ...form, supplier: e.target.value })} className={inputCls} /></Field>
       </div>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-orange-500" checked={form.count_daily} onChange={(e) => setForm({ ...form, count_daily: e.target.checked })} /> À compter chaque soir (produit clé)</label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-orange-500" checked={form.count_daily} onChange={(e) => setForm({ ...form, count_daily: e.target.checked })} /> Produit clé (à compter en priorité)</label>
       {form.id && <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="h-4 w-4 accent-orange-500" checked={!form.is_active} onChange={(e) => setForm({ ...form, is_active: !e.target.checked })} /> Produit plus utilisé (le cacher)</label>}
       <div className="flex gap-2 justify-end">
         <Btn onClick={close}>Annuler</Btn>
@@ -94,7 +94,7 @@ export default function Products({ ctx, canEdit }: { ctx: Ctx; canEdit: boolean 
                   const isLow = isLowStock(p);
                   return (
                     <tr key={p.id} className={`border-t dark:border-gray-800 ${p.is_active ? '' : 'opacity-50'}`}>
-                      <td className="py-2 font-medium">{p.name}{p.count_daily && <span className="ml-2 text-xs text-orange-600">soir</span>}</td>
+                      <td className="py-2 font-medium">{p.name}{p.count_daily && <span className="ml-2 text-xs text-orange-600">clé</span>}</td>
                       <td className={`text-right tabular-nums whitespace-nowrap pl-2 ${isLow ? 'text-red-600 dark:text-red-400 font-semibold' : ''}`}>{Q(p.qty)} {p.unit}</td>
                       <td className="text-right opacity-70 hidden md:table-cell">{Number(p.min_qty) ? `min ${Q(p.min_qty)}` : 'pas de minimum'}</td>
                       <td className="text-right opacity-70 hidden md:table-cell">{p.unit_cost_fcfa ? `${F(p.unit_cost_fcfa)} / ${p.unit}` : '—'}</td>

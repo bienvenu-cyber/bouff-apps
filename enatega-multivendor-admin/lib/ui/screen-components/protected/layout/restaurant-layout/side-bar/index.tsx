@@ -162,7 +162,7 @@ export default function MakeSidebar() {
       shouldShow: () => user?.userType === 'ADMIN',
     },
     {
-      text: 'Stock & cuisine',
+      text: 'Stock & dépenses',
       route: '/admin/store/stock',
       isParent: true,
       icon: faBoxesStacked,

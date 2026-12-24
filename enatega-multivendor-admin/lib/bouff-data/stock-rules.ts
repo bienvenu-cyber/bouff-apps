@@ -1,8 +1,5 @@
 // BOUFF — règles du cahier de stock affichées à l'écran.
-// La base applique les mêmes règles (stock_* / hygiene_save) : l'écran ne sert qu'à prévenir plus tôt.
-
-export const FRIDGE_MAX_C = 5;
-export const FREEZER_MAX_C = -18;
+// La base applique les mêmes règles (stock_* / expense_*) : l'écran ne sert qu'à prévenir plus tôt.
 
 export const LOSS_REASONS = [
   'Brûlé / raté',
@@ -14,36 +11,17 @@ export const LOSS_REASONS = [
 ] as const;
 
 export const EXPENSE_TYPES = [
-  'Gaz',
   'Marché (hors stock)',
+  'Gaz',
   'Transport',
-  'Entretien / réparation',
+  'Salaires / primes',
+  'Loyer',
   'Électricité / eau',
+  'Réparation / matériel',
   'Communication',
+  'Publicité',
   'Autre',
 ] as const;
-
-export type HygieneItem = { key: string; label: string };
-
-export const HYGIENE_ITEMS: Record<'ouverture' | 'fermeture', HygieneItem[]> = {
-  ouverture: [
-    { key: 'tenue', label: 'Équipe : mains lavées, tenue propre, cheveux attachés' },
-    { key: 'plans', label: 'Plans de travail, plancha et ustensiles propres' },
-    { key: 'gaz', label: 'Gaz vérifié : pas d’odeur, tuyau en bon état' },
-    { key: 'dates', label: 'Produits du frigo dans leur date (rien de périmé)' },
-    { key: 'salle', label: 'Salle, tables et toilettes propres' },
-    { key: 'poubelles', label: 'Poubelles vides avec sac propre' },
-  ],
-  fermeture: [
-    { key: 'plancha', label: 'Plancha, friteuse et ustensiles nettoyés' },
-    { key: 'restes', label: 'Restes filmés, étiquetés avec la date, au frigo' },
-    { key: 'froid', label: 'Frigo et congélateur bien fermés' },
-    { key: 'gaz', label: 'Gaz fermé' },
-    { key: 'sol', label: 'Sol lavé, cuisine et salle rangées' },
-    { key: 'poubelles', label: 'Poubelles sorties' },
-    { key: 'caisse', label: 'Caisse clôturée' },
-  ],
-};
 
 /** « 1,5 » ou « 1.5 » → 1.5 ; vide, texte ou négatif → null. */
 export function parseQty(input: string | number | null | undefined): number | null {
@@ -79,26 +57,52 @@ export function lossError(stock: number, qty: number | null, unit: string, name:
   return null;
 }
 
-export function fridgeOk(t: number | null) {
-  return t !== null && t <= FRIDGE_MAX_C;
-}
-
-export function freezerOk(t: number | null) {
-  return t !== null && t <= FREEZER_MAX_C;
-}
-
-export function hygieneAllOk(checked: Record<string, boolean>, items: HygieneItem[], fridge: number | null, freezer: number | null) {
-  return items.every((i) => checked[i.key]) && fridgeOk(fridge) && freezerOk(freezer);
-}
-
-/** Température saisie : accepte « -18 », « 3,5 ». */
-export function parseTemp(input: string): number | null {
-  const s = input.trim().replace(',', '.');
-  if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
-  return Number(s);
-}
-
 export function formatQty(n: number | string | null | undefined) {
   const v = Number(n ?? 0);
   return v.toLocaleString('fr-FR', { maximumFractionDigits: 3 });
+}
+
+/** Sorti du stock depuis le dernier inventaire : ce qu'on avait (dernier inventaire + achats − pertes) moins ce qu'on compte. */
+export function usedSinceLast(known: number, counted: number, unitCost: number | null | undefined) {
+  const used = Math.round((known - counted) * 1000) / 1000;
+  return { used, value: Math.round(used * (unitCost ?? 0)) };
+}
+
+export type PeriodKind = 'jour' | 'semaine' | 'mois';
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const utc = (day: string) => new Date(`${day}T00:00:00Z`);
+const dm = (day: string) => `${day.slice(8, 10)}/${day.slice(5, 7)}`;
+
+/** Ajoute des jours à une date AAAA-MM-JJ. */
+export function addDays(day: string, n: number) {
+  const d = utc(day);
+  d.setUTCDate(d.getUTCDate() + n);
+  return iso(d);
+}
+
+/** Période qui contient « today » (date du Bénin), décalée de « offset » périodes. Semaine du lundi au dimanche. */
+export function periodRange(kind: PeriodKind, today: string, offset = 0): { from: string; to: string; label: string } {
+  if (kind === 'jour') {
+    const day = addDays(today, offset);
+    return { from: day, to: day, label: offset === 0 ? `Aujourd’hui (${dm(day)})` : offset === -1 ? `Hier (${dm(day)})` : `Le ${dm(day)}` };
+  }
+  if (kind === 'semaine') {
+    const dow = (utc(today).getUTCDay() + 6) % 7;
+    const from = addDays(today, -dow + offset * 7);
+    const to = addDays(from, 6);
+    return { from, to, label: `Semaine du ${dm(from)} au ${dm(to)}` };
+  }
+  const t = utc(today);
+  const first = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + offset, 1));
+  const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0));
+  const name = first.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return { from: iso(first), to: iso(last), label: name.charAt(0).toUpperCase() + name.slice(1) };
+}
+
+/** Une saisie peut être datée d'aujourd'hui ou d'un jour passé, 31 jours au plus. */
+export function entryDayError(day: string, today: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return 'Choisis la date.';
+  if (day > today) return 'La date ne peut pas être dans le futur.';
+  if (day < addDays(today, -31)) return 'Date trop ancienne (31 jours maximum).';
+  return null;
 }

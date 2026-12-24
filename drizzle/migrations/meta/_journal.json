@@ -316,6 +316,13 @@
       "when": 1797967895708,
       "tag": "0044_till_closure_per_day",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798071068257,
+      "tag": "0045_stock_suivi_simple",
+      "breakpoints": true
     }
   ]
 }
