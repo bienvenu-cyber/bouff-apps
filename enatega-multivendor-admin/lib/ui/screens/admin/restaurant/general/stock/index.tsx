@@ -1,6 +1,6 @@
 'use client';
 // BOUFF — Stock & dépenses : résumé par période, dépenses, achats, stock et inventaire ; tout est enregistré par la base (stock_*, expense_*).
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { RestaurantLayoutContext } from '@/lib/context/restaurant/layout-restaurant.context';
 import { bouffDb } from '@/lib/bouff-data/supabase';
 import { isLowStock } from '@/lib/bouff-data/stock-rules';
@@ -25,6 +25,7 @@ const TABS: { id: Tab; label: string }[] = [
 const bjToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Porto-Novo' });
 
 export default function StockScreen() {
+  const scrollRef = useRef<HTMLDivElement>(null);
   const { restaurantLayoutContextData } = useContext(RestaurantLayoutContext);
   const restaurantId = restaurantLayoutContextData?.restaurantId || '';
   const [tab, setTab] = useState<Tab>('summary');
@@ -35,7 +36,7 @@ export default function StockScreen() {
 
   const notify = useCallback((text: string, ok = true) => {
     setMsg({ text, ok });
-    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   const reload = useCallback(async () => {
@@ -60,7 +61,7 @@ export default function StockScreen() {
   const lowCount = products.filter(isLowStock).length;
 
   return (
-    <div className="p-4 space-y-4 text-gray-900 dark:text-gray-100 max-w-5xl">
+    <div ref={scrollRef} className="h-full min-h-0 overflow-y-auto p-4 pb-8 space-y-4 text-gray-900 dark:text-gray-100 max-w-5xl">
       <div>
         <h1 className="text-2xl font-bold">Stock & dépenses</h1>
         <p className="text-sm opacity-70">Ce qui est dépensé, ce qui est acheté, ce qui reste en stock. Chaque saisie garde le nom et l’heure.</p>

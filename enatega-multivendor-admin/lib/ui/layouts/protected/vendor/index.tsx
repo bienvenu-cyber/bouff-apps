@@ -29,7 +29,7 @@ const VendorLayout = ({ children }: IProvider) => {
           <VendorSidebar />
         </div>
         <div
-          className={`h-auto max-w-[100vw] dark:bg-dark-950 w-full ${isVendorSidebarVisible ? 'w-[calc(100vw-260px)]' : 'w-full'}`}
+          className={`h-full min-h-0 min-w-0 overflow-y-auto max-w-[100vw] dark:bg-dark-950 w-full ${isVendorSidebarVisible ? 'w-[calc(100vw-260px)]' : 'w-full'}`}
         >
           {children}
         </div>
