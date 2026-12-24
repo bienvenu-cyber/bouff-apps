@@ -113,6 +113,7 @@ export const fetchReverseGeocode = async({ latitude, longitude }) => {
     return {
       status: 'OK',
       formattedAddress: data.display_name,
+      district: a.suburb || a.neighbourhood || a.quarter || a.city_district || null,
       city: a.city || a.town || a.village || a.county || 'Parakou'
     }
   } catch (error) {

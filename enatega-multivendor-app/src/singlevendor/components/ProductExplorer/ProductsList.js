@@ -13,6 +13,7 @@ import SearchHeader from './SearchHeader'
 import ProductCard from '../ProductCard'
 import useHomeProducts from '../../screens/Home/useHomeProducts'
 import { useDebounce } from '../../../utils/useDebounce'
+import { searchMenu } from '../../../bouff/menuSearch'
 
 const PAGE_LIMIT = 10
 const ProductsList = ({ onClose, items = [], isPaginated = false, categoryId = null }) => {
@@ -44,8 +45,7 @@ const ProductsList = ({ onClose, items = [], isPaginated = false, categoryId = n
 
   const filteredLocalItems = useMemo(() => {
     if (!query.trim()) return items
-    const q = query.toLowerCase()
-    return items.filter((i) => i.title?.toLowerCase().includes(q))
+    return searchMenu(items, query)
   }, [query, items])
 
   const onEndReached = async() => {

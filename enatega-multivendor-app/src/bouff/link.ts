@@ -26,6 +26,7 @@ import * as auth from "./auth";
 import * as orders from "./orders";
 import * as engagement from "./engagement";
 import { Platform } from "react-native";
+import { searchMenu } from "./menuSearch";
 
 /* ------------------------------------------------------------------ */
 /* Mise au format attendu par les écrans                               */
@@ -332,10 +333,7 @@ const resolvers: Record<string, Resolver> = {
   GetCategoryItemsSingleVendor: async (v) => {
     const menu = await loadMenu();
     const category = menu.categories.find((c) => c.id === v.categoryId);
-    const search = (v.search ?? "").toLowerCase();
-    const items = (category?.items ?? []).filter((i) =>
-      search ? i.title.toLowerCase().includes(search) : true,
-    );
+    const items = searchMenu(category?.items ?? [], String(v.search ?? ""));
     return {
       getCategoryItemsSingleVendor: {
         categoryId: v.categoryId,
@@ -381,14 +379,7 @@ const resolvers: Record<string, Resolver> = {
   },
   SearchSingleVendorFoods: async (v) => {
     const menu = await loadMenu();
-    const search = String(v.search ?? "").toLowerCase();
-    const items = menu.items
-      .filter(
-        (i) =>
-          i.title.toLowerCase().includes(search) ||
-          (i.description ?? "").toLowerCase().includes(search),
-      )
-      .map(shortItem);
+    const items = searchMenu(menu.items, String(v.search ?? "")).map(shortItem);
     return {
       searchSingleVendorFoods: { items, totalCount: items.length, hasMore: false },
     };

@@ -1,6 +1,6 @@
-import { View, Platform, StatusBar, FlatList, RefreshControl } from 'react-native'
+import { View, Text, ActivityIndicator, Animated, Platform, StatusBar, FlatList, RefreshControl } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import React, { useLayoutEffect, useContext, useMemo } from 'react'
+import React, { useLayoutEffect, useContext, useMemo, useRef, useState } from 'react'
 
 import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import HorizontalCategoriesList from '../../components/HorizontalCategoriesList'
@@ -9,7 +9,11 @@ import OfflineBanner from '../../components/Home/OfflineBanner'
 import useHome from './useHome'
 import WrapperHorizontalProductsList from '../../components/WrapperHorizontalProductsList'
 
-import navigationOptions from './navigationOptions'
+import { useQuery } from '@apollo/client'
+import { GET_ALL_CATEGORIES_WITH_SUBCATEGORIES_DATA } from '../../apollo/queries'
+import { searchMenu } from '../../../bouff/menuSearch'
+import SmartHomeHeader from '../../components/Home/SmartHomeHeader'
+import ProductCard from '../../components/ProductCard'
 import MainModalize from '../../../components/Main/Modalize/MainModalize'
 import styles from './Styles'
 import ThemeContext from '../../../ui/ThemeContext/ThemeContext'
@@ -21,8 +25,6 @@ import OrderConfirmation from '../Checkout/OrderConfirmation'
 import { usePullToRefresh } from '../../hooks/usePullToRefresh'
 import useAutoLocation from '../../hooks/useAutoLocation'
 import SectionErrorCard from '../../components/SectionErrorCard'
-import SelectedLocation from '../../../components/Main/Location/Location'
-import RestaurantScheduleTime from '../../components/RestaurantScheduleTime/RestaurantScheduleTime'
 import DiscoveryDeals from '../../components/Home/DiscoveryDeals'
 import FloatingCartButton from '../../components/Cart/FloatingCartButton'
 import { HomeBannerSkeleton, HomeCategoriesSkeleton } from '../../components/Home/HomeSectionSkeletons'
@@ -64,50 +66,34 @@ const Home = () => {
   })
 
   useLayoutEffect(() => {
-    if (Platform.OS === 'android') return
+    navigation.setOptions({ headerShown: false })
+  }, [navigation])
 
-    navigation.setOptions(
-      navigationOptions({
-        headerMenuBackground: currentTheme.themeBackground,
-        headerBorderColor:
-          currentTheme.newBorderColor2 ||
-          currentTheme.colorBorder ||
-          currentTheme.horizontalLine ||
-          'rgba(148, 163, 184, 0.28)',
-        fontMainColor: currentTheme.darkBgFont,
-        iconColorPink: currentTheme.iconColor,
-        open: onOpen,
-        navigation
-      })
+  const [query, setQuery] = useState('')
+  const listRef = useRef(null)
+  const scrollY = useRef(new Animated.Value(0)).current
+  // diffClamp follows direction: compact down, reveal up, including mid-page.
+  const collapse = useMemo(() => Animated.diffClamp(scrollY, 0, 64), [scrollY])
+  const catalog = useQuery(GET_ALL_CATEGORIES_WITH_SUBCATEGORIES_DATA, {
+    fetchPolicy: 'cache-and-network', nextFetchPolicy: 'cache-first'
+  })
+  const allProducts = useMemo(() => {
+    const seen = new Set()
+    return (catalog.data?.getAllCategoriesWithSubCategoriesDataSeeAllSingleVendor || []).flatMap(category =>
+      (category.items || []).filter(item => {
+        if (seen.has(item.id)) return false
+        seen.add(item.id)
+        return true
+      }).map(item => ({ ...item, categoryId: category.categoryId, categoryName: category.categoryName }))
     )
-  }, [navigation, currentTheme])
-
-  const androidHeader = Platform.OS === 'android'
-    ? (
-      <View
-        style={[
-          styles(currentTheme).androidHeader,
-          {
-            borderBottomColor:
-              currentTheme.newBorderColor2 ||
-              currentTheme.colorBorder ||
-              currentTheme.horizontalLine ||
-              'rgba(148, 163, 184, 0.28)'
-          }
-        ]}
-      >
-        <View style={styles(currentTheme).androidAddress}>
-          <SelectedLocation
-            modalOn={onOpen}
-            navigation={navigation}
-          />
-        </View>
-        <View style={styles(currentTheme).androidScheduleOverlay}>
-          <RestaurantScheduleTime />
-        </View>
-      </View>
-      )
-    : null
+  }, [catalog.data])
+  const results = useMemo(() => searchMenu(allProducts, query), [allProducts, query])
+  const searching = !!query.trim()
+  const onSearchChange = text => {
+    setQuery(text)
+    listRef.current?.scrollToOffset({ offset: 0, animated: false })
+    scrollY.setValue(0)
+  }
 
   const modalHeader = () => <AddressModalHeader onClose={() => modalRef.current.close()}></AddressModalHeader>
 
@@ -145,17 +131,27 @@ const Home = () => {
   )
   return (
     <SafeAreaView
-      edges={Platform.OS === 'android' ? ['top', 'left', 'right'] : ['left', 'right']}
+      edges={['top', 'left', 'right']}
       style={styles(currentTheme).container}
     >
-      {androidHeader}
+      <SmartHomeHeader currentTheme={currentTheme} location={location} onOpen={onOpen} query={query} onChangeText={onSearchChange} collapse={collapse} />
       <FlatList
-        data={error ? [] : categoriesData}
-        renderItem={({ item }) => <WrapperHorizontalProductsList data={item} listTitle={item?.name} />}
+        ref={listRef}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })}
+        scrollEventThrottle={16}
+        keyboardShouldPersistTaps='handled'
+        keyboardDismissMode='on-drag'
+        data={searching ? results : (error ? [] : categoriesData)}
+        renderItem={({ item }) => searching
+          ? <ProductCard product={item} containerStyles={{ width: 'auto', marginHorizontal: 16, marginBottom: 14 }} onCardPress={(productId, categoryId) => navigation.navigate('ProductDetails', { productId, categoryId })} />
+          : <WrapperHorizontalProductsList data={item} listTitle={item?.name} />}
         keyExtractor={(item) => item.id}
         contentContainerStyle={{ paddingBottom: 80 }}
-        ListHeaderComponent={listHeader}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={spinnerColor} colors={[spinnerColor]} />}
+        ListHeaderComponent={searching ? <View style={{ padding: 16 }}><Text accessibilityLiveRegion='polite' style={{ color: currentTheme.fontMainColor, fontWeight: '700' }}>{results.length} résultat{results.length > 1 ? 's' : ''}</Text></View> : listHeader}
+        ListEmptyComponent={searching ? <View style={{ padding: 24 }}>
+          {catalog.loading && !allProducts.length ? <ActivityIndicator color='#FF7A1A' /> : <Text style={{ color: currentTheme.fontMainColor }}>{catalog.error && !allProducts.length ? 'Le menu ne peut pas être chargé. Tire vers le bas pour réessayer.' : 'Aucun plat trouvé. Essaie un autre mot, comme panini ou poulet.'}</Text>}
+        </View> : null}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { handleRefresh(); catalog.refetch().catch(() => {}) }} tintColor={spinnerColor} colors={[spinnerColor]} />}
       />
 
       <FloatingCartButton inTab />

@@ -1,5 +1,11 @@
 # Feuille de route BOUFF
 
+## Accueil appli client — 24 décembre
+- [x] Logo à gauche, quartier à droite et en-tête compact au défilement
+- [x] Recherche immédiate avec tolérance aux fautes, reliée aux fiches produits
+- [x] Dix tests réussis (recherche, menu, panier invité) ; compilation de syntaxe des fichiers modifiés réussie
+- [ ] Compilation Expo et essai du quartier, des fiches et du défilement sur téléphone — environnement natif et téléphone nécessaires
+
 ## Menu — 24 décembre
 - [x] Ajouter Panini au jambon 2 000 F avec badge Offre limitée (appli ; test de transmission réussi)
 - [x] Corriger les pizzas normales à 5 000 F et retirer Mini des noms

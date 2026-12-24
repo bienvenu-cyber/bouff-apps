@@ -9,30 +9,7 @@ const styles = (currentTheme) =>
       backgroundColor: currentTheme?.themeBackground || '#F5F5F5'
     },
     listHeader: {
-      paddingTop: scale(30)
-    },
-    androidHeader: {
-      position: 'relative',
-      zIndex: 20,
-      elevation: 20,
-      height: scale(58),
-      flexDirection: 'row',
-      alignItems: 'center',
-      overflow: 'visible',
-      backgroundColor: currentTheme?.themeBackground || '#F5F5F5',
-      borderBottomWidth: StyleSheet.hairlineWidth
-    },
-    androidAddress: {
-      flex: 1,
-      height: '100%',
-      justifyContent: 'center'
-    },
-    // BOUFF : horloge posée sur la même ligne que l'adresse, centrée verticalement
-    androidScheduleOverlay: {
-      height: '100%',
-      justifyContent: 'center',
-      alignItems: 'flex-end',
-      paddingRight: scale(8)
+      paddingTop: scale(6)
     },
     image: {
       width: '100%',
