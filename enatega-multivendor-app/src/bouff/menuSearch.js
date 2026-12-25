@@ -45,6 +45,7 @@ export function deliveryArea(location) {
   const area = location?.district || location?.neighbourhood || location?.suburb
   if (area) return area
   const address = location?.deliveryAddress
-  if (!address || address === 'Current Location') return 'Choisir mon quartier'
-  return address.split(',')[0].trim() || 'Choisir mon quartier'
+  const typed = address && address !== 'Current Location' ? address.split(',')[0].trim() : ''
+  // Position repérée sans quartier connu : la ville trouvée, jamais un quartier inventé.
+  return typed || location?.city || 'Choisir mon quartier'
 }

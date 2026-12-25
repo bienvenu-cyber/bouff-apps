@@ -1,28 +1,36 @@
 import React, { useEffect, useState } from 'react'
-import { Animated, Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { Feather } from '@expo/vector-icons'
 import { deliveryArea } from '../../../bouff/menuSearch'
 import { fetchReverseGeocode } from '../../../api/googleMapsProxy'
 
-export default function SmartHomeHeader({ currentTheme, location, onOpen, query, onChangeText, collapse }) {
+// Logo sans fond : lettres claires sur thème sombre, lettres noires sur thème clair.
+const LOGO_DARK = require('../../../../assets/home-logo-dark.png')
+const LOGO_LIGHT = require('../../../../assets/home-logo-light.png')
+
+export default function SmartHomeHeader({ currentTheme, dark, location, onOpen, query, onChangeText }) {
   const s = styles(currentTheme)
-  const [resolvedArea, setResolvedArea] = useState(null)
+  const [resolved, setResolved] = useState(null)
+  const [resolving, setResolving] = useState(false)
   const latitude = location?.latitude
   const longitude = location?.longitude
   useEffect(() => {
     let active = true
-    setResolvedArea(null)
+    setResolved(null)
     if (latitude == null || longitude == null || !Number.isFinite(Number(latitude)) || !Number.isFinite(Number(longitude))) return
+    setResolving(true)
     fetchReverseGeocode({ latitude: Number(latitude), longitude: Number(longitude) })
-      .then(result => { if (active && result?.district) setResolvedArea(result.district) })
+      .then(result => { if (active && result?.status === 'OK') setResolved(result) })
       .catch(() => {}) // Keep the chosen address if geocoding is unavailable.
+      .finally(() => { if (active) setResolving(false) })
     return () => { active = false }
   }, [latitude, longitude])
-  const area = deliveryArea({ ...location, district: location?.district || resolvedArea })
+  const found = deliveryArea({ ...location, district: location?.district || resolved?.district, city: resolved?.city })
+  const area = resolving && found === 'Choisir mon quartier' ? 'Localisation…' : found
   return (
     <View style={s.header}>
-      <Animated.View style={[s.top, { height: collapse.interpolate({ inputRange: [0, 64], outputRange: [64, 0], extrapolate: 'clamp' }), opacity: collapse.interpolate({ inputRange: [0, 48], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>
-        <Image source={require('../../../../assets/icon.png')} style={s.logo} resizeMode='contain' accessibilityLabel='BOUFF' />
+      <View style={s.top}>
+        <Image source={dark ? LOGO_DARK : LOGO_LIGHT} style={s.logo} resizeMode='contain' accessibilityLabel='BOUFF' />
         <Pressable onPress={onOpen} style={s.address} accessibilityRole='button' accessibilityLabel={`Livrer à : ${area}`}>
           <View style={s.addressText}>
             <Text style={s.caption}>Livrer à</Text>
@@ -30,7 +38,7 @@ export default function SmartHomeHeader({ currentTheme, location, onOpen, query,
           </View>
           <Feather name='chevron-down' size={18} color='#FF7A1A' />
         </Pressable>
-      </Animated.View>
+      </View>
       <View style={s.search}>
         <Feather name='search' size={20} color='#FF7A1A' />
         <TextInput value={query} onChangeText={onChangeText} placeholder='Un plat, une boisson, une envie…' placeholderTextColor={currentTheme.fontSecondColor} style={s.input} accessibilityLabel='Rechercher dans le menu' returnKeyType='search' autoCorrect={false} />
@@ -42,8 +50,8 @@ export default function SmartHomeHeader({ currentTheme, location, onOpen, query,
 
 const styles = theme => StyleSheet.create({
   header: { backgroundColor: theme.themeBackground, paddingHorizontal: 16, paddingBottom: 10 },
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', overflow: 'hidden' },
-  logo: { width: 84, height: 60, borderRadius: 10 },
+  top: { height: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  logo: { width: 104, height: 52 },
   address: { flexDirection: 'row', alignItems: 'center', flexShrink: 1, minHeight: 44, marginLeft: 16, maxWidth: '65%', gap: 8 },
   addressText: { flexShrink: 1 },
   caption: { color: theme.fontSecondColor, fontSize: 12, textAlign: 'right' },

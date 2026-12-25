@@ -6,7 +6,7 @@ import * as Font from 'expo-font'
 import * as Notifications from 'expo-notifications'
 import * as Updates from 'expo-updates'
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { ActivityIndicator, Alert, AppState, BackHandler, Platform, StatusBar, StyleSheet, View, useColorScheme } from 'react-native'
+import { ActivityIndicator, Alert, Appearance, AppState, BackHandler, Platform, StatusBar, StyleSheet, View, useColorScheme } from 'react-native'
 import * as NavigationBar from 'expo-navigation-bar'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import FlashMessage from 'react-native-flash-message'
@@ -149,10 +149,23 @@ function ModeAwareApp() {
   // (see OrderDetail) instead of being on app-wide, which drained battery
   // on every screen (PERF-011).
 
-  // Use the system theme only as the first-install default. A manually selected
-  // theme is restored from storage before the splash screen is dismissed.
+  // The phone's theme is followed until the customer picks one in the app; that
+  // choice is restored from storage before the splash screen is dismissed.
   const systemTheme = useColorScheme()
   const [theme, themeSetter] = useReducer(ThemeReducer, 'Dark')
+
+  // Tant que le client n'a rien choisi dans l'app, le thème suit le téléphone,
+  // y compris quand il change pendant que l'app est ouverte.
+  useEffect(() => {
+    if (!isThemeReady || !systemTheme) return
+    let active = true
+    AsyncStorage.getItem('theme')
+      .then(stored => {
+        if (active && !stored) themeSetter({ type: systemTheme === 'light' ? 'Pink' : 'Dark', persist: false })
+      })
+      .catch(() => {})
+    return () => { active = false }
+  }, [systemTheme, isThemeReady])
 
   // Match the Android system navigation bar to the bottom tab bar
   // (currentTheme.cardBackground) for both light and dark themes, so the two
@@ -172,7 +185,9 @@ function ModeAwareApp() {
       try {
         const storedTheme = await AsyncStorage.getItem('theme')
         if (storedTheme === 'Dark' || storedTheme === 'Pink') {
-          themeSetter({ type: storedTheme })
+          themeSetter({ type: storedTheme, persist: false })
+        } else {
+          themeSetter({ type: Appearance.getColorScheme() === 'light' ? 'Pink' : 'Dark', persist: false })
         }
       } catch (error) {
         console.warn('Unable to restore the saved theme:', error?.message)

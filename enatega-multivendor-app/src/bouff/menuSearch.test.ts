@@ -28,4 +28,6 @@ test('quartier réel ou invitation à choisir, jamais un quartier inventé', () 
   expect(deliveryArea({ deliveryAddress: 'Tranza, Parakou' })).toBe('Tranza');
   expect(deliveryArea({ deliveryAddress: 'Current Location' })).toBe('Choisir mon quartier');
   expect(deliveryArea(null)).toBe('Choisir mon quartier');
+  expect(deliveryArea({ deliveryAddress: 'Current Location', city: 'Parakou' })).toBe('Parakou');
+  expect(deliveryArea({ deliveryAddress: 'Current Location', district: 'Banikanni', city: 'Parakou' })).toBe('Banikanni');
 });
