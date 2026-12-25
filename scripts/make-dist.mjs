@@ -3,7 +3,7 @@
 // (rendu serveur + routes /api). Elle ne peut donc pas être publiée telle quelle ici.
 // Ce script produit un dist/ minimal pour que la chaîne de compilation aboutisse ;
 // l'aperçu de développement reste le vrai rendu du site.
-import { copyFile, mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 
 const html = `<!doctype html>
 <html lang="fr">
@@ -39,19 +39,3 @@ const html = `<!doctype html>
 await mkdir("dist", { recursive: true });
 await writeFile("dist/index.html", html);
 console.log("dist/index.html généré");
-
-// Captures temporaires autorisées pour téléchargement, sans exposer docs/.
-const adScreensFolder = "tmp-035d5288a7410beeebd846b60c49e8ad";
-const adScreens = [
-  "01-accueil.png",
-  "02-menu-burgers.png",
-  "03-fiche-produit-big-mac.png",
-  "03b-fiche-produit-ajout-panier.png",
-  "04-paiement-total.png",
-  "05-suivi-commande.png",
-];
-await mkdir(`dist/${adScreensFolder}`, { recursive: true });
-for (const file of adScreens) {
-  await copyFile(`docs/ad-screens/${file}`, `dist/${adScreensFolder}/${file}`);
-}
-console.log(`${adScreens.length} captures copiées dans dist/${adScreensFolder}`);
