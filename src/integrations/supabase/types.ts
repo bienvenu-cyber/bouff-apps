@@ -2609,6 +2609,7 @@ export type Database = {
           qty: number
           restaurant_id: string
           variant_kinds: Database["public"]["Enums"]["variant_kind"][] | null
+          variant_quantities: Json | null
         }
         ComputedFields: never
         Insert: {
@@ -2620,6 +2621,7 @@ export type Database = {
           qty: number
           restaurant_id: string
           variant_kinds?: Database["public"]["Enums"]["variant_kind"][] | null
+          variant_quantities?: Json | null
         }
         Update: {
           created_at?: string
@@ -2630,6 +2632,7 @@ export type Database = {
           qty?: number
           restaurant_id?: string
           variant_kinds?: Database["public"]["Enums"]["variant_kind"][] | null
+          variant_quantities?: Json | null
         }
         Relationships: [
           {

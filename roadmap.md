@@ -1,5 +1,10 @@
 # Feuille de route BOUFF
 
+## Jus, bissap et eau — 26 décembre
+- [x] Confirmer le départ : 10 bidons d’ananas, 6 de bissap, 12 eaux ; bidons de 1,5 L et 4 verres par bidon
+- [x] Enregistrer une correction traçable du départ, sans achat ni dépense, et rattraper les ventes acceptées depuis le début
+- [x] Vérifier les portions, les restes, l’absence de double déduction et l’exclusion des tickets annulés (tests SQL réussis)
+
 ## Accueil appli client — 24 décembre
 - [x] Logo à gauche, quartier à droite et en-tête compact au défilement
 - [x] Recherche immédiate avec tolérance aux fautes, reliée aux fiches produits
