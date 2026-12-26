@@ -2407,6 +2407,28 @@ export type Database = {
           },
         ]
       }
+      stock_import_20261223: {
+        Row: {
+          category: string
+          payload: NonNullable<Json>
+          source_key: string
+          target_name: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          payload: NonNullable<Json>
+          source_key: string
+          target_name: string
+        }
+        Update: {
+          category?: string
+          payload?: NonNullable<Json>
+          source_key?: string
+          target_name?: string
+        }
+        Relationships: []
+      }
       stock_movements: {
         Row: {
           author_id: string | null

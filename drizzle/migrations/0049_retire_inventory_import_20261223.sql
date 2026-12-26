@@ -1,0 +1,1 @@
+COMMENT ON TABLE public.stock_import_20261223 IS 'DEPRECATED: completed owner inventory import dated 2026-12-23; authoritative records are stock_counts c27b077b-8d28-7fb6-1552-9d95e1f81a1b, stock_count_lines and stock_movements. Private staging retained without app access.';

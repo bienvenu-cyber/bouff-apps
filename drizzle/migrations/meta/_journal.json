@@ -337,6 +337,20 @@
       "when": 1798074468833,
       "tag": "0047_menu_offer_label",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1798291223542,
+      "tag": "0048_stage_inventory_20261223",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1798291288204,
+      "tag": "0049_retire_inventory_import_20261223",
+      "breakpoints": true
     }
   ]
 }
