@@ -358,6 +358,13 @@
       "when": 1798293198652,
       "tag": "0050_stock_auto_sales",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1798296972119,
+      "tag": "0051_stock_recipes_portions",
+      "breakpoints": true
     }
   ]
 }
