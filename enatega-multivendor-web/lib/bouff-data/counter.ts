@@ -230,6 +230,19 @@ export async function counterTillClose(token: string, cashCounted: number, momo:
     p_note: note || null,
   });
   if (error) throw new Error(error.message);
+  if (data?.closure_id) {
+    // A failed e-mail must never undo or hide the recorded closure.
+    try {
+      const response = await fetch("/api/counter/closure-email", {
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ closureId: data.closure_id }),
+        signal: AbortSignal.timeout(12000), keepalive: true,
+      });
+      if (!response.ok) console.warn("Clôture enregistrée, récapitulatif e-mail non envoyé.");
+    } catch {
+      console.warn("Clôture enregistrée, récapitulatif e-mail non envoyé.");
+    }
+  }
   return data as TillClosure;
 }
 

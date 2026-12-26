@@ -1,5 +1,10 @@
 # Feuille de route BOUFF
 
+## E-mail de clôture — 27 décembre
+- [x] Préparer l’envoi au propriétaire après validation, avec détail des tickets et total enregistré, session du caissier vérifiée et protection contre les doublons
+- [x] Vérifier dix tests, la lecture sécurisée en base et un envoi réel : clôture du 26/12 (10 200 F), événement « sent » confirmé ; accès HTTP sans session refusé
+- [ ] Activer sur le site Caisse Vercel : déploiement du site et clé LOVABLE_API_KEY dans les secrets Vercel nécessaires (pas dans la publication statique Lovable)
+
 ## Jus, bissap et eau — 26 décembre
 - [x] Confirmer le départ : 10 bidons d’ananas, 6 de bissap, 12 eaux ; bidons de 1,5 L et 4 verres par bidon
 - [x] Enregistrer une correction traçable du départ, sans achat ni dépense, et rattraper les ventes acceptées depuis le début

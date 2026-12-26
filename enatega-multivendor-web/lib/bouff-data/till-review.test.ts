@@ -24,4 +24,19 @@ describe("vérification de clôture", () => {
     rpc.mockResolvedValue({ data: null, error: { message: "Les ventes ont changé. Actualise le détail avant de clôturer." } });
     await expect(counterTillClose("test-token", 1000, 0, "", { period_start: "2026-12-17T03:00:00Z", orders_count: 1, sales_fcfa: 1000, cancelled_count: 0, pending_count: 0 })).rejects.toThrow("Les ventes ont changé");
   });
+  it("demande le récapitulatif seulement après une clôture enregistrée", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"));
+    rpc.mockResolvedValue({ data: { closure_id: "saved-id", sales_fcfa: 10200 }, error: null });
+    const result = await counterTillClose("test-token", 3200, 7000);
+    expect(result.sales_fcfa).toBe(10200);
+    expect(fetchMock).toHaveBeenCalledWith("/api/counter/closure-email", expect.objectContaining({ body: JSON.stringify({ closureId: "saved-id" }), headers: expect.objectContaining({ Authorization: "Bearer test-token" }) }));
+    fetchMock.mockRestore();
+  });
+  it("garde la clôture réussie même si l'e-mail échoue", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("offline"));
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    rpc.mockResolvedValue({ data: { closure_id: "saved-id", sales_fcfa: 10200 }, error: null });
+    expect((await counterTillClose("test-token", 3200, 7000)).sales_fcfa).toBe(10200);
+    fetchMock.mockRestore(); warning.mockRestore();
+  });
 });

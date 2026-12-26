@@ -3055,6 +3055,10 @@ export type Database = {
         Args: { p_cash_counted: number; p_note?: string; p_token: string }
         Returns: Json
       }
+      counter_closure_owner_report: {
+        Args: { p_closure_id: string; p_token: string }
+        Returns: Json
+      }
       counter_complete_order: {
         Args: { p_order_id: string; p_token: string }
         Returns: Json

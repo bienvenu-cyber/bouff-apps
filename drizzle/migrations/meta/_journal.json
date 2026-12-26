@@ -372,6 +372,13 @@
       "when": 1798323718079,
       "tag": "0052_stock_drink_variant_quantities",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1798326479841,
+      "tag": "0053_counter_closure_owner_report",
+      "breakpoints": true
     }
   ]
 }
