@@ -64,7 +64,7 @@ export default function Summary({ ctx, go }: { ctx: Ctx; go: (t: Tab) => void })
               { t: 'Dépenses', v: F(data.expenses), sub: `${data.expenses_count} saisie(s) · caisse ${F(data.expenses_caisse)} · direction ${F(data.expenses_direction)}` },
               { t: 'Reste', v: F(left), sub: 'ventes − dépenses', bad: left < 0 },
               { t: 'Achats de marchandises', v: F(data.purchases), sub: 'déjà comptés dans les dépenses s’ils sont payés' },
-              { t: 'Sorti du stock', v: F(data.used), sub: data.counts ? `d’après ${data.counts} inventaire(s)` : 'pas d’inventaire sur la période' },
+              { t: 'Sorti du stock', v: F(data.used), sub: data.counts ? `ventes acceptées + ${data.counts} inventaire(s)` : 'ventes acceptées, pas d’inventaire sur la période' },
               { t: 'Pertes', v: F(data.losses), sub: `${data.losses_count} saisie(s)`, bad: data.losses > 0 },
             ].map((k) => (
               <div key={k.t} className="border rounded-lg p-3 dark:border-gray-700">

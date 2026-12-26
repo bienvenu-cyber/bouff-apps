@@ -2442,6 +2442,7 @@ export type Database = {
           kind: string
           local_day: string
           note: string | null
+          order_id: string | null
           product_id: string
           qty_after: number
           qty_delta: number
@@ -2463,6 +2464,7 @@ export type Database = {
           kind: string
           local_day?: string
           note?: string | null
+          order_id?: string | null
           product_id: string
           qty_after: number
           qty_delta: number
@@ -2483,6 +2485,7 @@ export type Database = {
           kind?: string
           local_day?: string
           note?: string | null
+          order_id?: string | null
           product_id?: string
           qty_after?: number
           qty_delta?: number
@@ -2511,6 +2514,13 @@ export type Database = {
             columns: ["expense_id"]
             isOneToOne: false
             referencedRelation: "expenses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_movements_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
             referencedColumns: ["id"]
           },
           {
@@ -2582,6 +2592,59 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "stock_products_restaurant_id_fkey"
+            columns: ["restaurant_id"]
+            isOneToOne: false
+            referencedRelation: "restaurants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_recipes: {
+        Row: {
+          created_at: string
+          id: string
+          menu_item_id: string | null
+          option_name: string | null
+          product_id: string
+          qty: number
+          restaurant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          menu_item_id?: string | null
+          option_name?: string | null
+          product_id: string
+          qty: number
+          restaurant_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          menu_item_id?: string | null
+          option_name?: string | null
+          product_id?: string
+          qty?: number
+          restaurant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_recipes_menu_item_id_fkey"
+            columns: ["menu_item_id"]
+            isOneToOne: false
+            referencedRelation: "menu_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_recipes_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "stock_products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "stock_recipes_restaurant_id_fkey"
             columns: ["restaurant_id"]
             isOneToOne: false
             referencedRelation: "restaurants"
@@ -3697,6 +3760,7 @@ export type Database = {
           kind: string
           local_day: string
           note: string | null
+          order_id: string | null
           product_id: string
           qty_after: number
           qty_delta: number

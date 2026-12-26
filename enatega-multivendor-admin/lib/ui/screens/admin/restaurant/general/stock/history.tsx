@@ -11,7 +11,7 @@ type Exp = { id: string; category: string; amount_fcfa: number; paid_from: strin
   author_name: string | null; created_at: string; local_day: string; cancelled_at: string | null };
 type CountRow = { id: string; kind: string; lines_count: number; gap_value_fcfa: number; author_name: string | null; created_at: string; local_day: string;
   stock_count_lines: { product_name: string; unit: string; expected: number; counted: number; gap: number; gap_value_fcfa: number }[] };
-const KIND: Record<string, string> = { reception: 'Achat', perte: 'Perte', inventaire: 'Inventaire', annulation: 'Annulation' };
+const KIND: Record<string, string> = { reception: 'Achat', perte: 'Perte', inventaire: 'Inventaire', annulation: 'Annulation', vente: 'Vente' };
 const hm = (iso: string) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Porto-Novo' });
 
 export default function History({ ctx, today }: { ctx: Ctx; today: string }) {
