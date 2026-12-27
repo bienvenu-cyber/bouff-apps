@@ -66,3 +66,15 @@ test('« pas reçue » : une seule fois, jamais pour une commande à emporter', 
   expect(receiptActions({ ...closed, isPickup: true }).canReport).toBe(false);
   expect(receiptActions({ status: 'DELIVERED' })).toEqual({ canConfirm: false, canReport: false, reported: false });
 });
+
+import { orderStatusLabel } from './orderCard';
+
+test("l'historique affiche un état lisible, jamais le code brut ni le livreur", () => {
+  expect(orderStatusLabel('PENDING')).toBe('Envoyée');
+  expect(orderStatusLabel('ASSIGNED')).toBe('Prête');
+  expect(orderStatusLabel('ON_ROUTE')).toBe('En route');
+  expect(orderStatusLabel('COMPLETED')).toBe('Terminée');
+  expect(orderStatusLabel('CANCELLEDBYREST')).toBe('Annulée');
+  expect(orderStatusLabel(undefined)).toBe('Envoyée');
+  expect(orderStatusLabel('DELIVERED', 'en')).toBe('Completed');
+});

@@ -1,4 +1,5 @@
 import React, { useContext, useRef, useState } from 'react'
+import { orderStatusLabel } from '../../../bouff/orderCard'
 import {
   View,
   StyleSheet,
@@ -29,7 +30,6 @@ import OrderSummarySkeleton from '../Checkout/OrderSummarySkeleton'
 const OrderHistoryDetails = () => {
   const route = useRoute()
   const orderId = route?.params?.orderId
-  console.log('orderId_from_order_history_details', orderId)
   const navigation = useNavigation()
   const { t, i18n } = useTranslation()
   const themeContext = useContext(ThemeContext)
@@ -70,9 +70,6 @@ const OrderHistoryDetails = () => {
     initialOrder,
     creditsUsed
   } = useOrderConfirmation({ orderId })
-  console.log('orderId_from_order_history_details', orderId);
-  
-
   // Transform order items to match CartItem structure
   const transformedItems = orderItems?.map((item) => ({
     foodId: item.food || item.foodId || item._id,
@@ -107,13 +104,11 @@ const OrderHistoryDetails = () => {
 
   const handleTipSelected = (amount) => {
     // Handle tip selection
-    console.log('Tip selected:', amount)
     // You can update the order data or make an API call here
   }
 
   const handleTrackProgress = () => {
     // Handle track progress action
-    console.log('Track progress pressed')
     navigation.navigate('OrderConfirmation', { orderId: orderId })
   }
 
@@ -162,20 +157,19 @@ const OrderHistoryDetails = () => {
         {/* Order Status Section */}
         <View style={themedStyles.section}>
           <TextDefault
-            textColor={currentTheme.fontMainColor}
+            textColor={currentTheme.colorTextMuted || currentTheme.fontSecondColor}
             style={themedStyles.sectionTitle}
             bolder
-            h4
           >
             {t('Order status') || 'Order status'}
           </TextDefault>
           <View style={themedStyles.statusBadge}>
             <TextDefault
-              textColor="#B8860B"
+              textColor={currentTheme.singleVendorBrand || '#FF7A1A'}
               style={themedStyles.statusText}
               bolder
             >
-              {initialStatus || 'PENDING'}
+              {orderStatusLabel(initialStatus, i18n.language)}
             </TextDefault>
           </View>
         </View>
@@ -184,11 +178,11 @@ const OrderHistoryDetails = () => {
         {scheduledDate && (
           <View style={themedStyles.section}>
             <TextDefault
-              textColor={currentTheme.fontMainColor}
+              textColor={currentTheme.colorTextMuted || currentTheme.fontSecondColor}
               style={themedStyles.sectionTitle}
               bolder
             >
-             {formattedStatus} {t('at')}
+             {orderStatusLabel(initialStatus, i18n.language)}
             </TextDefault>
             <View style={themedStyles.scheduledRow}>
               <Feather
@@ -211,7 +205,7 @@ const OrderHistoryDetails = () => {
         {transformedItems.length > 0 && (
           <View style={themedStyles.section}>
             <TextDefault
-              textColor={currentTheme.fontMainColor}
+              textColor={currentTheme.colorTextMuted || currentTheme.fontSecondColor}
               style={themedStyles.sectionTitle}
               bolder
             >
@@ -233,7 +227,7 @@ const OrderHistoryDetails = () => {
         {initialOrder?.paymentMethod && (
           <View style={themedStyles.section}>
             <TextDefault
-              textColor={currentTheme.fontMainColor}
+              textColor={currentTheme.colorTextMuted || currentTheme.fontSecondColor}
               style={themedStyles.sectionTitle}
               bolder
             >
@@ -302,11 +296,12 @@ const OrderHistoryDetails = () => {
 
         <TouchableOpacity
           style={themedStyles.trackProgressButton}
+          accessibilityRole='button'
           onPress={handleTrackProgress}
           activeOpacity={0.7}
         >
           <TextDefault
-            textColor="#FFFFFF"
+            textColor={currentTheme.singleVendorOnBrand || '#FFFFFF'}
             style={themedStyles.buttonText}
             bolder
           >

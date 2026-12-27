@@ -446,13 +446,15 @@ const styles = (props = null) => {
     },
     voucherNavButton: {
       paddingVertical: scale(6),
-      paddingHorizontal: scale(10),
-      borderRadius: scale(6),
+      paddingHorizontal: scale(12),
+      minHeight: 40,
+      justifyContent: 'center',
+      borderRadius: radius.pill,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: subtleBorder
     },
     voucherRemoveButton: {
-      minHeight: scale(34),
+      minHeight: 40,
       paddingVertical: scale(6),
       paddingHorizontal: scale(14),
       borderRadius: radius.button,
@@ -468,7 +470,7 @@ const styles = (props = null) => {
     },
     voucherInput: {
       flex: 1,
-      height: scale(40),
+      height: 48,
       borderRadius: radius.field,
       borderWidth: 1,
       borderColor: props ? props.gray200 : '#E5E7EB',
@@ -479,7 +481,7 @@ const styles = (props = null) => {
       fontFamily: 'Poppins-Regular'
     },
     voucherApplyButton: {
-      height: scale(40),
+      height: 48,
       paddingHorizontal: scale(14),
       borderRadius: radius.button,
       marginLeft: scale(8),

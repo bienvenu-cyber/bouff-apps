@@ -45,7 +45,6 @@ import WalletPayToggle from '../../components/Rewards/WalletPayToggle'
 const Checkout = (props) => {
   const { location, setLocation } = useContext(LocationContext)
   const { isLoggedIn, profile } = useContext(UserContext)
-  console.log('Location Checkout Data:', location)
   const navigation = useNavigation()
   const { t, i18n } = useTranslation()
 
@@ -99,11 +98,9 @@ const Checkout = (props) => {
 
   const handleApplyVoucher = useCallback(
     (voucher) => {
-      console.log('🎟️ Applying voucher:', voucher)
       setSelectedVoucher(voucher)
       recalculateSummary({ coupon: voucher?._id })
       setModeItem('selectedVoucher', JSON.stringify(voucher), APP_MODES.SINGLE).catch((error) => {
-        console.log('🚀 ~ handleApplyVoucher ~ error:', error)
       })
 
       // TODO: Implement voucher validation and discount calculation
@@ -115,7 +112,6 @@ const Checkout = (props) => {
     setSelectedVoucher(null)
     recalculateSummary({ coupon: '' })
     removeModeItem('selectedVoucher', APP_MODES.SINGLE).catch((error) => {
-      console.log('🚀 ~ handleRemoveVoucher ~ error:', error)
     })
   }, [recalculateSummary])
 
@@ -137,18 +133,12 @@ const Checkout = (props) => {
   })
 
   error && console.log('error_____onError', placeOrder)
-
-  console.log('checkout hook data:', location, loading, subtotal, deliveryFee, serviceFee, minimumOrderFee, taxAmount, total, isBelowMinimumOrder, minimumOrderAmount, deliveryDiscount)
   React.useEffect(() => {
-    console.log('📦 Fulfillment Mode Changed:', fulfillmentMode)
-
     // When switching to collection mode, clear the delivery time selection
     if (fulfillmentMode === 'collection') {
-      console.log('🔄 Switching to Click & Collect - clearing delivery time selection')
       setDeliveryTime(null)
     } else if (fulfillmentMode === 'delivery') {
       // When switching back to delivery, set default selection
-      console.log('🔄 Switching to Delivery - setting default time')
       if (!deliveryTime || deliveryTime === null) {
         setDeliveryTime(selectedSchedule ? 'schedule' : 'standard')
       }
@@ -156,7 +146,6 @@ const Checkout = (props) => {
   }, [fulfillmentMode])
 
   React.useEffect(() => {
-    console.log('⏰ Delivery Time Changed:', deliveryTime)
     if (deliveryTime === 'schedule' && selectedSchedule) {
       console.log('📅 Scheduled Details:', {
         date: selectedSchedule.dateLabel,
@@ -227,7 +216,6 @@ const Checkout = (props) => {
       if (selectedVoucher?._id && parsedVoucher?._id === selectedVoucher?._id) return
       handleApplyVoucher(parsedVoucher)
     } catch (error) {
-      console.log('🚀 ~ getAndApplySelectedVoucher ~ error:', error)
     }
   }, [handleApplyVoucher, selectedVoucher?._id])
 
@@ -242,7 +230,6 @@ const Checkout = (props) => {
 
       // Handle schedule selection for both delivery and collection modes
       if (selectedSchedule) {
-        console.log('📅 Schedule detected on focus, setting deliveryTime to schedule')
         setDeliveryTime('schedule')
       } else if (deliveryTime === 'schedule') {
         // If no schedule exists but deliveryTime is 'schedule', reset it
@@ -321,7 +308,6 @@ const Checkout = (props) => {
       checkoutQuoteId,
       idempotencyKey
     }
-    console.log('🛒 PLACE ORDER - Complete Order Data:', selectedSchedule, orderData, orderVariables)
     placeOrder({
       variables: orderVariables
     })
@@ -365,7 +351,6 @@ const Checkout = (props) => {
     })
   }
   const onOpen = useCallback(() => {
-    console.log('open')
     if (modalRef.current) {
       modalRef.current.open()
     }
@@ -409,7 +394,7 @@ const Checkout = (props) => {
           voucherBottomSheetRef={voucherBottomSheetRef}
         />
         {fulfillmentMode === 'delivery' && <TipSection selectedTip={tipAmount} onSelectTip={setTipAmount} currencySymbol={currencySymbol} />}
-        <TouchableOpacity onPress={() => setMoreOptionsOpen((v) => !v)} activeOpacity={0.7} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: scale(14), paddingHorizontal: scale(16), marginTop: scale(8), borderRadius: scale(12), borderWidth: 1, borderColor: currentTheme.borderColor || 'rgba(127,127,127,0.25)' }}>
+        <TouchableOpacity onPress={() => setMoreOptionsOpen((v) => !v)} activeOpacity={0.7} accessibilityRole='button' accessibilityState={{ expanded: moreOptionsOpen }} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: scale(64), paddingVertical: scale(12), paddingHorizontal: scale(16), marginTop: scale(8), marginHorizontal: scale(12), borderRadius: scale(18), borderWidth: 1, borderColor: currentTheme.borderColor || 'rgba(127,127,127,0.25)' }}>
           <View style={{ flex: 1 }}>
             <TextDefault textColor={currentTheme.fontMainColor} bolder>{tr('Plus d\'options', 'More options')}</TextDefault>
             <TextDefault textColor={currentTheme.fontSecondColor} small>

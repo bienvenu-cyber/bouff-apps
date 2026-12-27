@@ -53,7 +53,7 @@ export const styles = (currentTheme) =>
     iconContainer: {
       width: scale(48),
       height: scale(32),
-      borderRadius: 6,
+      borderRadius: 10,
       borderWidth: 1,
       borderColor: currentTheme?.borderLight || '#E5E5E5',
       justifyContent: 'center',
@@ -69,7 +69,7 @@ export const styles = (currentTheme) =>
     mastercardContainer: {
       width: scale(48),
       height: scale(32),
-      borderRadius: 6,
+      borderRadius: 10,
       borderWidth: 1,
       borderColor: currentTheme?.borderLight || '#E5E5E5',
       justifyContent: 'center',
@@ -89,7 +89,7 @@ export const styles = (currentTheme) =>
     applePayContainer: {
       width: scale(48),
       height: scale(32),
-      borderRadius: 6,
+      borderRadius: 10,
       borderWidth: 1,
       borderColor: currentTheme?.borderLight || '#E5E5E5',
       flexDirection: 'row',
@@ -121,7 +121,7 @@ export const styles = (currentTheme) =>
       backgroundColor: currentTheme?.singleVendorBrandSubtle || '#F3FFEE',
       paddingHorizontal: scale(10),
       paddingVertical: verticalScale(6),
-      borderRadius: 8
+      borderRadius: radius.field
     },
     defaultText: {
       fontSize: scale(14),

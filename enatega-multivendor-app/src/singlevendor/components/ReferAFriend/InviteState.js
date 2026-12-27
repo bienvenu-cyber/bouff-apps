@@ -64,6 +64,8 @@ const InviteState = ({ currentTheme, referralCode: propReferralCode, onCopyCode,
             styles(currentTheme).codeBox,
             error && { backgroundColor: '#ffebee' }
           ]}
+          accessibilityRole='button'
+          accessibilityLabel={error ? 'Réessayer' : 'Copier mon code de parrainage'}
           onPress={error ? handleRetry : handleCopyCodePress}
           activeOpacity={0.7}
           disabled={loading}
@@ -94,13 +96,13 @@ const InviteState = ({ currentTheme, referralCode: propReferralCode, onCopyCode,
               <Ionicons
                 name="copy-outline"
                 size={20}
-                color={currentTheme.colorTextPrimary}
+                color={currentTheme.singleVendorBrand}
                 style={styles(currentTheme).codeIcon}
               />
               <TextDefault
-                textColor={currentTheme.colorTextPrimary}
+                textColor={currentTheme.fontMainColor}
                 style={styles(currentTheme).codeText}
-                bold
+                bolder
               >
                 {referralCode}
               </TextDefault>
@@ -118,11 +120,11 @@ const InviteState = ({ currentTheme, referralCode: propReferralCode, onCopyCode,
         <Ionicons
           name="share-social-outline"
           size={20}
-          color={currentTheme.white}
+          color={(currentTheme.singleVendorOnBrand || '#FFFFFF')}
           style={styles(currentTheme).shareIcon}
         />
         <TextDefault
-          textColor={currentTheme.white}
+          textColor={(currentTheme.singleVendorOnBrand || '#FFFFFF')}
           style={styles(currentTheme).buttonText}
           bold
         >

@@ -13,19 +13,20 @@ const styles = (props = null) =>
     scrollContent: {
       flexGrow: 1,
       paddingTop: verticalScale(24),
-      paddingHorizontal: scale(16)
+      paddingHorizontal: scale(20)
     },
     formContainer: {
       gap: verticalScale(20)
     },
     buttonContainer: {
-      paddingHorizontal: scale(16),
-      paddingVertical: verticalScale(16),
+      paddingHorizontal: scale(20),
+      paddingTop: verticalScale(12),
+      paddingBottom: verticalScale(20),
       backgroundColor: props?.themeBackground || '#F9FAFB'
     },
     oauthNoticeContainer: {
       backgroundColor: props?.cardBackground || '#FFFFFF',
-      borderRadius: scale(12),
+      borderRadius: scale(20),
       padding: scale(20),
       borderWidth: 1,
       borderColor: props?.gray200 || '#E5E5E5',

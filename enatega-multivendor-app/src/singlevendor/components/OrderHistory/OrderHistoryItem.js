@@ -153,7 +153,7 @@ const styles = (props = null) =>
     orderImage: {
       width: scale(60),
       height: scale(60),
-      borderRadius: scale(8),
+      borderRadius: scale(14),
       marginRight: scale(12),
       backgroundColor: props?.colorBgTertiary || '#F5F5F5'
     },

@@ -83,3 +83,12 @@ export function receiptActions({ status, isPickup = false, autoClosedAt = null, 
   const canReport = !isPickup && !issueAt && (s === 'PICKED' || estimated)
   return { canConfirm, canReport, reported: !!issueAt && !deliveredAt && (canConfirm || estimated) }
 }
+
+// Libellé lisible de l'état d'une commande dans l'historique : jamais le code
+// brut (« PENDING »), jamais de mention de livreur.
+export function orderStatusLabel(status, lang = 'fr') {
+  const fr = { PENDING: 'Envoyée', AWAITING_PAYMENT: 'Paiement en attente', ACCEPTED: 'En préparation', ASSIGNED: 'Prête', PICKED: 'En route', DELIVERED: 'Terminée', CANCELLED: 'Annulée', SCHEDULED: 'Programmée' }
+  const en = { PENDING: 'Sent', AWAITING_PAYMENT: 'Awaiting payment', ACCEPTED: 'Being prepared', ASSIGNED: 'Ready', PICKED: 'On the way', DELIVERED: 'Completed', CANCELLED: 'Cancelled', SCHEDULED: 'Scheduled' }
+  const labels = String(lang).startsWith('en') ? en : fr
+  return labels[normalize(String(status || 'PENDING').toUpperCase())] || labels.PENDING
+}

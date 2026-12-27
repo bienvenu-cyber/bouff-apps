@@ -1,4 +1,4 @@
-import { radius } from '../../../bouff/ui'
+import { field, fieldLabel } from '../../../bouff/ui'
 import React, { useState } from 'react'
 import { View, TextInput, TouchableOpacity, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
@@ -17,7 +17,6 @@ const PasswordInput = ({
   return (
     <View style={styles(currentTheme).container}>
       <TextDefault
-        textColor={currentTheme.fontMainColor}
         style={styles(currentTheme).label}
         bolder
       >
@@ -36,6 +35,8 @@ const PasswordInput = ({
         <TouchableOpacity
           onPress={() => setIsSecure(!isSecure)}
           style={styles(currentTheme).eyeButton}
+          accessibilityRole='button'
+          accessibilityLabel={isSecure ? 'Afficher le mot de passe' : 'Masquer le mot de passe'}
         >
           <Ionicons
             name={isSecure ? 'eye-off-outline' : 'eye-outline'}
@@ -54,26 +55,27 @@ const styles = (props = null) =>
       marginBottom: verticalScale(4)
     },
     label: {
-      fontSize: scale(14),
+      ...fieldLabel(props),
       marginBottom: verticalScale(8)
     },
     inputContainer: {
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: props?.cardBackground || '#FFFFFF',
-      borderRadius: radius.field,
-      borderWidth: 1,
-      borderColor: props?.gray200 || '#E5E5E5',
-      paddingHorizontal: scale(12)
+      ...field(props),
+      paddingLeft: scale(16),
+      paddingRight: scale(6)
     },
     input: {
       flex: 1,
       paddingVertical: verticalScale(14),
-      fontSize: scale(15),
+      fontSize: scale(16),
       color: props?.fontMainColor || '#000000'
     },
     eyeButton: {
-      padding: scale(4)
+      width: 44,
+      height: 44,
+      alignItems: 'center',
+      justifyContent: 'center'
     }
   })
 

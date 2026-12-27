@@ -202,3 +202,7 @@ Aucune nouvelle application ne sera créée. On réutilise les applications déj
 - [x] Récapitulatif enregistré imprimable ; essai navigateur sur téléphone, tablette et ordinateur.
 - [x] Trois tickets Cuisine + Client + Caisse vérifiés sur reçu enregistré, à la suite sans saut forcé.
 - [ ] Vérifier sur l’imprimante physique et déployer le site sur Vercel — matériel et hébergement externes.
+
+## Finition des écrans de l’appli — 27 décembre 2026 (suite)
+- [x] Formulaires (nom, téléphone, mot de passe), codes promo, parrainage, détail d’une ancienne commande, validation de commande : mêmes champs, cartes, pastilles et boutons.
+- [ ] Essai sur téléphone après la nouvelle compilation.

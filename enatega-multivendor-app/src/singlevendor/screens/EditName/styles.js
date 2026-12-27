@@ -1,4 +1,4 @@
-import { radius } from '../../../bouff/ui'
+import { radius, field, fieldLabel, primaryButton } from '../../../bouff/ui'
 import { StyleSheet } from 'react-native'
 import { scale, verticalScale } from '../../../utils/scaling'
 
@@ -22,15 +22,13 @@ const styles = (currentTheme) =>
       marginBottom: verticalScale(24)
     },
     inputLabel: {
+      ...fieldLabel(currentTheme),
       marginBottom: verticalScale(8)
     },
     textInput: {
-      backgroundColor: currentTheme?.cardBackground || '#FFFFFF',
-      borderWidth: 1,
-      borderColor: currentTheme?.gray200 || '#E5E5E5',
-      borderRadius: radius.field,
+      ...field(currentTheme),
       paddingHorizontal: scale(16),
-      paddingVertical: verticalScale(14),
+      paddingVertical: verticalScale(12),
       fontSize: scale(16),
       color: currentTheme?.fontMainColor || '#000000'
     },
@@ -40,22 +38,16 @@ const styles = (currentTheme) =>
     },
     footer: {
       paddingHorizontal: scale(20),
-      paddingVertical: verticalScale(16),
+      paddingTop: verticalScale(12),
+      paddingBottom: verticalScale(20),
       // backgroundColor: currentTheme?.cardBackground || '#FFFFFF',
       // borderTopWidth: 1,
       borderTopColor: currentTheme?.horizontalLine || '#E5E5E5'
     },
-    updateButton: {
-      backgroundColor: currentTheme?.singleVendorBrand || '#FF7A1A',
-      borderRadius: 8,
-      paddingVertical: verticalScale(10),
-      alignItems: 'center',
-      justifyContent: 'center',
-      minHeight: verticalScale(36)
-    },
+    updateButton: primaryButton(currentTheme),
     updateButtonDisabled: {
       backgroundColor: currentTheme?.gray200 || currentTheme?.horizontalLine || '#E5E5E5',
-      opacity: 0.6
+      opacity: 0.7
     }
   })
 

@@ -55,7 +55,7 @@ const VoucherCard = ({ voucher, currentTheme, onUse, onRemove, voucherInUse }) =
             {voucher.badge && (
               <View style={styles(currentTheme).badgeContainer}>
                 <TextDefault
-                  textColor="#A16207"
+                  textColor={currentTheme.singleVendorBrand || '#FF7A1A'}
                   style={styles(currentTheme).voucherBadge}
                   bold
                 >
@@ -69,14 +69,15 @@ const VoucherCard = ({ voucher, currentTheme, onUse, onRemove, voucherInUse }) =
                 {
                   backgroundColor: isActive
                     ? currentTheme.gray200 || '#E5E7EB'
-                    : currentTheme.singleVendorBrandForeground
+                    : currentTheme.singleVendorBrand || '#FF7A1A'
                 }
               ]}
               onPress={isActive ? onRemove : onUse}
               activeOpacity={0.7}
+              accessibilityRole='button'
             >
               <TextDefault
-                textColor={isActive ? currentTheme.fontMainColor : '#FFFFFF'}
+                textColor={isActive ? currentTheme.fontMainColor : (currentTheme.singleVendorOnBrand || '#FFFFFF')}
                 style={styles(currentTheme).useButtonText}
                 bolder
               >
@@ -95,8 +96,8 @@ const VoucherCard = ({ voucher, currentTheme, onUse, onRemove, voucherInUse }) =
             y1="0"
             x2={scale(1)}
             y2="100%"
-            stroke="#D1D5DB"
-            strokeWidth="3"
+            stroke={currentTheme.singleVendorBorder || '#D1D5DB'}
+            strokeWidth="2"
             strokeDasharray="4,4"
           />
         </Svg>
@@ -108,7 +109,7 @@ const VoucherCard = ({ voucher, currentTheme, onUse, onRemove, voucherInUse }) =
           <Circle cx={scale(8)} cy={scale(8)} r={scale(8)} fill={currentTheme.themeBackground || '#F9FAFB'} />
           <Path
             d={`M 0 ${scale(8)} A ${scale(8)} ${scale(8)} 0 0 0 ${scale(16)} ${scale(8)}`}
-            stroke="#E5E7EB"
+            stroke={currentTheme.singleVendorBorder ? `${currentTheme.singleVendorBorder}55` : '#E5E7EB'}
             strokeWidth="2"
             fill="none"
           />
@@ -121,7 +122,7 @@ const VoucherCard = ({ voucher, currentTheme, onUse, onRemove, voucherInUse }) =
           <Circle cx={scale(8)} cy={scale(8)} r={scale(8)} fill={currentTheme.themeBackground || '#F9FAFB'} />
           <Path
             d={`M 0 ${scale(8)} A ${scale(8)} ${scale(8)} 0 0 1 ${scale(16)} ${scale(8)}`}
-            stroke="#E5E7EB"
+            stroke={currentTheme.singleVendorBorder ? `${currentTheme.singleVendorBorder}55` : '#E5E7EB'}
             strokeWidth="2"
             fill="none"
           />
@@ -140,32 +141,29 @@ const styles = (props = null) =>
     card: {
       flexDirection: 'row',
       backgroundColor: props?.colorBgPrimary || props?.cardBackground || '#FFFFFF',
-      borderRadius: scale(16),
+      borderRadius: scale(20),
       overflow: 'hidden',
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.08,
-      shadowRadius: 8,
-      elevation: 3,
-      height: verticalScale(130),
+      minHeight: verticalScale(134),
       borderWidth: 1,
-      borderColor: props?.colorBorder || '#E5E7EB'
+      borderColor: props?.singleVendorBorder ? `${props.singleVendorBorder}55` : 'rgba(127,127,127,0.2)'
     },
     discountBadge: {
       width: scale(80),
-      backgroundColor: props?.singleVendorBrandSubtle || '#F3FFEE',
+      backgroundColor: props?.singleVendorBrandSubtle || 'rgba(255,122,26,0.14)',
       alignItems: 'center',
       justifyContent: 'center',
       paddingVertical: verticalScale(16),
       paddingHorizontal: scale(8)
     },
     discountAmount: {
-      fontSize: scale(20),
-      lineHeight: scale(24)
+      fontSize: scale(22),
+      lineHeight: scale(26)
     },
     discountLabel: {
-      fontSize: scale(16),
-      lineHeight: scale(18),
+      fontSize: scale(11),
+      lineHeight: scale(14),
+      letterSpacing: 0.8,
+      textTransform: 'uppercase',
       marginTop: verticalScale(4)
     },
     cardInfo: {
@@ -183,8 +181,7 @@ const styles = (props = null) =>
       fontSize: scale(13),
       lineHeight: scale(18),
       // marginBottom: verticalScale(4),
-      marginTop: verticalScale(4),
-      color: '#6B7280'
+      marginTop: verticalScale(4)
     },
     voucherBadge: {
       fontSize: scale(12),
@@ -192,8 +189,8 @@ const styles = (props = null) =>
       alignSelf: 'flex-start'
     },
     badgeContainer: {
-      backgroundColor: '#FEFCE8',
-      borderRadius: scale(6),
+      backgroundColor: props?.singleVendorBrandSubtle || 'rgba(255,122,26,0.14)',
+      borderRadius: radius.pill,
       paddingHorizontal: scale(12),
       paddingVertical: verticalScale(6)
     },
@@ -207,9 +204,9 @@ const styles = (props = null) =>
     useButton: {
       backgroundColor: props?.singleVendorBrand || '#FF7A1A',
       borderRadius: radius.button,
-      paddingHorizontal: scale(12),
-      paddingVertical: verticalScale(6),
-      minWidth: '51px',
+      paddingHorizontal: scale(16),
+      minHeight: 40,
+      minWidth: scale(76),
       alignItems: 'center',
       justifyContent: 'center',
       position: 'absolute',

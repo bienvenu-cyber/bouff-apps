@@ -12,7 +12,7 @@ import ThemeContext from '../../../ui/ThemeContext/ThemeContext'
 import { theme } from '../../../utils/themeColors'
 import { ReferHeader, InviteState } from '../../components/ReferAFriend'
 
-import styles from './styles'
+import styles, { friendStyles } from './styles'
 
 const ReferAFriend = () => {
   const navigation = useNavigation()
@@ -93,29 +93,31 @@ const ReferAFriend = () => {
           onCopyCode={handleCopyCode}
           onShare={handleShare}
         />
-        <Text style={{ color: currentTheme.fontSecondColor, fontSize: 13, marginHorizontal: 20, marginTop: 8 }}>
+        <Text style={friendStyles(currentTheme).note}>
           Ton ami reçoit 1 livraison offerte en utilisant ton code. Toi, tu en gagnes 1 dès que sa 1re commande est livrée. Valable uniquement chez BOUFF.
         </Text>
         {!hasOrders && (
-          <View style={{ marginHorizontal: 20, marginTop: 24 }}>
-            <Text style={{ color: currentTheme.fontMainColor, fontSize: 16, fontWeight: '700', marginBottom: 8 }}>
+          <View style={friendStyles(currentTheme).card}>
+            <Text style={friendStyles(currentTheme).cardTitle}>
               Un ami t'a invité ?
             </Text>
-            <View style={{ flexDirection: 'row', gap: 8 }}>
+            <View style={friendStyles(currentTheme).row}>
               <TextInput
                 value={friendCode}
                 onChangeText={(v) => setFriendCode(v.toUpperCase())}
                 autoCapitalize='characters'
                 placeholder='Code de parrainage'
                 placeholderTextColor={currentTheme.fontSecondColor}
-                style={{ flex: 1, borderWidth: 1, borderColor: currentTheme.borderColor || currentTheme.fontSecondColor, borderRadius: 12, paddingHorizontal: 14, height: 48, color: currentTheme.fontMainColor }}
+                accessibilityLabel='Code de parrainage'
+                style={friendStyles(currentTheme).input}
               />
               <TouchableOpacity
                 disabled={applying || !friendCode.trim()}
                 onPress={() => applyReferral({ variables: { code: friendCode.trim() } })}
-                style={{ backgroundColor: currentTheme.singleVendorBrand || currentTheme.main, borderRadius: 12, paddingHorizontal: 18, justifyContent: 'center', opacity: applying || !friendCode.trim() ? 0.5 : 1 }}
+                accessibilityRole='button'
+                style={[friendStyles(currentTheme).button, { opacity: applying || !friendCode.trim() ? 0.5 : 1 }]}
               >
-                <Text style={{ color: currentTheme.singleVendorOnBrand || '#000', fontWeight: '700' }}>{applying ? '...' : 'Valider'}</Text>
+                <Text style={friendStyles(currentTheme).buttonText}>{applying ? '...' : 'Valider'}</Text>
               </TouchableOpacity>
             </View>
           </View>

@@ -104,9 +104,9 @@ const styles = (props = null) =>
     },
     tipButton: {
       paddingVertical: scale(6),
-      paddingHorizontal: scale(12),
-      borderRadius: scale(8),
-      minHeight: scale(34),
+      paddingHorizontal: scale(14),
+      borderRadius: radius.pill,
+      minHeight: 44,
       justifyContent: 'center',
       borderWidth: 1,
       marginRight: scale(8),
@@ -127,7 +127,7 @@ const styles = (props = null) =>
     },
     modalContent: {
       backgroundColor: props !== null ? props.themeBackground : '#fff',
-      borderRadius: scale(12),
+      borderRadius: scale(20),
       padding: scale(20),
       width: '100%',
       maxWidth: scale(400)
@@ -140,6 +140,7 @@ const styles = (props = null) =>
       borderWidth: 1,
       borderColor: props !== null ? props.gray300 : '#D1D5DB',
       borderRadius: radius.field,
+      minHeight: 52,
       paddingVertical: scale(8),
       paddingHorizontal: scale(16),
       fontSize: scale(16),

@@ -1,4 +1,4 @@
-import { radius } from '../../../bouff/ui'
+import { radius, listCard, brandPill, primaryButton } from '../../../bouff/ui'
 import { StyleSheet } from "react-native"
 import { scale, verticalScale } from "../../../utils/scaling"
 
@@ -12,29 +12,25 @@ const styles = (props = null) =>
         flex: 1
       },
       scrollContent: {
+        paddingTop: verticalScale(4),
         paddingBottom: verticalScale(20)
       },
       section: {
+        ...listCard(props),
+        marginHorizontal: scale(16),
+        marginBottom: verticalScale(12),
         paddingHorizontal: scale(16),
-        paddingVertical: verticalScale(16),
-        borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: props?.colorBorder || '#E5E7EB'
+        paddingVertical: verticalScale(16)
       },
       sectionTitle: {
-        fontSize: scale(16),
-        fontWeight: '600',
+        fontSize: scale(11),
+        letterSpacing: 0.8,
+        textTransform: 'uppercase',
         marginBottom: verticalScale(12)
       },
-      statusBadge: {
-        backgroundColor: '#FFEEC1',
-        paddingHorizontal: scale(12),
-        paddingVertical: verticalScale(6),
-        borderRadius: scale(16),
-        alignSelf: 'flex-start'
-      },
+      statusBadge: brandPill(props),
       statusText: {
-        fontSize: scale(10),
-        fontWeight: '500'
+        fontSize: scale(13)
       },
       scheduledRow: {
         flexDirection: 'row',
@@ -56,7 +52,7 @@ const styles = (props = null) =>
         flex: 1
       },
       paymentAmount: {
-        fontSize: scale(14),
+        fontSize: scale(16),
         fontWeight: '600'
       },
       buttonSpacer: {
@@ -69,15 +65,11 @@ const styles = (props = null) =>
         paddingBottom: scale(12),
         borderTopWidth: StyleSheet.hairlineWidth,
         borderTopColor: props?.colorBorder || '#E5E7EB',
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: -2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 4,
-        elevation: 5
-      },
+              },
       buttonContainer: {
         paddingHorizontal: scale(16),
-        paddingVertical: verticalScale(12),
+        paddingTop: verticalScale(4),
+        paddingBottom: verticalScale(16),
         backgroundColor: props?.themeBackground,
         // borderTopWidth: 1,
         borderTopColor: props?.colorBorder || '#E5E7EB'
@@ -92,19 +84,9 @@ const styles = (props = null) =>
         alignItems: 'center',
         justifyContent: 'center'
       },
-      trackProgressButton: {
-        backgroundColor: props?.singleVendorBrand || '#FF7A1A',
-        borderRadius: radius.button,
-        paddingVertical: verticalScale(14),
-        paddingHorizontal: scale(16),
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'center'
-  
-      },
+      trackProgressButton: { ...primaryButton(props), flexDirection: 'row' },
       buttonText: {
-        fontSize: scale(13),
-        fontWeight: '500'
+        fontSize: scale(16)
       }
     })
 

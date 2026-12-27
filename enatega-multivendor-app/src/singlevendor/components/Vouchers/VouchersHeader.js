@@ -1,3 +1,4 @@
+import { backCircle } from '../../../bouff/ui'
 import React from 'react'
 import { View, TouchableOpacity, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -15,6 +16,8 @@ const VouchersHeader = ({ currentTheme, onBack }) => {
         onPress={onBack}
         style={styles(currentTheme).backButton}
         activeOpacity={0.7}
+        accessibilityRole='button'
+        accessibilityLabel='Retour'
       >
         <View style={styles(currentTheme).backButtonCircle}>
           <AntDesign
@@ -47,24 +50,12 @@ const styles = (props = null) =>
       backgroundColor: props?.themeBackground
     },
     backButton: {
-      width: scale(40),
-      height: scale(40),
+      width: scale(48),
+      height: scale(48),
       justifyContent: 'center',
       alignItems: 'flex-start'
     },
-    backButtonCircle: {
-      width: scale(36),
-      height: scale(36),
-      borderRadius: scale(18),
-      backgroundColor: props?.colorBgTertiary || props?.cardBackground || '#FFFFFF',
-      alignItems: 'center',
-      justifyContent: 'center',
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
-      elevation: 3
-    },
+    backButtonCircle: backCircle(props),
     headerTitle: {
       fontSize: scale(18),
       flex: 1,

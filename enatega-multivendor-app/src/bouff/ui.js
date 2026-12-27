@@ -45,3 +45,29 @@ export const listCard = (theme) => ({
   borderColor: theme?.singleVendorBorder ? `${theme.singleVendorBorder}55` : 'rgba(127,127,127,0.2)',
   overflow: 'hidden'
 })
+
+// Champ de saisie : même hauteur, arrondi et contour dans tous les formulaires.
+export const field = (theme) => ({
+  minHeight: 54,
+  borderRadius: radius.field,
+  borderWidth: 1,
+  borderColor: theme?.singleVendorBorder ? `${theme.singleVendorBorder}88` : 'rgba(127,127,127,0.3)',
+  backgroundColor: theme?.cardBackground || '#FFFFFF'
+})
+
+// Libellé de champ : petit, en majuscules espacées.
+export const fieldLabel = (theme) => ({
+  fontSize: scale(11),
+  letterSpacing: 0.8,
+  textTransform: 'uppercase',
+  color: theme?.colorTextMuted || theme?.fontSecondColor || '#6B7280'
+})
+
+// Pastille d'état aux couleurs BOUFF (jamais de jaune).
+export const brandPill = (theme) => ({
+  alignSelf: 'flex-start',
+  paddingHorizontal: scale(12),
+  paddingVertical: scale(6),
+  borderRadius: radius.pill,
+  backgroundColor: theme?.singleVendorBrandSubtle || 'rgba(255,122,26,0.14)'
+})
