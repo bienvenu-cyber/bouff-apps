@@ -48,7 +48,7 @@ const DeliveryTimeBanner = ({ eta, orderStatus, riderLocation, isPickUpOrder = f
   const locationTimestamp = parseDate(riderLocation?.recordedAt || eta?.lastLocationAt)
   const stale = isInTransit && locationTimestamp && Date.now() - locationTimestamp.getTime() > 90000
   const readyAt = parseDate(eta?.readyAt)
-  const preparingLate = ['ACCEPTED', 'ASSIGNED'].includes(orderStatus) && readyAt && Date.now() > readyAt.getTime()
+  const preparingLate = orderStatus === 'ACCEPTED' && readyAt && Date.now() > readyAt.getTime()
   const expectedReadyText = readyAt
     ? ` — ${t('expected ready by', { defaultValue: 'prête vers' })} ${formatTime(readyAt)}`
     : ''
@@ -57,13 +57,13 @@ const DeliveryTimeBanner = ({ eta, orderStatus, riderLocation, isPickUpOrder = f
     : stale
     ? `${t('Rider location temporarily unavailable', { defaultValue: 'Position du livreur momentanément indisponible' })} — ${t('last updated', { defaultValue: 'mise à jour' })} ${formatTime(locationTimestamp)}`
     : preparingLate
-      ? orderStatus === 'ASSIGNED'
-        ? t('Your rider is collecting the order. Preparation is taking a little longer.', { defaultValue: 'Ton livreur récupère la commande. La préparation prend un peu plus de temps.' })
-        : t('Preparation is taking a little longer.', { defaultValue: 'La préparation prend un peu plus de temps.' })
+      ? t('Preparation is taking a little longer.', { defaultValue: 'La préparation prend un peu plus de temps.' })
       : isInTransit
         ? t('Your order is on the way.', { defaultValue: 'Ta commande est en route.' })
         : orderStatus === 'ASSIGNED'
-          ? t('Your order is being prepared and a rider has been assigned.', { defaultValue: 'Ta commande est en préparation et un livreur est assigné.' })
+          ? isPickUpOrder
+            ? 'Ta commande est prête. Tu peux la retirer au comptoir BOUFF.'
+            : 'Ta commande est prête. Le coursier passe la récupérer.'
           : orderStatus === 'ACCEPTED'
             ? isPickUpOrder
               ? `${t('Your order is being prepared for collection', { defaultValue: 'Ta commande est en préparation pour le retrait' })}${expectedReadyText}`

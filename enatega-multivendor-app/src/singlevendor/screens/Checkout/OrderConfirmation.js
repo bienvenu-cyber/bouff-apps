@@ -206,7 +206,7 @@ const OrderConfirmationScreen = (props) => {
   // ----------------------------------
   useLayoutEffect(() => {
     props?.navigation.setOptions({
-      title: isDelivered ? t('Your order') : t('Confirmation'),
+      title: isDelivered ? t('Your order') : 'Suivi de commande',
 
       headerRight: isDelivered
         ? null

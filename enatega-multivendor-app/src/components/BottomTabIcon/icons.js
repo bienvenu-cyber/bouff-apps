@@ -3,6 +3,23 @@ import { Circle, Path, Svg } from 'react-native-svg'
 import { ENATEGA_BRAND_COLORS } from '../../utils/themeColors'
 
 export const Icons = {
+  orders: ({ color, size }) => (
+    <Svg
+      width={size ?? 24}
+      height={size ?? 24}
+      viewBox='0 0 24 24'
+      fill='none'
+      xmlns='http://www.w3.org/2000/svg'
+    >
+      <Path
+        d='M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6'
+        stroke={color ?? ENATEGA_BRAND_COLORS.foregroundLight}
+        strokeWidth={1.5}
+        strokeLinecap='round'
+        strokeLinejoin='round'
+      />
+    </Svg>
+  ),
   discovery: ({ color, size }) => (
     <Svg
       width={size ?? 24}

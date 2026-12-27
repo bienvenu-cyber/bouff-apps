@@ -1,4 +1,4 @@
-import { Platform, StatusBar, RefreshControl } from 'react-native'
+import { Platform, StatusBar, RefreshControl, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import React, { useState, useRef, useMemo, useContext } from 'react'
 import { NetworkStatus, useQuery } from '@apollo/client'
@@ -12,6 +12,8 @@ import ThemeContext from '../../../ui/ThemeContext/ThemeContext'
 import { theme } from '../../../utils/themeColors'
 import styles from './Styles'
 import { usePullToRefresh } from '../../hooks/usePullToRefresh'
+import TextDefault from '../../../components/Text/TextDefault/TextDefault'
+import { tr } from '../../../utils/tr'
 
 const DEAL_PAGE_SIZE = 20
 
@@ -42,7 +44,7 @@ const fetchNextDealsPage = async(query, section) => {
   })
 }
 
-const Deals = () => {
+const Deals = ({ embedded = false }) => {
   const { t, i18n } = useTranslation()
   const themeContext = useContext(ThemeContext)
   const currentTheme = {
@@ -215,14 +217,31 @@ const Deals = () => {
 
   const keyExtractor = (item) => item.id
 
+  // BOUFF : les promos viennent des prix promo saisis dans l'administration.
+  // Les rubriques vides sont masquées ; s'il n'y en a aucune, on le dit.
+  const visibleSections = sections.filter((s) => s.loading || s.error || s.data.length > 0)
+  const noDeals = visibleSections.length === 0
+  const emptyState = (
+    <View style={{ padding: 32, alignItems: 'center' }}>
+      <TextDefault bold H4 center textColor={currentTheme.fontMainColor}>
+        {tr('Aucune promo en ce moment', 'No deals right now')}
+      </TextDefault>
+      <TextDefault center textColor={currentTheme.fontSecondColor} style={{ marginTop: 8 }}>
+        {tr('Les offres de BOUFF apparaîtront ici dès qu’elles sont lancées.', 'BOUFF offers will show here as soon as they start.')}
+      </TextDefault>
+    </View>
+  )
+
   return (
-    <SafeAreaView style={styles(currentTheme).container}>
-      <HorizontalSubCategoriesList
-        data={dealCategories}
-        activeIndex={activeSubCategoryIndex}
-        onSubCategoryPress={handleSubCategoryPress}
-        listRef={subCatListRef}
-      />
+    <SafeAreaView edges={embedded ? [] : undefined} style={styles(currentTheme).container}>
+      {visibleSections.length === sections.length && (
+        <HorizontalSubCategoriesList
+          data={dealCategories}
+          activeIndex={activeSubCategoryIndex}
+          onSubCategoryPress={handleSubCategoryPress}
+          listRef={subCatListRef}
+        />
+      )}
       <FlashList
         onViewableItemsChanged={onViewableItemsChanged}
         viewabilityConfig={{
@@ -232,7 +251,8 @@ const Deals = () => {
           minimumViewTime: 200
         }}
         ref={dealsListRef}
-        data={sections}
+        data={visibleSections}
+        ListEmptyComponent={noDeals ? emptyState : null}
         keyExtractor={keyExtractor}
         renderItem={renderSectionItem}
         estimatedItemSize={400}

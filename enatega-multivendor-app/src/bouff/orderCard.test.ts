@@ -1,0 +1,36 @@
+import { expect, test } from 'vitest';
+import { orderCardState, orderStepIndex } from './orderCard';
+
+const now = Date.parse('2026-12-27T12:00:00Z');
+
+test('à emporter prête : étape « prête à retirer », jamais une étape de livraison', () => {
+  const s = orderCardState({ status: 'ASSIGNED', isPickup: true, now });
+  expect(s.key).toBe('ready_pickup');
+  expect([s.step, s.total]).toEqual([3, 3]);
+  expect(orderStepIndex('ASSIGNED', true)).toBe(2);
+});
+
+test('en préparation : le temps restant diminue avec l’heure, puis passe en retard', () => {
+  const eta = { readyAt: '2026-12-27T12:10:00Z' };
+  expect(orderCardState({ status: 'ACCEPTED', eta, now }).minutesLeft).toBe(10);
+  expect(orderCardState({ status: 'ACCEPTED', eta, now: now + 4 * 60000 }).minutesLeft).toBe(6);
+  expect(orderCardState({ status: 'ACCEPTED', eta, now: now + 11 * 60000 }).key).toBe('preparing_late');
+});
+
+test('livraison : prête puis en route avec la fenêtre d’arrivée', () => {
+  expect(orderCardState({ status: 'ASSIGNED', now }).key).toBe('ready_delivery');
+  const s = orderCardState({
+    status: 'ON_ROUTE',
+    eta: { windowStartAt: '2026-12-27T12:10:00Z', windowEndAt: '2026-12-27T12:25:00Z' },
+    now,
+  });
+  expect(s.key).toBe('on_the_way');
+  expect([s.step, s.total]).toEqual([4, 4]);
+  expect(s.to! - s.from!).toBe(15 * 60000);
+});
+
+test('annulée ou paiement en attente : aucune étape remplie', () => {
+  expect(orderCardState({ status: 'CANCELLEDBYREST', now }).step).toBe(0);
+  expect(orderCardState({ status: 'AWAITING_PAYMENT', now }).key).toBe('awaiting_payment');
+  expect(orderStepIndex('AWAITING_PAYMENT', false)).toBe(-1);
+});

@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next'
 import CreateAccount from '../../screens/CreateAccount/CreateAccount'
 import Profile from '../screens/Profile/Profile'
 import Home from '../screens/Home/Home'
-import Deals from '../screens/Deals/Deals'
+import OrdersTab from '../screens/Orders/OrdersTab'
 import Cart from '../screens/Cart/Cart'
 import Browse from '../screens/Browse/Browse'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
@@ -17,12 +17,13 @@ import RestaurantScheduleTime from '../components/RestaurantScheduleTime/Restaur
 import ModeProfileTab from '../../components/VendorModeToggle/ModeProfileTab'
 import useCartStore from '../stores/useCartStore'
 import { scale } from '../../utils/scaling'
+import { tr } from '../../utils/tr'
 
 const Tab = createBottomTabNavigator()
 const SHOW_BROWSE_TAB = false
 const tabIconNames = {
   SVDiscovery: 'discovery',
-  SVDeals: 'deals',
+  SVDeals: 'orders',
   Cart: 'cart',
   SVBrowse: 'search',
   SVProfile: 'profile'
@@ -107,9 +108,9 @@ const SingleVendorBottomTab = () => {
       />
       <Tab.Screen
         name='SVDeals'
-        component={Deals}
+        component={OrdersTab}
         options={{
-          tabBarLabel: t('Deals')
+          tabBarLabel: tr('Commandes', 'Orders')
         }}
         initialParams={{
           selectedType: 'restaurant',

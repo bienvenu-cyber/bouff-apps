@@ -177,6 +177,8 @@ import ThemeContext from '../../../../ui/ThemeContext/ThemeContext'
 import { theme } from '../../../../utils/themeColors'
 import { scale } from '../../../../utils/scaling'
 import TextDefault from '../../../../components/Text/TextDefault/TextDefault'
+import { tr } from '../../../../utils/tr'
+import { orderStepIndex } from '../../../../bouff/orderCard'
 
 /**
  * Backend enums (DO NOT CHANGE)
@@ -194,57 +196,21 @@ export const ORDER_STATUSES = {
 }
 
 /**
- * UI timeline mapping (ORDER MATTERS)
+ * BOUFF : étapes réelles du parcours (coursiers externes, pas de livreur attitré).
  */
 const TIMELINE_STATUSES = [
-  {
-    key: ORDER_STATUSES.PENDING,
-    labelKey: 'Order placed',
-    icon: 'shopping-bag'
-  },
-  {
-    key: ORDER_STATUSES.ACCEPTED,
-    labelKey: 'Order accepted',
-    icon: 'check'
-  },
-  {
-    key: ORDER_STATUSES.ASSIGNED,
-    labelKey: 'Rider assigned',
-    icon: 'user'
-  },
-  {
-    key: ORDER_STATUSES.PICKED,
-    labelKey: 'Picked up',
-    icon: 'package'
-  },
-  {
-    key: ORDER_STATUSES.ON_ROUTE,
-    labelKey: 'On the way',
-    icon: 'bike'
-  },
-  {
-    key: ORDER_STATUSES.DELIVERED,
-    labelKey: 'Delivered',
-    icon: 'home'
-  }
+  { key: ORDER_STATUSES.PENDING, label: () => tr('Commande envoyée', 'Order sent'), icon: 'shopping-bag' },
+  { key: ORDER_STATUSES.ACCEPTED, label: () => tr('En préparation', 'Being prepared'), icon: 'clock' },
+  { key: ORDER_STATUSES.ASSIGNED, label: () => tr('Prête, en attente du coursier', 'Ready, waiting for the courier'), icon: 'package' },
+  { key: ORDER_STATUSES.PICKED, label: () => tr('En route', 'On the way'), icon: 'bike' },
+  { key: ORDER_STATUSES.DELIVERED, label: () => tr('Livrée', 'Delivered'), icon: 'home' }
 ]
 
 const PICKED_UP_TIMELINE_STATUSES = [
-  {
-    key: ORDER_STATUSES.PENDING,
-    labelKey: 'Order placed',
-    icon: 'shopping-bag'
-  },
-  {
-    key: ORDER_STATUSES.ACCEPTED,
-    labelKey: 'Order accepted',
-    icon: 'check'
-  },
-  {
-    key: ORDER_STATUSES.DELIVERED,
-    labelKey: 'Collected',
-    icon: 'package'
-  }
+  { key: ORDER_STATUSES.PENDING, label: () => tr('Commande envoyée', 'Order sent'), icon: 'shopping-bag' },
+  { key: ORDER_STATUSES.ACCEPTED, label: () => tr('En préparation', 'Being prepared'), icon: 'clock' },
+  { key: ORDER_STATUSES.ASSIGNED, label: () => tr('Prête à retirer au comptoir', 'Ready to collect at the counter'), icon: 'package' },
+  { key: ORDER_STATUSES.DELIVERED, label: () => tr('Récupérée', 'Collected'), icon: 'check' }
 ]
 
 const OrderStatusTimeline = ({ currentStatus, statusTimes = {}, isPickUpOrder }) => {
@@ -258,10 +224,7 @@ const OrderStatusTimeline = ({ currentStatus, statusTimes = {}, isPickUpOrder })
   }
   const componentStyles = styles(currentTheme)
 
-  const getCurrentIndex = () =>
-    decidedStatuses.findIndex((s) => s.key === currentStatus)
-
-  const currentIndex = getCurrentIndex()
+  const currentIndex = orderStepIndex(currentStatus, isPickUpOrder)
 
   const getState = (index) => {
     if (index < currentIndex) return 'completed'
@@ -339,7 +302,7 @@ const OrderStatusTimeline = ({ currentStatus, statusTimes = {}, isPickUpOrder })
                 }
                 isRTL
               >
-                {t(status.labelKey)}
+                {status.label()}
               </TextDefault>
             </View>
 

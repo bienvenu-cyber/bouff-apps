@@ -22,7 +22,7 @@ const TABS = [
   { key: 'past', label: 'Past' }
 ]
 
-const OrderHistory = () => {
+const OrderHistory = ({ embedded = false }) => {
   const navigation = useNavigation()
   const { t, i18n } = useTranslation()
   const themeContext = useContext(ThemeContext)
@@ -72,7 +72,7 @@ const OrderHistory = () => {
 
   return (
     <>
-    <AccountSectionHeader currentTheme={currentTheme} onBack={() => navigation.goBack()} headerText={t('My Orders') || 'My Orders'} />
+    {!embedded && <AccountSectionHeader currentTheme={currentTheme} onBack={() => navigation.goBack()} headerText={t('My Orders') || 'My Orders'} />}
      {shouldShowEmptyOrderHistory
        ? (
       <EmptyOrderHistory

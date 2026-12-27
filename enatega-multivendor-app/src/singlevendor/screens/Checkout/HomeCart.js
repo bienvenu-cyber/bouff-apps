@@ -1,8 +1,8 @@
 import i18next from 'i18next'
-import React, { useContext, useMemo } from 'react'
+import React, { useContext, useEffect, useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Feather, Ionicons } from '@expo/vector-icons'
-import { useNavigation } from '@react-navigation/native'
+import { useIsFocused, useNavigation } from '@react-navigation/native'
 import { tr } from '../../../utils/tr'
 
 import ThemeContext from '../../../ui/ThemeContext/ThemeContext'
@@ -12,87 +12,46 @@ import TextDefault from '../../../components/Text/TextDefault/TextDefault'
 import LoadingSkeleton from '../../components/LoadingSkeleton'
 import useOrderConfirmation from './useOrderConfirmation'
 import useOrderTracking from './useOrderTracking'
-import { ORDER_STATUS_ENUM } from '../../../utils/enums'
-import {
-  SINGLE_VENDOR_TRACKING_STATUS,
-  isSingleVendorPickupOrder
-} from '../../utils/orderTrackingStatus'
+import { isSingleVendorPickupOrder } from '../../utils/orderTrackingStatus'
+import { orderCardState, orderSteps } from '../../../bouff/orderCard'
 import SectionErrorCard from '../../components/SectionErrorCard'
 
-const DELIVERY_TIMELINE_SEGMENTS = 6
-const PICKUP_TIMELINE_SEGMENTS = 2
+const clock = (value) => new Date(value).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 
-const DELIVERY_STATUS_PROGRESS_MAP = {
-  [ORDER_STATUS_ENUM.PENDING]: 1,
-  [ORDER_STATUS_ENUM.ACCEPTED]: 2,
-  [ORDER_STATUS_ENUM.ASSIGNED]: 3,
-  [ORDER_STATUS_ENUM.PICKED]: 4,
-  [SINGLE_VENDOR_TRACKING_STATUS.ON_ROUTE]: 5,
-  [ORDER_STATUS_ENUM.DELIVERED]: 6,
-  [ORDER_STATUS_ENUM.COMPLETED]: 6,
-  [ORDER_STATUS_ENUM.CANCELLED]: 1,
-  [ORDER_STATUS_ENUM.CANCELLEDBYREST]: 1
-}
-
-const PICKUP_STATUS_PROGRESS_MAP = {
-  [ORDER_STATUS_ENUM.PENDING]: 1,
-  [ORDER_STATUS_ENUM.ACCEPTED]: 2,
-  [ORDER_STATUS_ENUM.ASSIGNED]: 2,
-  [ORDER_STATUS_ENUM.PICKED]: 2,
-  [ORDER_STATUS_ENUM.DELIVERED]: 2,
-  [ORDER_STATUS_ENUM.COMPLETED]: 2,
-  [ORDER_STATUS_ENUM.CANCELLED]: 1,
-  [ORDER_STATUS_ENUM.CANCELLEDBYREST]: 1
-}
-
-const formatTime = (value) => {
-  if (!value) return null
-  const date = new Date(value)
-  if (Number.isNaN(date.getTime())) return null
-
-  return date.toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit'
-  })
-}
-
-const getSubtitle = ({ status, remainingTime, completionTime, expectedTime, isPickUpOrder }) => {
-  if (status === ORDER_STATUS_ENUM.CANCELLED || status === ORDER_STATUS_ENUM.CANCELLEDBYREST) {
-    return 'This order was cancelled'
+// BOUFF : textes de la carte, en français par défaut, sans notion de livreur.
+const cardTexts = (state) => {
+  switch (state.key) {
+    case 'awaiting_payment':
+      return [tr('Paiement en attente', 'Payment pending'), tr('Termine le paiement pour envoyer ta commande en cuisine.', 'Complete the payment to send your order to the kitchen.')]
+    case 'preparing':
+      return [
+        tr('Ta commande est en préparation', 'Your order is being prepared'),
+        state.minutesLeft
+          ? tr(`Prête dans environ ${state.minutesLeft} min (vers ${clock(state.to)})`, `Ready in about ${state.minutesLeft} min (around ${clock(state.to)})`)
+          : tr('La cuisine s’en occupe.', 'The kitchen is on it.')
+      ]
+    case 'preparing_late':
+      return [tr('Ta commande est en préparation', 'Your order is being prepared'), tr('Encore quelques minutes, c’est presque prêt.', 'A few more minutes, almost ready.')]
+    case 'ready_pickup':
+      return [tr('Ta commande est prête', 'Your order is ready'), tr('Tu peux la retirer au comptoir BOUFF.', 'You can collect it at the BOUFF counter.')]
+    case 'ready_delivery':
+      return [tr('Ta commande est prête', 'Your order is ready'), tr('Le coursier passe la récupérer.', 'The courier is coming to collect it.')]
+    case 'on_the_way':
+      return [
+        tr('Ta commande est en route', 'Your order is on the way'),
+        state.from && state.to
+          ? tr(`Arrivée estimée entre ${clock(state.from)} et ${clock(state.to)}`, `Estimated arrival between ${clock(state.from)} and ${clock(state.to)}`)
+          : tr('Elle arrive bientôt.', 'It will arrive soon.')
+      ]
+    case 'done_pickup':
+      return [tr('Commande récupérée', 'Order collected'), tr('Merci et bon appétit !', 'Thank you, enjoy!')]
+    case 'done_delivery':
+      return [tr('Commande livrée', 'Order delivered'), tr('Merci et bon appétit !', 'Thank you, enjoy!')]
+    case 'cancelled':
+      return [tr('Commande annulée', 'Order cancelled'), tr('Cette commande a été annulée.', 'This order was cancelled.')]
+    default:
+      return [tr('Commande envoyée', 'Order sent'), tr('En attente de confirmation du restaurant.', 'Waiting for the restaurant to confirm.')]
   }
-
-  if (status === ORDER_STATUS_ENUM.DELIVERED || status === ORDER_STATUS_ENUM.COMPLETED) {
-    return isPickUpOrder ? 'Collected successfully' : 'Delivered successfully'
-  }
-
-  if (typeof remainingTime === 'number' && remainingTime > 0) {
-    return `Estimated arrival in ${remainingTime} min`
-  }
-
-  const formattedExpected = formatTime(expectedTime)
-  const formattedCompletion = formatTime(completionTime)
-
-  if (formattedExpected && formattedCompletion) {
-    return `Estimated arrival ${formattedExpected} - ${formattedCompletion}`
-  }
-
-  if (formattedCompletion) {
-    return `Estimated arrival ${formattedCompletion}`
-  }
-
-  return isPickUpOrder ? 'Preparing your collection' : 'Tracking your order'
-}
-
-const getTitle = (status, isPickUpOrder) => {
-  if (status === ORDER_STATUS_ENUM.DELIVERED || status === ORDER_STATUS_ENUM.COMPLETED) {
-    return isPickUpOrder ? 'Your order was collected' : 'Your order has arrived'
-  }
-  if (status === ORDER_STATUS_ENUM.CANCELLED || status === ORDER_STATUS_ENUM.CANCELLEDBYREST) return 'Order cancelled'
-  if (isPickUpOrder && status === ORDER_STATUS_ENUM.ACCEPTED) return 'Your order is being prepared for collection'
-  if (status === ORDER_STATUS_ENUM.PICKED) return 'Your order is on the way'
-  if (status === SINGLE_VENDOR_TRACKING_STATUS.ON_ROUTE) return 'Your order is on the way'
-  if (status === ORDER_STATUS_ENUM.ASSIGNED) return 'Rider assigned to your order'
-  return 'Your order is being prepared'
 }
 
 const HomeCartSkeleton = ({ currentTheme, themedStyles, timelineSegments }) => (
@@ -148,7 +107,7 @@ const HomeCart = () => {
     orderStatus: confirmationStatus
   } = useOrderConfirmation({ isHome: true })
 
-  const { order: liveOrder, remainingTime } = useOrderTracking({
+  const { order: liveOrder } = useOrderTracking({
     orderId: initialOrder?._id,
     initialOrder
   })
@@ -156,9 +115,23 @@ const HomeCart = () => {
   const orderStatus = liveOrder?.orderStatus ?? confirmationStatus ?? initialOrder?.orderStatus
   const fulfillmentOrder = liveOrder || initialOrder
   const isPickUpOrder = isSingleVendorPickupOrder(fulfillmentOrder)
-  const timelineSegments = isPickUpOrder ? PICKUP_TIMELINE_SEGMENTS : DELIVERY_TIMELINE_SEGMENTS
-  const statusProgressMap = isPickUpOrder ? PICKUP_STATUS_PROGRESS_MAP : DELIVERY_STATUS_PROGRESS_MAP
-  const restaurantName = liveOrder?.restaurant?.name ?? initialOrder?.restaurant?.name ?? 'Current order'
+  const timelineSegments = orderSteps(isPickUpOrder).length - 1
+  const restaurantName = liveOrder?.restaurant?.name ?? initialOrder?.restaurant?.name ?? 'BOUFF'
+
+  // Suivi autonome : l'heure affichée avance toute seule, et la commande est
+  // relue régulièrement au cas où la mise à jour en direct n'arrive pas.
+  const isFocused = useIsFocused()
+  const [now, setNow] = useState(Date.now())
+  useEffect(() => {
+    if (!isFocused) return undefined
+    setNow(Date.now())
+    refetch?.().catch(() => {})
+    const timer = setInterval(() => {
+      setNow(Date.now())
+      refetch?.().catch(() => {})
+    }, 30000)
+    return () => clearInterval(timer)
+  }, [isFocused])
   const deliveryAddress = isPickUpOrder
     ? liveOrder?.restaurant?.address ?? initialOrder?.restaurant?.address
     : address ?? liveOrder?.deliveryAddress?.deliveryAddress ?? initialOrder?.deliveryAddress?.deliveryAddress
@@ -191,15 +164,15 @@ const HomeCart = () => {
     return null
   }
 
-  const progressCount = statusProgressMap[orderStatus] ?? 1
-  const title = getTitle(orderStatus, isPickUpOrder)
-  const subtitle = getSubtitle({
+  const state = orderCardState({
     status: orderStatus,
-    remainingTime,
-    completionTime: liveOrder?.completionTime ?? initialOrder?.completionTime,
-    expectedTime: liveOrder?.expectedTime ?? initialOrder?.expectedTime,
-    isPickUpOrder
+    isPickup: isPickUpOrder,
+    eta: liveOrder?.eta ?? initialOrder?.eta,
+    now
   })
+  const progressCount = state.step
+  const [title, subtitle] = cardTexts(state)
+  const openLabel = tr(`Voir la commande ${activeOrderNumber || ''}`, `Open order ${activeOrderNumber || ''}`)
   const openOrderDetails = () => {
     if (!activeOrderNumber) return
     navigation.navigate('OrderConfirmation', {
@@ -211,7 +184,7 @@ const HomeCart = () => {
     <View style={themedStyles.wrapper}>
       <Pressable
         accessibilityRole='button'
-        accessibilityLabel={`Open order ${activeOrderNumber || ''} details`}
+        accessibilityLabel={openLabel}
         disabled={!activeOrderNumber}
         onPress={openOrderDetails}
         style={({ pressed }) => pressed && themedStyles.wrapperPressed}
@@ -255,7 +228,7 @@ const HomeCart = () => {
         <View style={[themedStyles.actionPill, themedStyles.actionPillSpacing]}>
           <Feather name='hash' size={scale(18)} color={currentTheme.fontMainColor} />
           <TextDefault style={themedStyles.actionText} numberOfLines={1}>
-            #{orderNo || initialOrder?.orderId || '--'}
+            {orderNo || initialOrder?.orderId || '--'}
           </TextDefault>
         </View>
 
@@ -269,7 +242,7 @@ const HomeCart = () => {
         <View style={themedStyles.actionPill}>
           <Feather name='shopping-bag' size={scale(18)} color={currentTheme.fontMainColor} />
           <TextDefault style={themedStyles.actionText} numberOfLines={1}>
-            {itemCount} {itemCount === 1 ? 'item' : 'items'}
+            {itemCount} {itemCount === 1 ? tr('article', 'item') : tr('articles', 'items')}
           </TextDefault>
         </View>
       </ScrollView>
@@ -277,7 +250,7 @@ const HomeCart = () => {
       {!!deliveryAddress && (
         <Pressable
           accessibilityRole='button'
-          accessibilityLabel={`Open order ${activeOrderNumber || ''} details`}
+          accessibilityLabel={openLabel}
           disabled={!activeOrderNumber}
           onPress={openOrderDetails}
           style={({ pressed }) => [
