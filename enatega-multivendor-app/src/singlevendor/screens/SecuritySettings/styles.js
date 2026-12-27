@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native'
+import { listCard } from '../../../bouff/ui'
 import { scale, verticalScale } from '../../../utils/scaling'
 
 const styles = (props = null) =>
@@ -16,15 +17,13 @@ const styles = (props = null) =>
       paddingBottom: verticalScale(24)
     },
     menuContainer: {
-      backgroundColor: props?.cardBackground || '#FFFFFF',
-      borderRadius: scale(12),
-      marginHorizontal: scale(16),
-      overflow: 'hidden'
+      ...listCard(props),
+      marginHorizontal: scale(16)
     },
     separator: {
-      height: 1,
-      backgroundColor: props?.horizontalLine || '#E5E5E5',
-      opacity: 0.5
+      height: StyleSheet.hairlineWidth,
+      marginLeft: scale(66),
+      backgroundColor: props?.horizontalLine || '#E5E5E5'
     }
   })
 

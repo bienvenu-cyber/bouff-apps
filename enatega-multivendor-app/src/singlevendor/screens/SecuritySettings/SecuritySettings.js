@@ -63,23 +63,27 @@ const SecuritySettings = () => {
   const menuItems = [
     {
       id: 'password',
+      icon: 'lock-closed-outline',
       title: t('Password'),
       // subtitle: t('lastUpdated2MonthsAgo'),
       onPress: () => navigation.navigate('ChangePassword')
     },
     {
       id: 'language',
+      icon: 'language-outline',
       title: t('Language'),
       subtitle: getCurrentLanguageName(),
       onPress: () => navigation.navigate('LanguageSelection')
     },
     {
       id: 'terms',
+      icon: 'document-text-outline',
       title: t('temrConditions'),
       onPress: () => Linking.openURL('https://bouff-apps.vercel.app/terms')
     },
     {
       id: 'privacy',
+      icon: 'shield-checkmark-outline',
       title: t('privacyPolicy'),
       onPress: () => Linking.openURL('https://bouff-apps.vercel.app/privacy')
     }
@@ -101,6 +105,7 @@ const SecuritySettings = () => {
           {menuItems.map((item, index) => (
             <View key={item.id}>
               <SettingsMenuItem
+                icon={item.icon}
                 title={item.title}
                 subtitle={item.subtitle}
                 onPress={item.onPress}

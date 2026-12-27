@@ -1,4 +1,5 @@
 import React from 'react'
+import { listCard } from '../../../bouff/ui'
 import { View, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import TextDefault from '../../../components/Text/TextDefault/TextDefault'
@@ -41,7 +42,7 @@ const NotificationItem = ({ notification, currentTheme, itemType = 'notification
         <Ionicons
           name={iconName}
           size={scale(20)}
-          color={currentTheme.fontSecondColor}
+          color={currentTheme.singleVendorBrandForeground || currentTheme.fontSecondColor}
         />
       </View>
       <View style={themedStyles.contentContainer}>
@@ -69,21 +70,23 @@ const styles = (props = null) =>
     container: {
       flexDirection: 'row',
       alignItems: 'flex-start',
-      paddingHorizontal: scale(16),
-      paddingVertical: verticalScale(6),
-      backgroundColor: props?.themeBackground
+      ...listCard(props),
+      marginHorizontal: scale(16),
+      marginBottom: verticalScale(8),
+      paddingHorizontal: scale(14),
+      paddingVertical: verticalScale(12)
     },
     iconContainer: {
       width: scale(40),
       height: scale(40),
-      borderRadius: scale(8),
-      backgroundColor: props?.colorBgTertiary || '#F5F5F5',
+      borderRadius: scale(12),
+      backgroundColor: props?.singleVendorBrandSubtle || props?.colorBgTertiary || '#F5F5F5',
       alignItems: 'center',
       justifyContent: 'center',
       marginRight: scale(12)
     },
     iconContainerCircle: {
-      borderRadius: scale(20)
+      borderRadius: scale(12)
     },
     contentContainer: {
       flex: 1,

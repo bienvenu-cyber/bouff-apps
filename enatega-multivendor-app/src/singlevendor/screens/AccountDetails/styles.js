@@ -1,4 +1,5 @@
 import { StyleSheet } from 'react-native'
+import { listCard } from '../../../bouff/ui'
 import { scale, verticalScale } from '../../../utils/scaling'
 
 const styles = (currentTheme) =>
@@ -15,12 +16,8 @@ const styles = (currentTheme) =>
       paddingTop: verticalScale(12)
     },
     listContainer: {
-      backgroundColor: currentTheme?.cardBackground || '#FFFFFF',
-      marginHorizontal: scale(16),
-      borderRadius: scale(12),
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: currentTheme?.colorBorder || '#E5E7EB',
-      overflow: 'hidden'
+      ...listCard(currentTheme),
+      marginHorizontal: scale(16)
     }
   })
 

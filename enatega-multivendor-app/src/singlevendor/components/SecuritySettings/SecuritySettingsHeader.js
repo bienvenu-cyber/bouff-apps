@@ -1,4 +1,5 @@
 import React from 'react'
+import { backCircle } from '../../../bouff/ui'
 import { View, TouchableOpacity, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { AntDesign } from '@expo/vector-icons'
@@ -53,30 +54,18 @@ const styles = (props = null) =>
       backgroundColor: props?.themeBackground
     },
     backButton: {
-      width: scale(40),
-      height: scale(40),
+      width: scale(48),
+      height: scale(48),
       justifyContent: 'center',
       alignItems: 'flex-start',
       marginBottom: verticalScale(16)
     },
-    backButtonCircle: {
-      width: scale(36),
-      height: scale(36),
-      borderRadius: scale(18),
-      backgroundColor: props?.colorBgTertiary || props?.cardBackground || '#FFFFFF',
-      alignItems: 'center',
-      justifyContent: 'center',
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.1,
-      shadowRadius: 4,
-      elevation: 3
-    },
+    backButtonCircle: backCircle(props),
     titleContainer: {
       marginBottom: verticalScale(8)
     },
     headerTitle: {
-      fontSize: scale(24),
+      fontSize: scale(26),
       marginBottom: verticalScale(4)
     },
     headerSubtitle: {

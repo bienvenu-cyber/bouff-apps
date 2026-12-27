@@ -21,6 +21,7 @@ import { textStyles } from '../../../utils/textStyles'
 import { AccountListItem } from '../../components/Common'
 
 import styles from './styles'
+import { backCircle } from '../../../bouff/ui'
 import { usePullToRefresh } from '../../hooks/usePullToRefresh'
 
 const AccountDetails = () => {
@@ -72,19 +73,7 @@ const AccountDetails = () => {
           truncatedLabel=''
           backImage={() => (
             <View style={{ ...alignment.PLsmall, alignItems: 'center' }}>
-              <View style={{
-                width: scale(36),
-                height: scale(36),
-                borderRadius: scale(18),
-                backgroundColor: currentTheme.colorBgTertiary || '#fff',
-                alignItems: 'center',
-                justifyContent: 'center',
-                shadowColor: '#000',
-                shadowOffset: { width: 0, height: 2 },
-                shadowOpacity: 0.1,
-                shadowRadius: 4,
-                elevation: 3
-              }}>
+              <View style={backCircle(currentTheme)}>
                 <AntDesign 
                   name='arrowleft' 
                   size={20} 

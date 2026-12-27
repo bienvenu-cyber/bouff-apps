@@ -14,6 +14,8 @@
 - [ ] Essai sur téléphone du suivi et du profil — nouvelle compilation de l'appli nécessaire
 - [ ] « i » de la Caisse sur le site en ligne — déploiement Vercel nécessaire
 - [x] Suite des écrans : première passe sur l’accueil, la fiche produit et le panier
+- [x] Écrans du Profil : Mon compte, Sécurité, Langue, Notifications, Favoris et Portefeuille au même style ; bouton retour commun
+- [ ] Essai de tous les nouveaux écrans sur téléphone — attend une nouvelle compilation de l’appli
 
 ## Modernisation des écrans et avis Google — 27 décembre
 - [x] Repères communs (arrondis, boutons de 52 px) appliqués au bouton principal partagé (fiche produit, connexion), au panier, à la commande et aux cartes produit

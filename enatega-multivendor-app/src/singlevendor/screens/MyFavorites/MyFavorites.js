@@ -1,5 +1,8 @@
 import React, { useContext, useEffect, useState } from 'react'
-import { SafeAreaView, View, StyleSheet, FlatList, ActivityIndicator, Text } from 'react-native'
+import { SafeAreaView, View, StyleSheet, FlatList, ActivityIndicator, Text, TouchableOpacity } from 'react-native'
+import { Ionicons } from '@expo/vector-icons'
+import { primaryButton } from '../../../bouff/ui'
+import { tr } from '../../../utils/tr'
 import { useNavigation, useFocusEffect } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import ThemeContext from '../../../ui/ThemeContext/ThemeContext'
@@ -29,7 +32,6 @@ const MyFavorites = () => {
     limit: PAGE_LIMIT,
     skipQuery: false
   })
-  console.log('favoriteFoodsData_outSide____', JSON.stringify(favoriteFoodsData, null, 2))
 
   const [favoriteItems, setFavoriteItems] = useState([])
   const [isLoadingMore, setIsLoadingMore] = useState(false)
@@ -47,7 +49,6 @@ const MyFavorites = () => {
 
   useEffect(() => {
     if (favoriteFoodsData?.getFavoriteFoodsSingleVendor?.data) {
-      console.log('favoriteFoodsData', JSON.stringify(favoriteFoodsData?.getFavoriteFoodsSingleVendor?.data, null, 2))
 
       const transformedItems = favoriteFoodsData.getFavoriteFoodsSingleVendor.data.map((food, index) => {
         // Transform variations to include quantity property
@@ -106,7 +107,6 @@ const MyFavorites = () => {
 
   const handleAddToCart = (item, categoryId) => {
     // Navigate to ProductDetails screen to add item to cart
-    console.log('Navigating to ProductDetails for item:', item)
     navigation.navigate('ProductDetails', {
       productId: item.foodId || item._id,
       categoryId: item?.categoryId
@@ -143,12 +143,18 @@ const MyFavorites = () => {
 
   const renderEmptyComponent = () => (
     <View style={styles(currentTheme).emptyContainer}>
+      <View style={styles(currentTheme).emptyIcon}>
+        <Ionicons name='heart-outline' size={scale(34)} color={currentTheme.singleVendorBrandForeground || '#FF7A1A'} />
+      </View>
       <Text style={styles(currentTheme).emptyText}>
         {t('No favorite items yet') || 'No favorite items yet'}
       </Text>
       <Text style={styles(currentTheme).emptySubText}>
         {t('Add items to your favorites to see them here') || 'Add items to your favorites to see them here'}
       </Text>
+      <TouchableOpacity style={styles(currentTheme).emptyButton} onPress={() => navigation.goBack()} activeOpacity={0.8} accessibilityRole='button'>
+        <Text style={styles(currentTheme).emptyButtonText}>{tr('Retour', 'Back')}</Text>
+      </TouchableOpacity>
     </View>
   )
 
@@ -202,9 +208,28 @@ const styles = (currentTheme) =>
       paddingHorizontal: scale(32),
       paddingVertical: verticalScale(40)
     },
+    emptyIcon: {
+      width: scale(76),
+      height: scale(76),
+      borderRadius: scale(24),
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: verticalScale(18),
+      backgroundColor: currentTheme?.singleVendorBrandSubtle
+    },
+    emptyButton: {
+      ...primaryButton(currentTheme),
+      alignSelf: 'stretch',
+      marginTop: verticalScale(24)
+    },
+    emptyButtonText: {
+      fontSize: scale(16),
+      fontWeight: '700',
+      color: currentTheme?.singleVendorOnBrand || '#000'
+    },
     emptyText: {
-      fontSize: scale(18),
-      fontWeight: '600',
+      fontSize: scale(20),
+      fontWeight: '700',
       color: currentTheme?.fontMainColor || '#333',
       textAlign: 'center',
       marginBottom: verticalScale(8)

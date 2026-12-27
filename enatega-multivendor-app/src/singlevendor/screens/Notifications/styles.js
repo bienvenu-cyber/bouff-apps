@@ -21,9 +21,12 @@ const styles = (props = null) =>
       backgroundColor: props !== null ? props.themeBackground : '#F9FAFB'
     },
     sectionHeaderText: {
-      fontSize: scale(18),
-      fontWeight: '600',
-      lineHeight: scale(20)
+      fontSize: scale(12),
+      fontWeight: '700',
+      letterSpacing: 1,
+      textTransform: 'uppercase',
+      opacity: 0.6,
+      lineHeight: scale(18)
     },
     paginationRow: {
       paddingHorizontal: scale(16),
@@ -33,7 +36,9 @@ const styles = (props = null) =>
     showMoreButton: {
       // backgroundColor: 'transparent'
       backgroundColor: theme?.Dark?.singleVendorBrand,
-      borderRadius: radius.button,
+      borderRadius: radius.pill,
+      minHeight: 44,
+      justifyContent: 'center',
       paddingVertical: verticalScale(6),
       paddingHorizontal: scale(16),
     },

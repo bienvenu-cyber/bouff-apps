@@ -44,8 +44,8 @@ const styles = (props = null) =>
       marginHorizontal: scale(16),
       marginBottom: verticalScale(20),
       paddingHorizontal: scale(16),
-      paddingVertical: verticalScale(18),
-      borderRadius: scale(14)
+      paddingVertical: verticalScale(20),
+      borderRadius: scale(20)
     },
     balanceLabel: {
       fontSize: scale(14),
@@ -96,7 +96,10 @@ const styles = (props = null) =>
     },
     browseButton: {
       backgroundColor: props?.singlevendorcolor,
+      minHeight: 48,
+      justifyContent: 'center',
       paddingVertical: verticalScale(10),
+      paddingHorizontal: scale(8),
       borderRadius: radius.button,
       alignSelf: 'flex-start'
     },
@@ -160,7 +163,7 @@ const styles = (props = null) =>
       backgroundColor: props?.cardBackground || '#fff',
       borderWidth: 1,
       borderColor: props?.newBorderColor2 || '#E4E4E7',
-      borderRadius: scale(10),
+      borderRadius: scale(16),
       paddingHorizontal: scale(14),
       paddingVertical: verticalScale(12),
       flexDirection: 'row',
@@ -188,7 +191,7 @@ const styles = (props = null) =>
       backgroundColor: props?.singleVendorBrand || '#FF7A1A',
       paddingHorizontal: scale(8),
       paddingVertical: verticalScale(4),
-      borderRadius: scale(6)
+      borderRadius: radius.pill
     },
     historyDate: {
       fontSize: scale(11),

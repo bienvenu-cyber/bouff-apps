@@ -4,13 +4,20 @@ import { Ionicons } from '@expo/vector-icons'
 import TextDefault from '../../../components/Text/TextDefault/TextDefault'
 import { scale, verticalScale } from '../../../utils/scaling'
 
-const SettingsMenuItem = ({ title, subtitle, onPress, currentTheme }) => {
+const SettingsMenuItem = ({ title, subtitle, onPress, currentTheme, icon }) => {
   return (
     <TouchableOpacity
       style={styles(currentTheme).container}
       onPress={onPress}
       activeOpacity={0.7}
+      accessibilityRole='button'
+      accessibilityLabel={title}
     >
+      {icon && (
+        <View style={styles(currentTheme).iconWrap}>
+          <Ionicons name={icon} size={scale(19)} color={currentTheme.singleVendorBrandForeground || currentTheme.fontMainColor} />
+        </View>
+      )}
       <View style={styles(currentTheme).textContainer}>
         <TextDefault
           textColor={currentTheme.fontMainColor}
@@ -30,8 +37,8 @@ const SettingsMenuItem = ({ title, subtitle, onPress, currentTheme }) => {
       </View>
       <Ionicons
         name={currentTheme.isRTL ? 'chevron-back' : 'chevron-forward'}
-        size={scale(20)}
-        color={currentTheme.iconColor}
+        size={scale(18)}
+        color={currentTheme.colorTextMuted || currentTheme.iconColor}
       />
     </TouchableOpacity>
   )
@@ -43,9 +50,19 @@ const styles = (props = null) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      paddingVertical: verticalScale(16),
-      paddingHorizontal: scale(16),
+      minHeight: verticalScale(64),
+      paddingVertical: verticalScale(10),
+      paddingHorizontal: scale(14),
       backgroundColor: props?.cardBackground || '#FFFFFF'
+    },
+    iconWrap: {
+      width: scale(38),
+      height: scale(38),
+      borderRadius: scale(12),
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: scale(14),
+      backgroundColor: props?.singleVendorBrandSubtle
     },
     textContainer: {
       flex: 1

@@ -16,9 +16,9 @@ const AccountListItem = ({
     <View style={styles(currentTheme).listItemContent}>
       <View style={styles(currentTheme).listItemLeft}>
         <TextDefault
-          textColor={currentTheme.fontMainColor}
+          textColor={currentTheme.colorTextMuted || currentTheme.fontSecondColor}
           style={styles(currentTheme).label}
-          bolder
+          bold
         >
           {label}
         </TextDefault>
@@ -26,6 +26,8 @@ const AccountListItem = ({
           <TextDefault
             textColor={currentTheme.fontMainColor}
             style={styles(currentTheme).value}
+            numberOfLines={1}
+            bolder
           >
             {value}
           </TextDefault>
@@ -43,7 +45,7 @@ const AccountListItem = ({
       {onPress && (
         <Ionicons
           name="chevron-forward"
-          size={20}
+          size={18}
           color={currentTheme.colorTextMuted || currentTheme.fontSecondColor}
         />
       )}
@@ -56,6 +58,8 @@ const AccountListItem = ({
         style={[styles(currentTheme).listItem, isLast && styles(currentTheme).listItemLast]}
         onPress={onPress}
         activeOpacity={0.7}
+        accessibilityRole='button'
+        accessibilityLabel={`${label} : ${value}`}
       >
         <ItemContent />
       </TouchableOpacity>
@@ -73,6 +77,8 @@ const styles = (currentTheme) =>
   StyleSheet.create({
     listItem: {
       paddingHorizontal: scale(16),
+      minHeight: verticalScale(68),
+      justifyContent: 'center',
       paddingVertical: verticalScale(12),
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: currentTheme.colorBorder || '#E5E7EB'
@@ -90,6 +96,9 @@ const styles = (currentTheme) =>
       marginRight: scale(12)
     },
     label: {
+      fontSize: scale(11),
+      letterSpacing: 0.8,
+      textTransform: 'uppercase',
       marginBottom: verticalScale(4)
     },
     valueContainer: {
@@ -98,7 +107,8 @@ const styles = (currentTheme) =>
       gap: scale(8)
     },
     value: {
-      fontSize: scale(14)
+      flexShrink: 1,
+      fontSize: scale(15)
     },
     verifiedBadge: {
       marginLeft: scale(4)

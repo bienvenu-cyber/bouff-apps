@@ -1,4 +1,5 @@
 import React from 'react'
+import { listCard } from '../../../bouff/ui'
 import { TouchableOpacity, StyleSheet, View } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import TextDefault from '../../../components/Text/TextDefault/TextDefault'
@@ -7,7 +8,7 @@ import { scale, verticalScale } from '../../../utils/scaling'
 const LanguageItem = ({ name, subtitle, isSelected, onPress, currentTheme }) => {
   return (
     <TouchableOpacity
-      style={styles(currentTheme).container}
+      style={[styles(currentTheme).container, isSelected && styles(currentTheme).selected]}
       onPress={onPress}
       activeOpacity={0.7}
       accessibilityRole='radio'
@@ -41,11 +42,19 @@ const LanguageItem = ({ name, subtitle, isSelected, onPress, currentTheme }) => 
 const styles = (props = null) =>
   StyleSheet.create({
     container: {
-      paddingVertical: verticalScale(10),
-      borderBottomWidth: 0,
+      ...listCard(props),
+      minHeight: verticalScale(68),
+      paddingVertical: verticalScale(12),
+      paddingHorizontal: scale(16),
+      marginBottom: verticalScale(10),
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between'
+    },
+    selected: {
+      borderWidth: 1.5,
+      borderColor: props?.singleVendorBrand || '#FF7A1A',
+      backgroundColor: props?.singleVendorBrandSubtle || props?.cardBackground
     },
     texts: {
       flex: 1,
