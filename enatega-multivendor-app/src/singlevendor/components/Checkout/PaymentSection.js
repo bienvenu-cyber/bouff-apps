@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 // import React, { useContext } from 'react';
 // import { View, TouchableOpacity, StyleSheet, Image } from 'react-native';
 // import { Feather } from '@expo/vector-icons';
@@ -383,7 +384,7 @@ const styles = (props = null) => {
       paddingVertical: scale(12),
       paddingHorizontal: scale(14),
       marginBottom: scale(8),
-      borderRadius: scale(10),
+      borderRadius: radius.card,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: subtleBorder,
       backgroundColor: props ? props.themeBackground : '#fff'
@@ -454,7 +455,7 @@ const styles = (props = null) => {
       minHeight: scale(34),
       paddingVertical: scale(6),
       paddingHorizontal: scale(14),
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: isDark ? 'rgba(248, 113, 113, 0.30)' : 'rgba(239, 68, 68, 0.20)',
       backgroundColor: removeBackground,
@@ -468,7 +469,7 @@ const styles = (props = null) => {
     voucherInput: {
       flex: 1,
       height: scale(40),
-      borderRadius: scale(8),
+      borderRadius: radius.field,
       borderWidth: 1,
       borderColor: props ? props.gray200 : '#E5E7EB',
       backgroundColor: props ? props.gray100 : '#F9FAFB',
@@ -480,7 +481,7 @@ const styles = (props = null) => {
     voucherApplyButton: {
       height: scale(40),
       paddingHorizontal: scale(14),
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       marginLeft: scale(8),
       backgroundColor: props ? props.singleVendorBrand : '#FF7A1A',
       alignItems: 'center',

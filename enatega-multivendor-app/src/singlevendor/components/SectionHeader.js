@@ -1,3 +1,4 @@
+import { radius } from '../../bouff/ui'
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native'
 import React, { useContext } from 'react'
 import { theme } from '../../utils/themeColors'
@@ -40,7 +41,7 @@ const styles = (currentTheme) => StyleSheet.create({
     borderColor: currentTheme.colorBorder,
     paddingHorizontal: 16,
     paddingVertical: 6,
-    borderRadius: 8
+    borderRadius: radius.button
   },
   seeAllText: {
     fontSize: 14,

@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import React, { useContext } from 'react';
 import { View, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { scale } from '../../../utils/scaling';
@@ -82,10 +83,11 @@ const styles = (currentTheme = null) =>
       alignItems: 'center'
     },
     button: {
+      minHeight: 52,
       backgroundColor: currentTheme ? currentTheme.singleVendorBrand : '#FF7A1A',
       paddingVertical: scale(14),
       paddingHorizontal: scale(40),
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       width: '100%',
       maxWidth: scale(300),
       alignItems: 'center'

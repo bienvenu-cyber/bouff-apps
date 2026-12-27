@@ -308,7 +308,7 @@ const OrderStatusTimeline = ({ currentStatus, statusTimes = {}, isPickUpOrder })
 
             <View style={componentStyles.right}>
               <TextDefault small textColor={currentTheme.gray500} isRTL>
-                {state === 'completed' ? statusTimes?.[status.key] || '' : ''}
+                {state !== 'pending' && statusTimes?.[status.key] ? new Date(statusTimes[status.key]).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''}
               </TextDefault>
             </View>
           </View>
@@ -321,9 +321,15 @@ const OrderStatusTimeline = ({ currentStatus, statusTimes = {}, isPickUpOrder })
 const styles = (theme) =>
   StyleSheet.create({
     container: {
+      marginHorizontal: scale(16),
+      marginTop: scale(12),
       paddingHorizontal: scale(16),
-      paddingTop: scale(18),
-      paddingBottom: scale(4)
+      paddingTop: scale(16),
+      paddingBottom: scale(2),
+      borderRadius: scale(16),
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: theme.colorBorder,
+      backgroundColor: theme.cardBackground
     },
     row: {
       flexDirection: 'row',
@@ -346,10 +352,12 @@ const styles = (theme) =>
       borderColor: theme.singleVendorBrand
     },
     active: {
-      backgroundColor: 'transparent'
+      backgroundColor: theme.singleVendorBrandSubtle,
+      borderWidth: 1,
+      borderColor: theme.singleVendorBrand
     },
     line: {
-      width: StyleSheet.hairlineWidth,
+      width: 2,
       flex: 1,
       backgroundColor: theme.colorBorder,
       marginVertical: scale(3)

@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import { StyleSheet } from 'react-native'
 import { scale, verticalScale } from '../../../utils/scaling'
 
@@ -34,7 +35,7 @@ const styles = (props = null) =>
       marginBottom: verticalScale(12),
       paddingHorizontal: scale(16),
       paddingVertical: verticalScale(12),
-      borderRadius: scale(12)
+      borderRadius: radius.card
     },
     balanceCard: {
       backgroundColor: props?.colorBgTertiary,
@@ -96,7 +97,7 @@ const styles = (props = null) =>
     browseButton: {
       backgroundColor: props?.singlevendorcolor,
       paddingVertical: verticalScale(10),
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       alignSelf: 'flex-start'
     },
     browseButtonText: {
@@ -122,7 +123,7 @@ const styles = (props = null) =>
     filterButton: {
       paddingHorizontal: scale(16),
       paddingVertical: verticalScale(8),
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       backgroundColor: props?.colorBgTertiary || props?.gray100 || '#F3F4F6',
       minWidth: scale(80)
     },

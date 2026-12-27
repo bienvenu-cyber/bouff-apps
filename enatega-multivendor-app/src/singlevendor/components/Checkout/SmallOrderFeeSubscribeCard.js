@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import React from 'react'
 import { View, TouchableOpacity, StyleSheet } from 'react-native'
 import { AntDesign } from '@expo/vector-icons'
@@ -118,7 +119,7 @@ const styles = (props) =>
     subscribeButton: {
       backgroundColor: props?.singleVendorBrand || '#FF7A1A',
       paddingVertical: verticalScale(8),
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       alignSelf: 'flex-start',
       paddingHorizontal: scale(12)
     }

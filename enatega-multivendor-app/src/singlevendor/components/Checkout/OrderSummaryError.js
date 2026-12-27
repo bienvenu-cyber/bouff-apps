@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import React, { useContext } from 'react'
 import { View, TouchableOpacity, StyleSheet } from 'react-native'
 import { Feather } from '@expo/vector-icons'
@@ -69,7 +70,7 @@ const styles = (props = null) =>
     },
     card: {
       backgroundColor: props?.colorBgTertiary || '#fff',
-      borderRadius: scale(12),
+      borderRadius: radius.card,
       padding: scale(16),
       shadowColor: '#000',
       shadowOpacity: 0.08,
@@ -95,7 +96,7 @@ const styles = (props = null) =>
       justifyContent: 'center',
       backgroundColor: props?.primary || '#2563EB',
       paddingVertical: scale(10),
-      borderRadius: scale(8)
+      borderRadius: radius.button
     },
     retryText: {
       marginLeft: scale(8)

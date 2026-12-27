@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import React, { useContext, useState } from 'react'
 import { View, TouchableOpacity, StyleSheet, TextInput, Modal } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -138,7 +139,7 @@ const styles = (props = null) =>
     customInput: {
       borderWidth: 1,
       borderColor: props !== null ? props.gray300 : '#D1D5DB',
-      borderRadius: scale(8),
+      borderRadius: radius.field,
       paddingVertical: scale(8),
       paddingHorizontal: scale(16),
       fontSize: scale(16),
@@ -158,7 +159,7 @@ const styles = (props = null) =>
     modalButton: {
       flex: 1,
       paddingVertical: scale(12),
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       alignItems: 'center',
       justifyContent: 'center'
     },

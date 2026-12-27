@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import { StyleSheet } from 'react-native'
 import { scale, verticalScale } from '../../../utils/scaling'
 
@@ -93,7 +94,7 @@ const styles = (currentTheme) =>
     primaryButton: {
       width: '100%',
       backgroundColor: currentTheme?.singleVendorBrandSubtle || '#F3FFEE',
-      borderRadius: scale(6),
+      borderRadius: radius.button,
       paddingVertical: verticalScale(12),
       alignItems: 'center',
       justifyContent: 'center'
@@ -101,7 +102,7 @@ const styles = (currentTheme) =>
     shareButton: {
       width: '100%',
       backgroundColor: currentTheme?.singleVendorBrand || '#FF7A1A',
-      borderRadius: scale(6),
+      borderRadius: radius.button,
       paddingVertical: verticalScale(12),
       alignItems: 'center',
       justifyContent: 'center',

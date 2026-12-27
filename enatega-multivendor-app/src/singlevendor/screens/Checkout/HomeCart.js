@@ -14,47 +14,8 @@ import useOrderConfirmation from './useOrderConfirmation'
 import useOrderTracking from './useOrderTracking'
 import { isSingleVendorPickupOrder } from '../../utils/orderTrackingStatus'
 import { orderCardState, orderSteps } from '../../../bouff/orderCard'
+import { orderTexts as cardTexts } from '../../../bouff/orderTexts'
 import SectionErrorCard from '../../components/SectionErrorCard'
-
-const clock = (value) => new Date(value).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-
-// BOUFF : textes de la carte, en français par défaut, sans notion de livreur.
-const cardTexts = (state) => {
-  switch (state.key) {
-    case 'awaiting_payment':
-      return [tr('Paiement en attente', 'Payment pending'), tr('Termine le paiement pour envoyer ta commande en cuisine.', 'Complete the payment to send your order to the kitchen.')]
-    case 'preparing':
-      return [
-        tr('Ta commande est en préparation', 'Your order is being prepared'),
-        state.minutesLeft
-          ? tr(`Prête dans environ ${state.minutesLeft} min (vers ${clock(state.to)})`, `Ready in about ${state.minutesLeft} min (around ${clock(state.to)})`)
-          : tr('La cuisine s’en occupe.', 'The kitchen is on it.')
-      ]
-    case 'preparing_late':
-      return [tr('Ta commande est en préparation', 'Your order is being prepared'), tr('Encore quelques minutes, c’est presque prêt.', 'A few more minutes, almost ready.')]
-    case 'ready_pickup':
-      return [tr('Ta commande est prête', 'Your order is ready'), tr('Tu peux la retirer au comptoir BOUFF.', 'You can collect it at the BOUFF counter.')]
-    case 'ready_delivery':
-      return [tr('Ta commande est prête', 'Your order is ready'), tr('Le coursier passe la récupérer.', 'The courier is coming to collect it.')]
-    case 'on_the_way':
-      return [
-        tr('Ta commande est en route', 'Your order is on the way'),
-        state.from && state.to
-          ? tr(`Arrivée estimée entre ${clock(state.from)} et ${clock(state.to)}`, `Estimated arrival between ${clock(state.from)} and ${clock(state.to)}`)
-          : tr('Elle arrive bientôt.', 'It will arrive soon.')
-      ]
-    case 'done_pickup':
-      return [tr('Commande récupérée', 'Order collected'), tr('Merci et bon appétit !', 'Thank you, enjoy!')]
-    case 'done_estimated':
-      return [tr('Commande terminée automatiquement', 'Order automatically completed'), tr('La remise n’a pas été confirmée.', 'Handover has not been confirmed.')]
-    case 'done_delivery':
-      return [tr('Commande livrée', 'Order delivered'), tr('Merci et bon appétit !', 'Thank you, enjoy!')]
-    case 'cancelled':
-      return [tr('Commande annulée', 'Order cancelled'), tr('Cette commande a été annulée.', 'This order was cancelled.')]
-    default:
-      return [tr('Commande envoyée', 'Order sent'), tr('En attente de confirmation du restaurant.', 'Waiting for the restaurant to confirm.')]
-  }
-}
 
 const HomeCartSkeleton = ({ currentTheme, themedStyles, timelineSegments }) => (
   <View style={themedStyles.wrapper}>

@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import React from 'react'
 import { View, TouchableOpacity, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -205,7 +206,7 @@ const styles = (props = null) =>
     },
     useButton: {
       backgroundColor: props?.singleVendorBrand || '#FF7A1A',
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       paddingHorizontal: scale(12),
       paddingVertical: verticalScale(6),
       minWidth: '51px',

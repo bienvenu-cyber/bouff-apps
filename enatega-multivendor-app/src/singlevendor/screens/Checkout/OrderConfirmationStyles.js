@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import { StyleSheet } from 'react-native'
 import { scale } from '../../../utils/scaling'
 import { alignment } from '../../../utils/alignment'
@@ -59,12 +60,12 @@ const styles = (props = null) =>
       padding: scale(8)
     },
     orderAgainButton: {
+      minHeight: 52,
       width: '100%',
       alignItems: 'center',
       justifyContent: 'center',
-      height: scale(50),
       backgroundColor: props !== null ? props.singleVendorBrand : '#FF7A1A',
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       marginTop: scale(12)
     },
     orderAgainButtonDisabled: {

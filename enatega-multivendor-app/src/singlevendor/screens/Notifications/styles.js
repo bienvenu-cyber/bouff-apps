@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import { StyleSheet } from 'react-native'
 import { alignment } from '../../../utils/alignment'
 import { scale, verticalScale } from '../../../utils/scaling'
@@ -32,7 +33,7 @@ const styles = (props = null) =>
     showMoreButton: {
       // backgroundColor: 'transparent'
       backgroundColor: theme?.Dark?.singleVendorBrand,
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       paddingVertical: verticalScale(6),
       paddingHorizontal: scale(16),
     },

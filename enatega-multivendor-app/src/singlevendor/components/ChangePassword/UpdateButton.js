@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import React from 'react'
 import { TouchableOpacity, StyleSheet, ActivityIndicator } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -35,8 +36,9 @@ const UpdateButton = ({ onPress, disabled, loading, currentTheme }) => {
 const styles = (props = null) =>
   StyleSheet.create({
     button: {
+      minHeight: 52,
       backgroundColor: props?.singleVendorBrand || '#FF7A1A',
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       paddingVertical: verticalScale(14),
       alignItems: 'center',
       justifyContent: 'center'

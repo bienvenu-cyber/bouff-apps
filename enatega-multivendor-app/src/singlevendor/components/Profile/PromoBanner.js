@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import React, { useContext } from 'react'
 import { View, StyleSheet, TouchableOpacity, ImageBackground, Pressable } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -98,7 +99,7 @@ const styles = (currentTheme) =>
       backgroundColor: currentTheme.singlevendorcolor,
       paddingVertical: verticalScale(8),
       paddingHorizontal: scale(12),
-      borderRadius: scale(6),
+      borderRadius: radius.button,
       alignSelf: 'flex-start',
       shadowColor: '#000',
       shadowOffset: {

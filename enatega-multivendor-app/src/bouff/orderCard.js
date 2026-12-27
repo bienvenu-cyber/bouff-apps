@@ -52,3 +52,23 @@ export function orderCardState({ status, isPickup = false, eta = null, autoClose
   }
   return { ...base, key: 'sent' }
 }
+
+// Heure réelle de chaque étape déjà franchie (jamais d'heure pour une étape à
+// venir) : envoi, acceptation, prête, départ, remise.
+export function orderStepTimes(order, isPickup) {
+  const steps = orderSteps(isPickup)
+  const reached = orderStepIndex(order?.orderStatus, isPickup)
+  const source = {
+    PENDING: order?.createdAt,
+    ACCEPTED: order?.acceptedAt,
+    ASSIGNED: order?.preparationTime,
+    PICKED: order?.pickedAt,
+    DELIVERED: order?.deliveredAt || order?.completionTime
+  }
+  const out = {}
+  steps.forEach((key, index) => {
+    const at = index <= reached ? time(source[key]) : null
+    if (at !== null) out[key] = at
+  })
+  return out
+}

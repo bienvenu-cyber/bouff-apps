@@ -2,7 +2,7 @@
 // arrondies, zones tactiles confortables). Les couleurs restent dans le thème.
 import { scale } from '../utils/scaling'
 
-export const radius = { chip: scale(10), card: scale(16), button: scale(16), sheet: scale(24), pill: 999 }
+export const radius = { chip: scale(10), field: scale(14), card: scale(16), button: scale(16), sheet: scale(24), pill: 999 }
 export const touch = { min: 48, button: 52 }
 
 // Bouton principal : même forme sur tous les écrans.

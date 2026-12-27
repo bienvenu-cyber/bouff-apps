@@ -5,3 +5,6 @@ export { default as ContactCourierCard } from './ContactCourierCard';
 export { default as OrderItemsSection } from './OrderItemsSection';
 export { default as DeliveryMap } from './DeliveryMap';
 export { default as DeliveredStatus } from './DeliveredStatus';
+
+export { default as OrderStatusHero } from './OrderStatusHero';
+export { default as OrderPlaceCard } from './OrderPlaceCard';

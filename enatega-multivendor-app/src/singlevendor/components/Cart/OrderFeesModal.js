@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import React, { useContext } from 'react';
 import { View, StyleSheet, TouchableOpacity, Modal } from 'react-native';
 import { AntDesign } from '@expo/vector-icons';
@@ -282,7 +283,7 @@ const styles = (currentTheme = null) =>
     okButton: {
       backgroundColor: currentTheme.singleVendorBrand,
       paddingVertical: scale(12),
-      borderRadius: scale(12),
+      borderRadius: radius.button,
       alignItems: 'center',
       justifyContent: 'center'
     }

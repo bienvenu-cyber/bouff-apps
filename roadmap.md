@@ -3,11 +3,10 @@
 ## Modernisation des écrans et avis Google — 27 décembre
 - [x] Repères communs (arrondis, boutons de 52 px) appliqués au bouton principal partagé (fiche produit, connexion), au panier, à la commande et aux cartes produit
 - [x] Écran de notation refait en français : commentaire facultatif, remerciement, bouton « Donner mon avis sur Google » proposé à tous, étoiles orange ; 2 tests du lien réussis
-- [ ] Renseigner le lien Google de BOUFF dans la fiche du restaurant — lien attendu du propriétaire (recherche Google Maps non autorisée, fiche introuvable sur le web)
-- [ ] Vague 2 : accueil et menu (cartes, rubriques, états vides) ; fiche produit et options — après l’essai de la première vague sur téléphone
-- [ ] Vague 3 : panier, commande et paiement (récapitulatif, champs, erreurs) — après l’essai de la première vague sur téléphone
-- [ ] Vague 4 : suivi, historique et onglet Commandes — après l’essai de la première vague sur téléphone
-- [ ] Vague 5 : profil, adresses, notifications, favoris, fidélité — après l’essai de la première vague sur téléphone
+- [x] Lien de la fiche Google BOUFF enregistré ; transfert automatique de la note impossible (Google exige un avis déposé par le client)
+- [x] Mêmes arrondis sur les boutons, champs et cartes de tous les écrans (accueil, menu, panier, commande, historique, profil, portefeuille, codes promo) ; boutons principaux à 52 px
+- [x] Page de suivi refaite : phrase d'état + heure, avancement, consigne, étapes avec heure réelle, lieu de remise, bouton « Appeler BOUFF », relecture toutes les 30 s ; carte et chat livreur retirés ; 24 tests réussis
+- [ ] Mise en page plus poussée de l'accueil, de la fiche produit et du profil — à décider après l'essai sur téléphone
 - [ ] Essai sur téléphone de chaque vague — nouvelle compilation nécessaire
 
 ## Navigation et commandes — 27 décembre

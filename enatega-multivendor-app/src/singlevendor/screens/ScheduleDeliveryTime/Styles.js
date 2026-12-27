@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import { StyleSheet } from 'react-native';
 import { scale } from '../../../utils/scaling';
 
@@ -69,9 +70,10 @@ const styles = (props = null) =>
       // elevation: 5
     },
     confirmButton: {
+      minHeight: 52,
       backgroundColor: props !== null ? props.singleVendorBrand : '#FF7A1A',
       paddingVertical: scale(14),
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       alignItems: 'center',
       justifyContent: 'center'
     },
@@ -93,7 +95,7 @@ const styles = (props = null) =>
       backgroundColor: props !== null ? props.singleVendorBrand : '#FF7A1A',
       paddingVertical: scale(12),
       paddingHorizontal: scale(32),
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       minWidth: scale(120),
       alignItems: 'center',
       justifyContent: 'center'

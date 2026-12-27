@@ -1,3 +1,5 @@
+import { tr } from '../../../utils/tr'
+import { radius } from '../../../bouff/ui'
 import React, { useContext } from 'react'
 import { View, StyleSheet, TouchableOpacity, Modal, ScrollView } from 'react-native'
 import { AntDesign } from '@expo/vector-icons'
@@ -25,7 +27,7 @@ const ClickCollectConfirmModal = ({
       // For immediate pickup
       return {
         title: t('Immediate Pickup') || 'Immediate Pickup',
-        content: t('It takes 2–5 minutes after order placement for your order to be prepared.\n\nWe reserve the right to cancel Click & Collect orders if they are not picked up within two hours after payment, or if the order is placed shortly before the end of business hours.')
+        content: tr('La cuisine prépare ta commande dès qu’elle l’accepte, et on te prévient quand elle est prête à retirer au comptoir.\n\nUne commande non retirée est terminée automatiquement deux heures après avoir été annoncée prête.', 'The kitchen prepares your order as soon as it accepts it, and we tell you when it is ready to collect at the counter.\n\nAn order that is not collected is closed automatically two hours after it was announced ready.')
       }
     } else if (selectedOption === 'schedule') {
       // For scheduled pickup
@@ -167,7 +169,7 @@ const styles = (currentTheme = null) =>
     confirmButton: {
       backgroundColor: currentTheme?.singleVendorBrand || '#FF7A1A',
       paddingVertical: scale(12),
-      borderRadius: scale(12),
+      borderRadius: radius.button,
       alignItems: 'center',
       justifyContent: 'center'
     }

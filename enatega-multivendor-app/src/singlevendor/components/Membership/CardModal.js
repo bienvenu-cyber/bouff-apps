@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import React from 'react'
 import { Modal, View, Text, Pressable, StyleSheet, KeyboardAvoidingView, Platform } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -87,7 +88,7 @@ const styles = (currentTheme) =>
     },
     payBtn: {
       backgroundColor: currentTheme?.singleVendorBrand ?? '#FF7A1A',
-      borderRadius: 10,
+      borderRadius: radius.button,
       paddingVertical: 14,
       paddingHorizontal: 20,
       alignItems: 'center',

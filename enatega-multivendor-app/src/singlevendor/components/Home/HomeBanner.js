@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import React, { useState } from 'react'
 import { View, Text, StyleSheet, Dimensions, TouchableOpacity, ImageBackground } from 'react-native'
 import { normalizeSingleVendorMediaUrl } from '../../../utils/mediaUrl'
@@ -265,7 +266,7 @@ const styles = (tablet = false) => StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     paddingVertical: verticalScale(7),
     paddingHorizontal: scale(13),
-    borderRadius: scale(8),
+    borderRadius: radius.button,
     alignSelf: 'flex-start',
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: 1 },

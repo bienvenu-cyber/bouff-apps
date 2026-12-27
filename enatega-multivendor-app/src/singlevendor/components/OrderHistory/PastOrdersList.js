@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import React, { useContext, useState, useMemo, useEffect, useCallback } from 'react'
 import { View, ActivityIndicator, TouchableOpacity, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -223,7 +224,7 @@ const styles = (props = null) =>
       backgroundColor: props?.colorBgPrimary || props?.cardColor || '#FFFFFF',
       paddingHorizontal: scale(16),
       paddingVertical: verticalScale(8),
-      borderRadius: scale(10),
+      borderRadius: radius.button,
       borderWidth: 1,
       borderColor: props?.colorBorder || 'rgba(0,0,0,0.08)'
     },

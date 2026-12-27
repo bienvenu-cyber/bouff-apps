@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import React, { useState } from 'react'
 import { View, TextInput, TouchableOpacity, StyleSheet } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
@@ -60,7 +61,7 @@ const styles = (props = null) =>
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: props?.cardBackground || '#FFFFFF',
-      borderRadius: scale(8),
+      borderRadius: radius.field,
       borderWidth: 1,
       borderColor: props?.gray200 || '#E5E5E5',
       paddingHorizontal: scale(12)

@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import React, { useContext, useState } from 'react'
 import { View, StyleSheet, TouchableOpacity, Alert, Modal, ActivityIndicator, InteractionManager } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -222,7 +223,7 @@ const styles = (currentTheme = {}) =>
     },
     logoutButton: {
       backgroundColor: currentTheme?.cardBackground || '#FFFFFF',
-      borderRadius: 12,
+      borderRadius: radius.button,
       marginHorizontal: 16,
       marginTop: verticalScale(16),
       paddingVertical: verticalScale(10),
@@ -261,7 +262,7 @@ const styles = (currentTheme = {}) =>
       width: '85%'
     },
     btn: {
-      borderRadius: 12,
+      borderRadius: radius.button,
       paddingVertical: verticalScale(12),
       alignItems: 'center',
       justifyContent: 'center',

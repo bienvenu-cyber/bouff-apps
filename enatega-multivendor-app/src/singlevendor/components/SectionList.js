@@ -1,3 +1,4 @@
+import { radius } from '../../bouff/ui'
 import { View, FlatList, StyleSheet, Text, TouchableOpacity, ActivityIndicator } from 'react-native'
 import React, { useContext, useCallback } from 'react'
 import { Ionicons } from '@expo/vector-icons'
@@ -150,7 +151,7 @@ const styles = (currentTheme) =>
       alignItems: 'center',
       alignSelf: 'center',
       backgroundColor: currentTheme.singleVendorBrand || currentTheme.primary,
-      borderRadius: scale(10),
+      borderRadius: radius.button,
       justifyContent: 'center',
       marginBottom: scale(8),
       minHeight: scale(42),

@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import { StyleSheet } from 'react-native'
 import { scale, verticalScale } from '../../../utils/scaling'
 
@@ -38,7 +39,7 @@ export const styles = (currentTheme) =>
       alignItems: 'center',
       borderWidth: 1,
       borderColor: currentTheme?.newBorderColor || '#E5E7EB',
-      borderRadius: 8,
+      borderRadius: radius.field,
       paddingHorizontal: scale(12),
       height: verticalScale(48),
       marginBottom: verticalScale(20),
@@ -62,7 +63,7 @@ export const styles = (currentTheme) =>
     saveButton: {
       backgroundColor: '#F3F4F6', 
       paddingVertical: verticalScale(14),
-      borderRadius: 12,
+      borderRadius: radius.button,
       alignItems: 'center',
       justifyContent: 'center'
     },

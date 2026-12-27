@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import { StyleSheet } from 'react-native'
 import { scale, verticalScale } from '../../../utils/scaling'
 
@@ -27,7 +28,7 @@ const styles = (currentTheme) =>
       backgroundColor: currentTheme?.cardBackground || '#FFFFFF',
       borderWidth: 1,
       borderColor: currentTheme?.gray200 || '#E5E5E5',
-      borderRadius: 8,
+      borderRadius: radius.field,
       paddingHorizontal: scale(16),
       paddingVertical: verticalScale(14),
       fontSize: scale(16),

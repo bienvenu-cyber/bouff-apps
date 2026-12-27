@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import { StyleSheet } from "react-native"
 import { scale, verticalScale } from "../../../utils/scaling"
 
@@ -93,7 +94,7 @@ const styles = (props = null) =>
       },
       trackProgressButton: {
         backgroundColor: props?.singleVendorBrand || '#FF7A1A',
-        borderRadius: scale(12),
+        borderRadius: radius.button,
         paddingVertical: verticalScale(14),
         paddingHorizontal: scale(16),
         flexDirection: 'row',

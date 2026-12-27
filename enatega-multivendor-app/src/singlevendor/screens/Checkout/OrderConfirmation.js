@@ -1,7 +1,7 @@
 import React, { useState, useContext, useLayoutEffect, useMemo, useEffect, useRef } from 'react'
 import { View, ScrollView, TouchableOpacity, Platform, StatusBar, ActivityIndicator, RefreshControl } from 'react-native'
 import { AntDesign, Feather } from '@expo/vector-icons'
-import { useFocusEffect, useNavigation } from '@react-navigation/native'
+import { useFocusEffect, useIsFocused, useNavigation } from '@react-navigation/native'
 import { HeaderBackButton } from '@react-navigation/elements'
 import { useTranslation } from 'react-i18next'
 
@@ -11,7 +11,7 @@ import { theme } from '../../../utils/themeColors'
 import { scale } from '../../../utils/scaling'
 import { textStyles } from '../../../utils/textStyles'
 
-import { OrderStatusTimeline, DeliveryTimeBanner, DeliveryDetailsCard, ContactCourierCard, OrderItemsSection, DeliveryMap, DeliveredStatus } from '../../components/Checkout/OrderConfirmation'
+import { OrderStatusTimeline, OrderItemsSection, OrderStatusHero, OrderPlaceCard } from '../../components/Checkout/OrderConfirmation'
 
 import OrderSummary from '../../components/Checkout/OrderSummary'
 import TextDefault from '../../../components/Text/TextDefault/TextDefault'
@@ -27,6 +27,9 @@ import { LocationContext } from '../../../context/Location'
 import HomeCart from './HomeCart'
 import { usePullToRefresh } from '../../hooks/usePullToRefresh'
 import { isSingleVendorPickupOrder } from '../../utils/orderTrackingStatus'
+import { tr } from '../../../utils/tr'
+import { orderCardState, orderStepTimes } from '../../../bouff/orderCard'
+import { loadMenu } from '../../../bouff/catalog'
 // import { ORDER_STATUS_ENUM } from '../../utils/enums'
 
 const OrderConfirmationScreen = (props) => {
@@ -117,44 +120,19 @@ const OrderConfirmationScreen = (props) => {
   //   }
   const { refreshing, handleRefresh, spinnerColor } = usePullToRefresh([refetch])
 
-  const addressLabel = userAddressLabel || liveOrder?.restaurant?.name
-  const address = userAddress || liveOrder?.restaurant?.address || ''
+  const restaurantName = fulfillmentOrder?.restaurant?.name || 'BOUFF'
+  const place = isPickUpOrder ? restaurantName : (userAddress || userAddressLabel || tr('Ton adresse', 'Your address'))
+  const placeDetails = isPickUpOrder ? (fulfillmentOrder?.restaurant?.address || '') : (userAddress && userAddressLabel ? userAddressLabel : '')
 
-  const legacyRiderCoordinates = liveOrder?.rider?.location?.coordinates || initialOrder?.rider?.location?.coordinates
-  const etaOrigin = tracking?.eta?.origin || liveOrder?.eta?.origin || initialOrder?.eta?.origin
-  const etaDestination = tracking?.eta?.destination || liveOrder?.eta?.destination || initialOrder?.eta?.destination
-  const riderLocation = !isPickUpOrder
-    ? tracking?.riderLocation || (
-      Array.isArray(legacyRiderCoordinates) && legacyRiderCoordinates.length >= 2
-        ? {
-            longitude: Number(legacyRiderCoordinates[0]),
-            latitude: Number(legacyRiderCoordinates[1])
-          }
-        : etaOrigin || null
-    )
-    : {
-        longitude: parseFloat(fulfillmentOrder?.restaurant?.location?.coordinates[0]) ?? undefined,
-        latitude: parseFloat(fulfillmentOrder?.restaurant?.location?.coordinates[1]) ?? undefined
-      }
-
-  const { location } = useContext(LocationContext)
-  const getValidCoordinate = (value, fallback) => {
-    if (value === null || value === undefined || isNaN(value)) {
-      if (fallback === undefined || fallback === null || isNaN(fallback)) {
-        return 0
-      }
-      return fallback
-    }
-    const parsed = parseFloat(value)
-    return isNaN(parsed) ? fallback : parsed
-  }
-
-  const finalCustomerLocation = {
-    longitude: getValidCoordinate(customerLocation?.longitude, etaDestination?.longitude ?? location?.longitude),
-    latitude: getValidCoordinate(customerLocation?.latitude, etaDestination?.latitude ?? location?.latitude)
-  }
-  const encodedRoute = tracking?.eta?.encodedPolyline || liveOrder?.eta?.encodedPolyline || initialOrder?.eta?.encodedPolyline || null
-  const rider = liveOrder?.rider || null
+  // Téléphone du restaurant (fiche BOUFF) pour le bouton d'appel.
+  const [restaurantPhone, setRestaurantPhone] = useState('0199927442')
+  useEffect(() => {
+    let active = true
+    loadMenu()
+      .then((menu) => { if (active && menu?.restaurant?.phone) setRestaurantPhone(menu.restaurant.phone) })
+      .catch(() => {})
+    return () => { active = false }
+  }, [])
   // ----------------------------------
   // 3️⃣ Derived UI states
   // ----------------------------------
@@ -163,15 +141,24 @@ const OrderConfirmationScreen = (props) => {
   const isCancelled = useMemo(() => orderStatus === ORDER_STATUS_ENUM.CANCELLED || orderStatus === ORDER_STATUS_ENUM.CANCELLEDBYREST, [orderStatus])
 
   const [summaryExpanded, setSummaryExpanded] = useState(false)
-  const [showMap, setShowMap] = useState(false)
   const hasNavigatedRef = useRef(false)
-  const isInTransit = [ORDER_STATUS_ENUM.PICKED, 'ON_ROUTE'].includes(orderStatus)
 
+  // La page suit la commande toute seule : relecture toutes les 30 s tant
+  // qu'elle n'est pas terminée, et le temps restant avance avec l'horloge.
+  const [now, setNow] = useState(Date.now())
+  const isFocused = useIsFocused()
   useEffect(() => {
-    if (isInTransit && !isPickUpOrder) {
-      setShowMap(true)
-    }
-  }, [isInTransit, isPickUpOrder])
+    if (!isFocused || isDelivered || isCancelled) return undefined
+    const id = setInterval(() => {
+      setNow(Date.now())
+      refetch?.().catch(() => {})
+    }, 30000)
+    return () => clearInterval(id)
+  }, [isFocused, isDelivered, isCancelled, refetch])
+
+  const autoClosedAt = liveOrder?.autoClosedAt ?? initialOrder?.autoClosedAt ?? null
+  const cardState = orderCardState({ status: orderStatus, isPickup: isPickUpOrder, eta, autoClosedAt, now })
+  const stepTimes = orderStepTimes({ ...(initialOrder || {}), ...(liveOrder || {}), orderStatus }, isPickUpOrder)
 
   // ----------------------------------
   // 4️⃣ Navigate to FeedBack when delivered
@@ -206,7 +193,7 @@ const OrderConfirmationScreen = (props) => {
   // ----------------------------------
   useLayoutEffect(() => {
     props?.navigation.setOptions({
-      title: isDelivered ? t('Your order') : 'Suivi de commande',
+      title: isDelivered ? tr('Ta commande', 'Your order') : tr('Suivi de commande', 'Order tracking'),
 
       headerRight: isDelivered
         ? null
@@ -247,10 +234,6 @@ const OrderConfirmationScreen = (props) => {
       )
     })
   }, [currentTheme, isDelivered])
-
-  const handleContactCourier = () => {
-    navigation.navigate('ChatWithRider', { id: initialOrder?._id, orderNo, total, riderPhone: rider?.phone })
-  }
 
   const handleOrderAgain = () => {
     if (!orderItems || orderItems.length === 0) {
@@ -296,34 +279,14 @@ const OrderConfirmationScreen = (props) => {
   // ----------------------------------
   // 7️⃣ UI
   // ----------------------------------
-  const showDeliveryTime = [
-    ORDER_STATUS_ENUM.ACCEPTED,
-    ORDER_STATUS_ENUM.ASSIGNED,
-    ORDER_STATUS_ENUM.PICKED,
-    'ON_ROUTE'
-  ].includes(orderStatus)
-
   const orderStatusContent = loading
     ? <OrderStatusSkeleton />
-    : isDelivered || isCancelled
-      ? (
-        <DeliveredStatus
-          currentTheme={currentTheme}
-          t={t}
-          appName={configuration?.appName || 'Enatega'}
-          isCancelled={isCancelled}
-          error={error}
-          isPickUpOrder={isPickUpOrder}
-          title={(liveOrder?.autoClosedAt ?? initialOrder?.autoClosedAt) && !isCancelled ? tr('Commande terminée automatiquement', 'Order automatically completed') : undefined}
-          subtitle={(liveOrder?.autoClosedAt ?? initialOrder?.autoClosedAt) && !isCancelled ? tr('La remise n’a pas été confirmée. Appelle BOUFF si tu as besoin d’aide.', 'Handover has not been confirmed. Call BOUFF if you need help.') : undefined}
-        />
-        )
-      : (
-        <>
-          {showDeliveryTime && <DeliveryTimeBanner eta={eta} orderStatus={orderStatus} riderLocation={riderLocation} isPickUpOrder={isPickUpOrder} />}
-          <OrderStatusTimeline currentStatus={orderStatus} isPickUpOrder={isPickUpOrder} />
-        </>
-        )
+    : (
+      <>
+        <OrderStatusHero state={cardState} isPickUpOrder={isPickUpOrder} />
+        {!isCancelled && !autoClosedAt && <OrderStatusTimeline currentStatus={orderStatus} isPickUpOrder={isPickUpOrder} statusTimes={stepTimes} />}
+      </>
+      )
 
   return (
     <View style={styles(currentTheme).mainContainer}>
@@ -332,7 +295,7 @@ const OrderConfirmationScreen = (props) => {
           <View style={styles(currentTheme).orderIdRow}>
             <Feather name='hash' size={scale(15)} color={currentTheme.fontSecondColor} />
             <TextDefault bold style={styles(currentTheme).orderIdText} textColor={currentTheme.fontSecondColor}>
-              {t('Order')} #{displayOrderId}
+              {tr('Commande', 'Order')} {displayOrderId}
             </TextDefault>
           </View>
         )}
@@ -357,10 +320,7 @@ const OrderConfirmationScreen = (props) => {
 
         {orderStatusContent}
 
-        {/* DELIVERY DETAILS */}
-        <DeliveryDetailsCard addressLabel={addressLabel} address={address} showMap={showMap} onToggleMap={setShowMap} isPickedUp={isPickUpOrder} mapComponent={<DeliveryMap isPickUpOrder={isPickUpOrder} customerLocation={finalCustomerLocation} riderLocation={riderLocation} encodedPolyline={encodedRoute} showRoute={!isDelivered && isInTransit} />} />
-        {/* CONTACT COURIER */}
-        {rider && !isPickUpOrder && !isDelivered && !isCancelled && <ContactCourierCard onPress={() => handleContactCourier()} contactlessDelivery />}
+        <OrderPlaceCard isPickUpOrder={isPickUpOrder} place={place} address={placeDetails} phone={restaurantPhone} />
 
         {/* ORDER ITEMS */}
         <OrderItemsSection items={orderItems} currencySymbol={currencySymbol} initialExpanded={false} />
@@ -382,7 +342,7 @@ const OrderConfirmationScreen = (props) => {
                 )
               : (
               <TextDefault H4 textColor={currentTheme.white} center bold>
-                {t('Order again')}
+                {tr('Commander à nouveau', 'Order again')}
               </TextDefault>
                 )}
           </TouchableOpacity>

@@ -27,12 +27,12 @@ const OrderItemRow = ({ item, currencySymbol, currentTheme, isExpanded }) => {
           {item.description}
         </TextDefault>}
         <TextDefault textColor={currentTheme.gray500} small bold isRTL>
-          Qty {item.foodQuantity}
+          Quantité : {item.foodQuantity}
         </TextDefault>
       </View>
       <View style={styles().itemRight}>
         <TextDefault textColor={currentTheme.fontMainColor} isRTL>
-          {currencySymbol} {(item?.variation?.price * item?.foodQuantity).toFixed(0)}
+          {(item?.variation?.price * item?.foodQuantity).toFixed(0)} {currencySymbol}
         </TextDefault>
         {/* <Feather name={showDetails ? 'chevron-up' : 'chevron-down'} size={16} color={currentTheme.gray400} /> */}
       </View>

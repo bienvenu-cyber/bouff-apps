@@ -1,3 +1,4 @@
+import { radius } from '../../bouff/ui'
 import React from 'react'
 import { View, Image, StyleSheet, TouchableOpacity } from 'react-native'
 import TextDefault from '../../components/Text/TextDefault/TextDefault'
@@ -90,10 +91,11 @@ const styles = (props = null) =>
       paddingHorizontal: 12
     },
     button: {
+      minHeight: 52,
       backgroundColor: props?.colorBgSecondary,
       paddingHorizontal: scale(32),
       paddingVertical: verticalScale(14),
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       marginTop: verticalScale(32),
       minWidth: scale(300),
       alignItems: 'center',

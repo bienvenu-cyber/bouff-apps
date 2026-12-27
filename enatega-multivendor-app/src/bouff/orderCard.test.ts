@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { orderCardState, orderStepIndex } from './orderCard';
+import { orderCardState, orderStepTimes, orderStepIndex } from './orderCard';
 
 const now = Date.parse('2026-12-27T12:00:00Z');
 
@@ -39,4 +39,13 @@ test('fin automatique : ne jamais présenter la remise comme confirmée', () => 
   expect(orderCardState({ status: 'DELIVERED', isPickup: true, autoClosedAt: '2026-12-27T12:00:00Z', now }).key).toBe('done_estimated');
   expect(orderCardState({ status: 'DELIVERED', isPickup: true, now }).key).toBe('done_pickup');
   expect(orderCardState({ status: 'DELIVERED', autoClosedAt: '2026-12-27T12:00:00Z', now }).key).toBe('done_estimated');
+});
+
+test('donne l’heure réelle des étapes franchies, jamais des étapes à venir', () => {
+  const order = { orderStatus: 'ASSIGNED', createdAt: '2026-12-27T12:00:00Z', acceptedAt: '2026-12-27T12:02:00Z', preparationTime: '2026-12-27T12:20:00Z', deliveredAt: '2026-12-27T13:00:00Z' };
+  const times = orderStepTimes(order, true);
+  expect(Object.keys(times)).toEqual(['PENDING', 'ACCEPTED', 'ASSIGNED']);
+  expect(times.ASSIGNED).toBe(new Date('2026-12-27T12:20:00Z').getTime());
+  expect(orderStepTimes({ orderStatus: 'CANCELLED', createdAt: '2026-12-27T12:00:00Z' }, false)).toEqual({});
+  expect(orderStepTimes({ orderStatus: 'ON_ROUTE', createdAt: '2026-12-27T12:00:00Z', pickedAt: 'pas une date' }, false)).toEqual({ PENDING: new Date('2026-12-27T12:00:00Z').getTime() });
 });

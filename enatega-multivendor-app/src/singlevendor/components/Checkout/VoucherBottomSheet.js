@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import React, { useState, useContext } from 'react'
 import { View, TouchableOpacity, StyleSheet, TextInput, ActivityIndicator, Alert } from 'react-native'
 import { Modalize } from 'react-native-modalize'
@@ -124,7 +125,7 @@ const styles = (props = null) =>
     },
     input: {
       height: scale(40),
-      borderRadius: scale(8),
+      borderRadius: radius.field,
       borderWidth: 1,
       borderColor: props !== null ? props.singleVendorBorder : '#E5E7EB',
       backgroundColor: props !== null ? props.singleVendorSurface : '#F9FAFB',
@@ -135,7 +136,7 @@ const styles = (props = null) =>
     },
     applyButton: {
       height: scale(40),
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       backgroundColor: props !== null ? props.singleVendorBrand : '#FF7A1A',
       alignItems: 'center',
       justifyContent: 'center'

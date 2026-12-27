@@ -1,3 +1,4 @@
+import { expect, test } from 'vitest';
 import { normalizePhone, validPhone, startPayload, paymentState } from './paymentLogic';
 test('préfixes et validation Bénin', () => {
   for (const value of ['0165409059', '+229 01 65 40 90 59', '2290165409059']) { expect(normalizePhone(value)).toBe('0165409059'); expect(validPhone(value)).toBe(true); }

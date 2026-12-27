@@ -1,3 +1,4 @@
+import { radius } from '../../../bouff/ui'
 import { StyleSheet } from 'react-native'
 import { scale, verticalScale } from '../../../utils/scaling'
 
@@ -61,7 +62,7 @@ const styles = (currentTheme, isDisable) =>
     },
     planCard: {
       backgroundColor: currentTheme?.cardBackground || '#FFFFFF',
-      borderRadius: scale(12),
+      borderRadius: radius.card,
       padding: scale(20),
       marginBottom: verticalScale(16),
       borderWidth: 2,
@@ -164,7 +165,7 @@ const styles = (currentTheme, isDisable) =>
     subscribeButton: {
       width: '100%',
       backgroundColor: isDisable ? currentTheme?.colorBgTertiary : currentTheme?.singleVendorBrand || '#FF7A1A',
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       paddingVertical: verticalScale(10),
       alignItems: 'center',
       justifyContent: 'center'
@@ -176,7 +177,7 @@ const styles = (currentTheme, isDisable) =>
       backgroundColor: currentTheme?.red600 || '#DC2626',
       paddingHorizontal: scale(12),
       paddingVertical: verticalScale(6),
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       width: '50%',
       marginTop: 10
     },
