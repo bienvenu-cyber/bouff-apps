@@ -3415,6 +3415,10 @@ export type Database = {
         Args: { p_order_number: string; p_phone: string; p_token: string }
         Returns: Json
       }
+      pickup_completion_tick: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       place_order: {
         Args: {
           p_coupon_code?: string

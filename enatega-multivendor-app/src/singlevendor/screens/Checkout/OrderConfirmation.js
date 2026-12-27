@@ -314,6 +314,8 @@ const OrderConfirmationScreen = (props) => {
           isCancelled={isCancelled}
           error={error}
           isPickUpOrder={isPickUpOrder}
+          title={(liveOrder?.autoClosedAt ?? initialOrder?.autoClosedAt) && !isCancelled ? tr('Commande terminée automatiquement', 'Order automatically completed') : undefined}
+          subtitle={(liveOrder?.autoClosedAt ?? initialOrder?.autoClosedAt) && !isCancelled ? tr('La remise n’a pas été confirmée. Appelle BOUFF si tu as besoin d’aide.', 'Handover has not been confirmed. Call BOUFF if you need help.') : undefined}
         />
         )
       : (

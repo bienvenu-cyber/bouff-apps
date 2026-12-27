@@ -1,5 +1,7 @@
-import { Platform, StyleSheet, View } from 'react-native'
-import React, { useContext } from 'react'
+import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native'
+import React, { useContext, useEffect, useState } from 'react'
+import { BlurView } from 'expo-blur'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { theme } from '../../utils/themeColors'
 import ThemeContext from '../../ui/ThemeContext/ThemeContext'
@@ -11,7 +13,7 @@ import Home from '../screens/Home/Home'
 import OrdersTab from '../screens/Orders/OrdersTab'
 import Cart from '../screens/Cart/Cart'
 import Browse from '../screens/Browse/Browse'
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
+import { BottomTabBar, createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import BottomTabIcon from '../../components/BottomTabIcon/BottomTabIcon'
 import RestaurantScheduleTime from '../components/RestaurantScheduleTime/RestaurantScheduleTime'
 import ModeProfileTab from '../../components/VendorModeToggle/ModeProfileTab'
@@ -20,6 +22,31 @@ import { scale } from '../../utils/scaling'
 import { tr } from '../../utils/tr'
 
 const Tab = createBottomTabNavigator()
+
+// Reserve the bar's space: checkout controls and the last list item stay reachable.
+const FloatingTabBar = props => {
+  const insets = useSafeAreaInsets()
+  const { ThemeValue } = useContext(ThemeContext)
+  const dark = ThemeValue === 'Dark'
+  const [reduceTransparency, setReduceTransparency] = useState(false)
+  useEffect(() => {
+    AccessibilityInfo.isReduceTransparencyEnabled().then(setReduceTransparency).catch(() => {})
+    const subscription = AccessibilityInfo.addEventListener('reduceTransparencyChanged', setReduceTransparency)
+    return () => subscription.remove()
+  }, [])
+  return (
+    <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: Math.max(insets.bottom, 12), backgroundColor: theme[ThemeValue].themeBackground }}>
+      <View style={{ borderRadius: 32, shadowColor: '#000', shadowOffset: { width: 0, height: 5 }, shadowOpacity: dark ? 0.28 : 0.12, shadowRadius: 14, elevation: 6 }}>
+        <View style={{ borderRadius: 32, overflow: 'hidden', borderWidth: 1, borderColor: dark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.10)', backgroundColor: dark ? 'rgba(24,24,27,0.94)' : 'rgba(255,255,255,0.94)' }}>
+          {!reduceTransparency && (
+            <BlurView pointerEvents='none' tint={dark ? 'dark' : 'light'} intensity={Platform.OS === 'android' ? 25 : 55} experimentalBlurMethod={Platform.OS === 'android' ? 'dimezisBlurView' : 'none'} blurReductionFactor={4} style={StyleSheet.absoluteFill} />
+          )}
+          <BottomTabBar {...props} insets={{ top: 0, bottom: 0, left: 0, right: 0 }} />
+        </View>
+      </View>
+    </View>
+  )
+}
 const SHOW_BROWSE_TAB = false
 const tabIconNames = {
   SVDiscovery: 'discovery',
@@ -58,28 +85,29 @@ const SingleVendorBottomTab = () => {
 
   return (
     <Tab.Navigator
+      tabBar={props => <FloatingTabBar {...props} />}
       screenOptions={({ route }) => ({
         headerShown: route.name === 'SVDiscovery' && Platform.OS === 'ios',
         tabBarIcon: ({ focused, color, size }) => {
           // synced with BottomTabIcon, make sure to have the same name as icon in BottomTabIcon
-          return <BottomTabIcon name={tabIconNames[route.name]} size={focused ? '28' : size} color={color} />
+          return (
+            <View style={{ width: 48, height: 32, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? 'rgba(255,122,26,0.16)' : 'transparent' }}>
+              <BottomTabIcon name={tabIconNames[route.name]} size={24} color={color} />
+            </View>
+          )
         },
         tabBarStyle: {
-          paddingHorizontal: 15,
-          paddingVertical: 10,
-          paddingBottom: Platform.OS === 'ios' ? 25 : 15,
-          height: Platform.OS === 'ios' ? 90 : 70,
-          backgroundColor: currentTheme.cardBackground,
-          borderTopWidth: StyleSheet.hairlineWidth,
-          borderTopColor:
-            currentTheme.newBorderColor2 ||
-            currentTheme.colorBorder ||
-            currentTheme.horizontalLine ||
-            'rgba(148, 163, 184, 0.28)'
+          paddingHorizontal: 4,
+          paddingTop: 7,
+          paddingBottom: 7,
+          height: 68,
+          backgroundColor: 'transparent',
+          borderTopWidth: 0,
+          elevation: 0
         },
         tabBarActiveTintColor: currentTheme.singleVendorBrandForeground,
         tabBarInactiveTintColor: currentTheme.fontNewColor,
-        tabBarLabelStyle: { fontSize: 12 },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
         tabBarLabelPosition: 'below-icon'
       })}
     >
@@ -87,7 +115,7 @@ const SingleVendorBottomTab = () => {
         name='SVDiscovery'
         component={Home}
         options={{
-          tabBarLabel: t('Discovery'),
+          tabBarLabel: tr('Menu', 'Menu'),
           headerRight: Platform.OS === 'ios'
             ? () => (
               <View>

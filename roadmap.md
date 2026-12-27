@@ -1,5 +1,11 @@
 # Feuille de route BOUFF
 
+## Navigation et commandes — 27 décembre
+- [x] Barre flottante translucide, Découverte renommé Menu, thèmes et zones tactiles conservés
+- [x] Terminer automatiquement sur place/à emporter deux heures après prête, sans attester la remise ni le paiement ; sorties de stock conservées
+- [x] 16 tests client et tests SQL du délai, idempotence, montants et stock ; recommandation progressive Apple/Google
+- [ ] Essai natif de la barre — nouvelle compilation et téléphone nécessaires
+
 ## E-mail de clôture — 27 décembre
 - [x] Préparer l’envoi au propriétaire après validation, avec détail des tickets et total enregistré, session du caissier vérifiée et protection contre les doublons
 - [x] Vérifier dix tests, la lecture sécurisée en base et un envoi réel : clôture du 26/12 (10 200 F), événement « sent » confirmé ; accès HTTP sans session refusé

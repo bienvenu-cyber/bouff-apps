@@ -45,6 +45,8 @@ const cardTexts = (state) => {
       ]
     case 'done_pickup':
       return [tr('Commande récupérée', 'Order collected'), tr('Merci et bon appétit !', 'Thank you, enjoy!')]
+    case 'done_estimated':
+      return [tr('Commande terminée automatiquement', 'Order automatically completed'), tr('La remise n’a pas été confirmée.', 'Handover has not been confirmed.')]
     case 'done_delivery':
       return [tr('Commande livrée', 'Order delivered'), tr('Merci et bon appétit !', 'Thank you, enjoy!')]
     case 'cancelled':
@@ -168,6 +170,7 @@ const HomeCart = () => {
     status: orderStatus,
     isPickup: isPickUpOrder,
     eta: liveOrder?.eta ?? initialOrder?.eta,
+    autoClosedAt: liveOrder?.autoClosedAt ?? initialOrder?.autoClosedAt,
     now
   })
   const progressCount = state.step

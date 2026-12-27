@@ -34,3 +34,9 @@ test('annulée ou paiement en attente : aucune étape remplie', () => {
   expect(orderCardState({ status: 'AWAITING_PAYMENT', now }).key).toBe('awaiting_payment');
   expect(orderStepIndex('AWAITING_PAYMENT', false)).toBe(-1);
 });
+
+test('fin automatique : ne jamais présenter la remise comme confirmée', () => {
+  expect(orderCardState({ status: 'DELIVERED', isPickup: true, autoClosedAt: '2026-12-27T12:00:00Z', now }).key).toBe('done_estimated');
+  expect(orderCardState({ status: 'DELIVERED', isPickup: true, now }).key).toBe('done_pickup');
+  expect(orderCardState({ status: 'DELIVERED', autoClosedAt: '2026-12-27T12:00:00Z', now }).key).toBe('done_estimated');
+});

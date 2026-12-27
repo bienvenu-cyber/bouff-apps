@@ -1,0 +1,3 @@
+CREATE OR REPLACE FUNCTION public.pickup_completion_tick() RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE n integer; BEGIN
+WITH changed AS (UPDATE public.orders o SET status='delivered',auto_closed_at=now(),delivered_at=NULL WHERE o.restaurant_id IN (SELECT id FROM public.restaurants WHERE slug='bouff') AND private.pickup_completion_due(o.order_type::text,o.status::text,o.ready_at,now()) RETURNING id) SELECT count(*) INTO n FROM changed;
+RETURN n; END $$;

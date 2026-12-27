@@ -27,7 +27,7 @@ export function orderStepIndex(status, isPickup) {
   return orderSteps(isPickup).indexOf(normalize(status))
 }
 
-export function orderCardState({ status, isPickup = false, eta = null, now = Date.now() }) {
+export function orderCardState({ status, isPickup = false, eta = null, autoClosedAt = null, now = Date.now() }) {
   const s = normalize(status)
   const steps = orderSteps(isPickup)
   const total = steps.length - 1
@@ -37,7 +37,7 @@ export function orderCardState({ status, isPickup = false, eta = null, now = Dat
 
   if (s === 'CANCELLED') return { ...base, step: 0, key: 'cancelled' }
   if (s === 'AWAITING_PAYMENT') return { ...base, key: 'awaiting_payment' }
-  if (s === 'DELIVERED') return { ...base, step: total, key: isPickup ? 'done_pickup' : 'done_delivery' }
+  if (s === 'DELIVERED') return { ...base, step: total, key: autoClosedAt ? 'done_estimated' : isPickup ? 'done_pickup' : 'done_delivery' }
   if (s === 'ASSIGNED') return { ...base, key: isPickup ? 'ready_pickup' : 'ready_delivery' }
   if (s === 'PICKED') {
     return { ...base, key: 'on_the_way', from: time(eta?.windowStartAt), to: time(eta?.windowEndAt) }
