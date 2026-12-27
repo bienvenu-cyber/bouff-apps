@@ -135,17 +135,6 @@ const SingleVendorBottomTab = () => {
         }}
       />
       <Tab.Screen
-        name='SVDeals'
-        component={OrdersTab}
-        options={{
-          tabBarLabel: tr('Commandes', 'Orders')
-        }}
-        initialParams={{
-          selectedType: 'restaurant',
-          queryType: 'restaurant'
-        }}
-      />
-      <Tab.Screen
         name='Cart'
         component={Cart}
         options={{
@@ -165,6 +154,17 @@ const SingleVendorBottomTab = () => {
         initialParams={{
           selectedType: 'grocery',
           queryType: 'grocery'
+        }}
+      />
+      <Tab.Screen
+        name='SVDeals'
+        component={OrdersTab}
+        options={{
+          tabBarLabel: tr('Commandes', 'Orders')
+        }}
+        initialParams={{
+          selectedType: 'restaurant',
+          queryType: 'restaurant'
         }}
       />
       {/* BOUFF : onglet « Explorer » masqué (carte courte, catégories déjà sur l'accueil). Ne pas supprimer. */}
