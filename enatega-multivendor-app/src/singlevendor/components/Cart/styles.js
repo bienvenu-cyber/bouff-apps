@@ -9,6 +9,7 @@ const styles = (props = null) =>
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: props !== null ? props.colorBorder : '#E5E7EB'
     },
+    premiumItem: { padding: 14, marginBottom: 12, borderWidth: 1, borderBottomWidth: 1, borderColor: props?.colorBorder, borderRadius: 22, backgroundColor: props?.cardBackground },
     itemContainerLast: {
       borderBottomWidth: 0
     },

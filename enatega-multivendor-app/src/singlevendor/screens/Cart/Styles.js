@@ -13,13 +13,14 @@ const styles = (props = null) =>
     },
     contentContainer: {
       paddingHorizontal: scale(16),
-      paddingTop: scale(16)
+      paddingTop: scale(16),
+      paddingBottom: 16
     },
     recommendedSection: {
       paddingHorizontal: scale(0),
       // borderTopWidth: 1,
       // borderTopColor: props !== null ? props.gray200 : '#E5E7EB',
-      paddingBottom: scale(100), // Add padding for sticky button
+      paddingBottom: scale(160), // Add padding for sticky button
       overflow: 'visible'
     },
     stickyCheckoutContainer: {
@@ -41,7 +42,7 @@ const styles = (props = null) =>
         width: 0,
         height: -2
       },
-      shadowOpacity: 0.1,
+      shadowOpacity: 0.04,
       shadowRadius: 4,
       elevation: 5
     },
@@ -65,7 +66,7 @@ const styles = (props = null) =>
         width: 0,
         height: -2
       },
-      shadowOpacity: 0.1,
+      shadowOpacity: 0.04,
       shadowRadius: 4,
       elevation: 5
     },
@@ -74,10 +75,10 @@ const styles = (props = null) =>
     },
     checkoutButton: {
       backgroundColor: props !== null ? props.singleVendorBrand : '#FF7A1A',
-      minHeight: touch.button,
+      minHeight: 56,
       paddingVertical: scale(12),
       paddingHorizontal: scale(20),
-      borderRadius: radius.button,
+      borderRadius: 22,
       alignItems: 'center',
       justifyContent: 'center'
     },
@@ -92,19 +93,19 @@ const styles = (props = null) =>
     cartBadge: {
       backgroundColor: 'rgba(0, 0, 0, 0.1)',
       borderRadius: scale(16),
-      width: scale(18),
-      height: scale(18),
+      width: 28,
+      height: 28,
       alignItems: 'center',
       justifyContent: 'center'
     },
     cartBadgeActive: {
-      backgroundColor: '#fff'
+      backgroundColor: props?.singleVendorOnBrand
     },
     headerRow: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      marginBottom: scale(16)
+      marginBottom: 0
     }
   })
 

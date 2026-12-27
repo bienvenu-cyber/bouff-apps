@@ -1,6 +1,7 @@
 import i18next from 'i18next'
 import React from 'react'
 import OptionList from './OptionsList'
+import { tr } from '../../../utils/tr'
 
 const Variations = ({
   variations,
@@ -14,7 +15,7 @@ const Variations = ({
     variations.length > 1 && (
       <OptionList
         t={t}
-        title='Choose Your Variation'
+        title={tr('Choisis ta formule', 'Choose your option')}
         subtitle={i18next.t('Select one')}
         list={variations}
         isVariation

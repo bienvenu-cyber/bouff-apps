@@ -14,7 +14,7 @@ import { normalizeSingleVendorMediaUrl } from '../../../utils/mediaUrl'
 import { getDealLabel, getDealPricing } from '../../utils/helper'
 import { isProductOutOfStock } from '../../utils/stock'
 
-const CartItem = ({ item, onAddQuantity, onRemoveQuantity, currencySymbol = 'FCFA', onEdit, isLastItem = false, isFavourite = false, onAddToCart, isOrderHistory = false }) => {
+const CartItem = ({ item, onAddQuantity, onRemoveQuantity, currencySymbol = 'FCFA', onEdit, isLastItem = false, isFavourite = false, onAddToCart, isOrderHistory = false, premium = false }) => {
   const { t, i18n } = useTranslation()
   const navigation = useNavigation()
   const themeContext = useContext(ThemeContext)
@@ -56,22 +56,22 @@ const CartItem = ({ item, onAddQuantity, onRemoveQuantity, currencySymbol = 'FCF
   }
 
   return (
-    <Pressable onPress={handlePress} style={[styles(currentTheme).itemContainer, isLastItem && styles().itemContainerLast]}>
+    <Pressable onPress={handlePress} style={[styles(currentTheme).itemContainer, isLastItem && styles().itemContainerLast, premium && styles(currentTheme).premiumItem]}>
       {/* Left side: Image */}
 
       <View style={styles().imageContainer}>
-        <Image source={typeof item?.foodImage === 'number' ? item.foodImage : typeof item?.image === 'number' ? item.image : { uri: normalizeSingleVendorMediaUrl(item?.foodImage || item?.image || '') }} style={styles().productImage} />
+        <Image source={typeof item?.foodImage === 'number' ? item.foodImage : typeof item?.image === 'number' ? item.image : { uri: normalizeSingleVendorMediaUrl(item?.foodImage || item?.image || '') }} style={[styles().productImage, premium && { width: 72, height: 80, borderRadius: 16 }]} />
       </View>
 
       {/* Middle and Right: Content */}
       <View style={styles().mainContent}>
         {/* Top Row: Title only */}
         <View style={styles().titleRow}>
-          <TextDefault numberOfLines={1} textColor={currentTheme.fontMainColor} bolder H5 isRTL style={styles().titleText}>
+          <TextDefault numberOfLines={premium ? 2 : 1} textColor={currentTheme.fontMainColor} bolder H5 isRTL style={styles().titleText}>
             {item?.foodTitle}
           </TextDefault>
           {!isFavourite && !isOrderHistory && (
-            <TouchableOpacity accessibilityRole='button' onPress={handleEdit} hitSlop={8}>
+            <TouchableOpacity accessibilityRole='button' accessibilityLabel={`${t('Edit')} · ${item?.foodTitle}`} onPress={handleEdit} hitSlop={8} style={premium && { minHeight: 44, justifyContent: 'center' }}>
               <TextDefault bold textColor={currentTheme.singleVendorBrandForeground}>
                 {t('Edit')}
               </TextDefault>
@@ -141,7 +141,7 @@ const CartItem = ({ item, onAddQuantity, onRemoveQuantity, currencySymbol = 'FCF
                 {dealLabel}
               </TextDefault>
             )}
-            <TextDefault textColor={hasDeal ? currentTheme.singleVendorBrandForeground : currentTheme.gray} bold isRTL>
+            <TextDefault textColor={hasDeal || premium ? currentTheme.singleVendorBrandForeground : currentTheme.gray} bold isRTL>
               {discountedItemTotal.toFixed(0)}&nbsp;{currencySymbol}
             </TextDefault>
             {hasDeal && (

@@ -152,10 +152,10 @@ const ProductDetails = ({ route }) => {
 
   return (
     <>
-      <ScrollView style={{ backgroundColor: currentTheme.themeBackground, minHeight: '100%' }} contentContainerStyle={{ paddingBottom: 20 }}>
+      <ScrollView style={{ backgroundColor: currentTheme.themeBackground, minHeight: '100%' }} contentContainerStyle={{ paddingBottom: 100 }} showsVerticalScrollIndicator={false}>
         {loading && <ProductDetailsLoader />}
         {!loading && (
-          <View style={{ gap: 10 }}>
+          <View style={{ gap: 24 }}>
             <ProductInfo
               t={t}
               productInfoData={{
@@ -232,7 +232,7 @@ const ProductDetails = ({ route }) => {
                     </TouchableOpacity>
                   </View>
                 </View>
-                <TextInput value={specialInstructions} onChangeText={setSpecialInstructions} maxLength={500} multiline placeholder={t('itemInstructions', { defaultValue: 'Instructions for this item' })} placeholderTextColor={currentTheme.fontSecondColor} style={{ minHeight: 72, borderWidth: 1, borderColor: currentTheme.singleVendorBorder, borderRadius: 8, padding: 12, color: currentTheme.fontMainColor, textAlignVertical: 'top' }} />
+                <TextInput value={specialInstructions} onChangeText={setSpecialInstructions} maxLength={500} multiline placeholder={t('itemInstructions', { defaultValue: 'Instructions for this item' })} placeholderTextColor={currentTheme.fontSecondColor} style={{ minHeight: 72, borderWidth: 1, borderColor: currentTheme.singleVendorBorder, borderRadius: 18, padding: 14, color: currentTheme.fontMainColor, textAlignVertical: 'top' }} />
               </View>
             )}
             {/* <NutritionFactsSection

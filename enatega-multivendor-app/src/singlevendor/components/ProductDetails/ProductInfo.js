@@ -41,8 +41,8 @@ const ProductInfo = ({ t, productInfoData, currentTheme, selectedVariationId, se
 
   return (
     <>
-      <View style={styles().imageContainer}>
-        <Image source={{ uri: normalizeSingleVendorMediaUrl(productInfoData?.image) }} style={styles().image} />
+      <View style={styles(currentTheme).imageContainer}>
+        <Image source={{ uri: normalizeSingleVendorMediaUrl(productInfoData?.image) }} style={styles().image} resizeMode='cover' />
         {hasDeal && dealLabel && (
           <View style={styles(currentTheme).dealBadge}>
             <TextDefault bold textColor={currentTheme.singleVendorOnBrand}>
@@ -59,9 +59,9 @@ const ProductInfo = ({ t, productInfoData, currentTheme, selectedVariationId, se
         )}
       </View>
 
-      <View style={[styles().containerPadding, { gap: 18 }]}>
+      <View style={[styles().containerPadding, { gap: 16 }]}>
         <View style={styles().titleContainer}>
-          <TextDefault bolder H2 numberOfLines={3} style={{ flexShrink: 1, flex: 1, paddingRight: 8 }}>
+          <TextDefault bolder H2 numberOfLines={3} style={{ flexShrink: 1, flex: 1, paddingRight: 8, fontSize: 26, lineHeight: 32, letterSpacing: -0.6 }}>
             {productInfoData?.title}
           </TextDefault>
           <ToggleFavorite id={productInfoData?.id} />
@@ -73,7 +73,7 @@ const ProductInfo = ({ t, productInfoData, currentTheme, selectedVariationId, se
           </View>
         )}
 
-        <View style={[styles().priceRow, { alignItems: 'center' }]}>
+        <View style={[styles(currentTheme).priceRow, { alignItems: 'center' }]}>
           <View style={styles().priceLeft}>
             <View style={[styles().flex, { alignItems: 'center', gap: 12 }]}>
               {hasDeal
@@ -92,7 +92,7 @@ const ProductInfo = ({ t, productInfoData, currentTheme, selectedVariationId, se
                 </>
                   )
                 : (
-                <TextDefault H4 bolder textColor={currentTheme.fontSecondColor}>
+                <TextDefault style={styles(currentTheme).finalPrice} H4 bolder textColor={currentTheme.singleVendorBrandForeground}>
                   {config?.currencySymbol}
                   {'\u00A0'}
                   {productInfoData?.price}
@@ -146,7 +146,7 @@ export default ProductInfo
 const styles = (props = null) =>
   StyleSheet.create({
     containerPadding: {
-      paddingHorizontal: 15
+      paddingHorizontal: 16
     },
     flex: {
       display: 'flex',
@@ -162,7 +162,9 @@ const styles = (props = null) =>
       display: 'flex',
       flexDirection: 'row',
       justifyContent: 'space-between',
-      width: '100%'
+      width: '100%',
+      backgroundColor: props?.cardBackground,
+      padding: 14, borderRadius: 22, borderWidth: 1, borderColor: props?.colorBorder
     },
     priceLeft: {
       flex: 1,
@@ -174,10 +176,11 @@ const styles = (props = null) =>
       marginLeft: 12
     },
     imageContainer: {
-      height: 300,
+      height: 290,
+      backgroundColor: props?.cardBackground,
       width: '100%',
-      borderTopLeftRadius: scale(10),
-      borderTopRightRadius: scale(10),
+      borderBottomLeftRadius: 28,
+      borderBottomRightRadius: 28,
       overflow: 'hidden'
     },
     image: {
@@ -186,7 +189,7 @@ const styles = (props = null) =>
     },
     titleContainer: {
       width: '100%',
-      paddingTop: 12,
+      paddingTop: 18,
       display: 'flex',
       flexDirection: 'row',
       justifyContent: 'space-between'
@@ -198,10 +201,11 @@ const styles = (props = null) =>
       gap: 4,
       paddingVertical: 6,
       paddingHorizontal: 8,
-      borderRadius: 6
+      borderRadius: 12
     },
     finalPrice: {
-      color: props?.singleVendorBrandForeground
+      color: props?.singleVendorBrandForeground,
+      fontSize: 22, lineHeight: 28
     },
 
     originalPrice: {

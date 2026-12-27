@@ -67,24 +67,24 @@ export default Addons
 
 const styles = (currentTheme) =>
   StyleSheet.create({
-    container: { gap: 10 },
-    header: { paddingHorizontal: 15, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
-    title: { color: currentTheme.fontMainColor, fontSize: 18, fontWeight: '600' },
-    hint: { color: currentTheme.secondaryText, fontSize: 13, fontWeight: '500' },
-    row: { paddingHorizontal: 15, gap: 8 },
+    container: { gap: 14 },
+    header: { paddingHorizontal: 16, gap: 6 },
+    title: { color: currentTheme.fontMainColor, fontSize: 18, fontWeight: '800', letterSpacing: -0.3 },
+    hint: { color: currentTheme.fontSecondColor, fontSize: 13, fontWeight: '500' },
+    row: { paddingHorizontal: 16, gap: 8, paddingBottom: 2 },
     chip: {
       flexDirection: 'row',
       alignItems: 'center',
       gap: 6,
-      minHeight: 44,
+      minHeight: 48,
       paddingHorizontal: 16,
-      borderRadius: 22,
+      borderRadius: 18,
       borderWidth: 1.5,
       borderColor: currentTheme.newBorderColor2,
-      backgroundColor: currentTheme.colorBgTertiary
+      backgroundColor: currentTheme.cardBackground
     },
     chipSelected: { borderColor: currentTheme.singleVendorBrand, backgroundColor: currentTheme.singleVendorBrand },
     chipText: { color: currentTheme.fontMainColor, fontSize: 15, fontWeight: '600' },
     chipTextSelected: { color: currentTheme.singleVendorOnBrand },
-    extra: { color: currentTheme.secondaryText, fontSize: 13, fontWeight: '600' }
+    extra: { color: currentTheme.fontSecondColor, fontSize: 13, fontWeight: '600' }
   })

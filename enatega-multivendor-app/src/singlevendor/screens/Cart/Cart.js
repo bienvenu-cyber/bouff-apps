@@ -158,12 +158,14 @@ const Cart = (props) => {
         showsVerticalScrollIndicator={false}
         style={[styles().scrollView, { marginTop: Platform.OS === 'android' ? insets.top : 0 }]}
         contentContainerStyle={styles().contentContainer}
-        renderItem={({ item, index }) => <CartItem key={item?.foodId} item={item} currencySymbol={currencySymbol} isLastItem={index === visibleItems.length - 1} />}
+        renderItem={({ item, index }) => <CartItem premium key={item?.foodId} item={item} currencySymbol={currencySymbol} isLastItem={index === visibleItems.length - 1} />}
         ListHeaderComponent={() =>
           visibleItems.length > 0 && (
-            <View style={styles().headerRow}>
+            <View style={{ gap: 8, marginBottom: 16 }}>
+              <TextDefault textColor={currentTheme.fontMainColor} bolder style={{ fontSize: 28, lineHeight: 34, letterSpacing: -0.7 }}>{t('Cart')}</TextDefault>
+              <View style={styles().headerRow}>
               <TextDefault textColor={currentTheme.fontMainColor} bolder H4>
-                {t('yourItems') || 'Your items'}
+                {cartCount} {t('yourItems') || 'Your items'}
               </TextDefault>
 
               {emptyingCart
@@ -172,6 +174,8 @@ const Cart = (props) => {
                   )
                 : (
                 <TouchableOpacity
+                  accessibilityRole='button' accessibilityLabel={t('Clear cart')}
+                  style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 16, backgroundColor: currentTheme.cardBackground, borderWidth: 1, borderColor: currentTheme.colorBorder }}
                   onPress={() => {
                     mutateClearCart()
                   }}
@@ -181,6 +185,7 @@ const Cart = (props) => {
                   </TextDefault>
                 </TouchableOpacity>
                   )}
+              </View>
             </View>
           )
         }
@@ -191,16 +196,19 @@ const Cart = (props) => {
 
       {/* Sticky Checkout Button */}
       {visibleItems.length > 0 && <View style={styles(currentTheme).stickyCheckoutContainer}>
-        <TouchableOpacity activeOpacity={0.7} style={[styles(currentTheme).checkoutButton, isBelowMinimumOrder && styles(currentTheme).checkoutButtonDisabled]} onPress={isBelowMinimumOrder ? null : handleCheckout} disabled={isBelowMinimumOrder}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
+          <TextDefault textColor={currentTheme.fontSecondColor} style={{ fontSize: 13 }}>{t('Subtotal', { defaultValue: 'Sous-total' })}</TextDefault>
+          <TextDefault textColor={currentTheme.fontMainColor} bolder style={{ fontSize: 22 }}>{formatAmount(grandTotal)} {currencySymbol}</TextDefault>
+        </View>
+        <TouchableOpacity accessibilityRole='button' accessibilityState={{ disabled: isBelowMinimumOrder }} activeOpacity={0.7} style={[styles(currentTheme).checkoutButton, isBelowMinimumOrder && styles(currentTheme).checkoutButtonDisabled]} onPress={isBelowMinimumOrder ? null : handleCheckout} disabled={isBelowMinimumOrder}>
           <View style={styles().checkoutButtonContent}>
-            <View style={[styles().cartBadge, !isBelowMinimumOrder && styles().cartBadgeActive]}>
+            <View style={[styles().cartBadge, !isBelowMinimumOrder && styles(currentTheme).cartBadgeActive]}>
               <TextDefault textColor={isBelowMinimumOrder ? currentTheme.singleVendorDisabledForeground : currentTheme.singleVendorBrandForeground} bold small>
                 {cartCount}
               </TextDefault>
             </View>
             <TextDefault textColor={isBelowMinimumOrder ? currentTheme.singleVendorDisabledForeground : currentTheme.singleVendorOnBrand} bolder H5>
-              {t('goToCheckout') || 'Go to checkout'}&nbsp;
-              {formatAmount(grandTotal)} {currencySymbol}
+              {t('goToCheckout') || 'Go to checkout'}
             </TextDefault>
           </View>
         </TouchableOpacity>

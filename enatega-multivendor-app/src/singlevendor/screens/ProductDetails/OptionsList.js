@@ -37,7 +37,7 @@ const OptionList = ({ title, subtitle, list = [], isVariation = false, selectedI
     const isOutOfStock = isVariation && isVariationOutOfStock(item)
 
     return (
-      <TouchableOpacity style={[themedStyles.row, isOutOfStock && themedStyles.outOfStockRow]} onPress={() => onPressItem(item.id)} activeOpacity={0.7}>
+      <TouchableOpacity accessibilityRole={isVariation ? 'radio' : 'checkbox'} accessibilityLabel={item.title} accessibilityState={{ checked: selected }} style={[themedStyles.row, selected && themedStyles.rowSelected, isOutOfStock && themedStyles.outOfStockRow]} onPress={() => onPressItem(item.id)} activeOpacity={0.7}>
         {/* Radio / Checkbox */}
         <View style={[themedStyles.selector, selected && themedStyles.selected]}>
           {isVariation && selected && <View style={themedStyles.innerDot} />}
@@ -87,27 +87,32 @@ const styles = (currentTheme) =>
   StyleSheet.create({
     container: {
       marginVertical: 0,
-      paddingHorizontal: 15
+      paddingHorizontal: 16
     },
     header: {
-      marginBottom: 8
+      marginBottom: 14
     },
     headerTitle: {
       color: currentTheme.fontMainColor,
       fontSize: 18,
-      fontWeight: '600'
+      fontWeight: '800',
+      letterSpacing: -0.3
     },
     subtitle: {
-      fontSize: 16,
+      fontSize: 12,
       fontWeight: '500',
-      color: currentTheme.secondaryText,
-      marginTop: 12
+      color: currentTheme.fontSecondColor,
+      marginTop: 5
     },
     row: {
       flexDirection: 'row',
       alignItems: 'center',
-      paddingVertical: 6
+      minHeight: 66,
+      paddingVertical: 14, paddingHorizontal: 14, marginBottom: 8,
+      gap: 8, borderRadius: 18, borderWidth: 1,
+      borderColor: currentTheme.colorBorder, backgroundColor: currentTheme.cardBackground
     },
+    rowSelected: { borderColor: currentTheme.singleVendorBrand, backgroundColor: currentTheme.singleVendorBrandSubtle },
     outOfStockRow: {
       opacity: 0.6
     },
@@ -122,10 +127,10 @@ const styles = (currentTheme) =>
       height: 22,
       borderRadius: 11,
       borderWidth: 2,
-      borderColor: currentTheme.secondaryText,
+      borderColor: currentTheme.fontSecondColor,
       alignItems: 'center',
       justifyContent: 'center',
-      marginRight: 12
+      marginRight: 4
     },
     selected: {
       borderColor: currentTheme.singleVendorBrand
@@ -142,7 +147,7 @@ const styles = (currentTheme) =>
       fontWeight: '700'
     },
     textContainer: {
-      flex: 1
+      flex: 1, minWidth: 0
     },
     title: {
       color: currentTheme.fontMainColor,
