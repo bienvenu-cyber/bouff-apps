@@ -88,6 +88,7 @@ export interface BouffMenu {
     brandColor: string;
     phone: string | null;
     whatsapp: string | null;
+    googleReviewUrl?: string | null;
     address: string | null;
     city: string;
     opensAt: string | null;
@@ -282,6 +283,7 @@ async function fetchMenu(): Promise<BouffMenu> {
         brandColor: restaurant.brand_color,
         phone: restaurant.phone,
         whatsapp: restaurant.whatsapp_number,
+        googleReviewUrl: restaurant.google_review_url ?? null,
         address: restaurant.address,
         city: restaurant.city,
         opensAt: restaurant.opens_at,

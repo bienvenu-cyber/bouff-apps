@@ -2075,6 +2075,7 @@ export type Database = {
           description: string | null
           escale_menu_item_id: string | null
           escale_per_month: number
+          google_review_url: string | null
           id: string
           is_active: boolean
           is_temporarily_closed: boolean
@@ -2107,6 +2108,7 @@ export type Database = {
           description?: string | null
           escale_menu_item_id?: string | null
           escale_per_month?: number
+          google_review_url?: string | null
           id?: string
           is_active?: boolean
           is_temporarily_closed?: boolean
@@ -2138,6 +2140,7 @@ export type Database = {
           description?: string | null
           escale_menu_item_id?: string | null
           escale_per_month?: number
+          google_review_url?: string | null
           id?: string
           is_active?: boolean
           is_temporarily_closed?: boolean
@@ -3665,6 +3668,7 @@ export type Database = {
           description: string | null
           escale_menu_item_id: string | null
           escale_per_month: number
+          google_review_url: string | null
           id: string
           is_active: boolean
           is_temporarily_closed: boolean

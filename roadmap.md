@@ -1,5 +1,15 @@
 # Feuille de route BOUFF
 
+## Modernisation des écrans et avis Google — 27 décembre
+- [x] Repères communs (arrondis, boutons de 52 px) appliqués au bouton principal partagé (fiche produit, connexion), au panier, à la commande et aux cartes produit
+- [x] Écran de notation refait en français : commentaire facultatif, remerciement, bouton « Donner mon avis sur Google » proposé à tous, étoiles orange ; 2 tests du lien réussis
+- [ ] Renseigner le lien Google de BOUFF dans la fiche du restaurant — lien attendu du propriétaire (recherche Google Maps non autorisée, fiche introuvable sur le web)
+- [ ] Vague 2 : accueil et menu (cartes, rubriques, états vides) ; fiche produit et options — après l’essai de la première vague sur téléphone
+- [ ] Vague 3 : panier, commande et paiement (récapitulatif, champs, erreurs) — après l’essai de la première vague sur téléphone
+- [ ] Vague 4 : suivi, historique et onglet Commandes — après l’essai de la première vague sur téléphone
+- [ ] Vague 5 : profil, adresses, notifications, favoris, fidélité — après l’essai de la première vague sur téléphone
+- [ ] Essai sur téléphone de chaque vague — nouvelle compilation nécessaire
+
 ## Navigation et commandes — 27 décembre
 - [x] Barre flottante translucide, Découverte renommé Menu, thèmes et zones tactiles conservés
 - [x] Terminer automatiquement sur place/à emporter deux heures après prête, sans attester la remise ni le paiement ; sorties de stock conservées

@@ -1,3 +1,4 @@
+import { radius } from '../../bouff/ui'
 import { View, Text, ImageBackground, StyleSheet, Pressable } from 'react-native'
 import React, { useContext } from 'react'
 import { theme } from '../../utils/themeColors'
@@ -97,7 +98,7 @@ const styles = (currentTheme) =>
     card: {
       width: 150,
       backgroundColor: currentTheme.cardBackground,
-      borderRadius: 12,
+      borderRadius: radius.card,
       marginRight: 12,
       position: 'relative',
       shadowColor: currentTheme.shadowColor,
@@ -129,7 +130,7 @@ const styles = (currentTheme) =>
     imageContainer: {
       width: '100%',
       height: 120,
-      borderRadius: 8,
+      borderRadius: radius.chip,
       marginBottom: 8,
       overflow: 'hidden',
       position: 'relative'
@@ -138,8 +139,8 @@ const styles = (currentTheme) =>
       height: 136,
       marginBottom: 0,
       borderRadius: 0,
-      borderTopLeftRadius: 12,
-      borderTopRightRadius: 12
+      borderTopLeftRadius: radius.card,
+      borderTopRightRadius: radius.card
     },
     productImage: {
       width: '100%',

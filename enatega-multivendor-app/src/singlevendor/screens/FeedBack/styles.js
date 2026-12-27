@@ -1,5 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { scale, verticalScale } from '../../../utils/scaling'
+import { primaryButton, secondaryButton, radius } from '../../../bouff/ui'
 
 const styles = (currentTheme) =>
   StyleSheet.create({
@@ -46,13 +47,12 @@ const styles = (currentTheme) =>
       fontSize: scale(14),
       textAlign: 'center',
       marginBottom: verticalScale(32),
-      color: currentTheme?.CharcoalBlack 
     },
     inputContainer: {
       borderWidth: 1,
       borderColor: currentTheme?.borderColor || '#E5E5E5',
-      borderRadius: scale(12),
-      minHeight: verticalScale(150),
+      borderRadius: radius.card,
+      minHeight: verticalScale(120),
       marginBottom: verticalScale(16),
       backgroundColor: currentTheme?.cardBackground || '#FFFFFF'
     },
@@ -68,15 +68,32 @@ const styles = (currentTheme) =>
       paddingHorizontal: scale(16),
       paddingBottom: verticalScale(16),
       paddingTop: verticalScale(8),
+      gap: verticalScale(10),
       backgroundColor: currentTheme?.themeBackground || '#FFFFFF',
       borderTopColor: currentTheme?.horizontalLine || '#E5E5E5'
     },
     submitButton: {
-      backgroundColor: currentTheme?.singlevendorcolor,
-      borderRadius: scale(12),
-      paddingVertical: verticalScale(10),
+      ...primaryButton(currentTheme),
+      paddingVertical: verticalScale(10)
+    },
+    secondaryButton: {
+      ...secondaryButton(currentTheme),
+      paddingVertical: verticalScale(10)
+    },
+    thanks: {
+      flex: 1,
       alignItems: 'center',
-      justifyContent: 'center'
+      justifyContent: 'center',
+      paddingHorizontal: scale(24)
+    },
+    thanksIcon: {
+      width: scale(64),
+      height: scale(64),
+      borderRadius: scale(32),
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: verticalScale(20),
+      backgroundColor: currentTheme?.singleVendorBrand || '#FF7A1A'
     },
     submitButtonDisabled: {
       backgroundColor: currentTheme?.colorBgTertiary ,
@@ -84,8 +101,8 @@ const styles = (currentTheme) =>
       borderColor: currentTheme?.borderColor || '#E5E5E5'
     },
     submitButtonText: {
-      fontSize: scale(14),
-      fontWeight: '500'
+      fontSize: scale(15),
+      fontWeight: '600'
     }
   })
 

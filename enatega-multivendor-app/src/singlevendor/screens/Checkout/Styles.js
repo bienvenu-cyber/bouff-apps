@@ -1,3 +1,4 @@
+import { radius, touch } from '../../../bouff/ui'
 import { StyleSheet } from 'react-native'
 import { scale } from '../../../utils/scaling'
 
@@ -36,9 +37,9 @@ const styles = (props = null) => {
     },
     placeOrderButton: {
       backgroundColor: props !== null ? props.singleVendorBrand : '#FF7A1A',
-      minHeight: scale(50),
+      minHeight: touch.button,
       paddingVertical: scale(13),
-      borderRadius: scale(12),
+      borderRadius: radius.button,
       alignItems: 'center',
       justifyContent: 'center',
       marginTop: scale(10)

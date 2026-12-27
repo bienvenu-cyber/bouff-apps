@@ -1,0 +1,26 @@
+// BOUFF : repères visuels communs aux écrans de l'appli client (formes
+// arrondies, zones tactiles confortables). Les couleurs restent dans le thème.
+import { scale } from '../utils/scaling'
+
+export const radius = { chip: scale(10), card: scale(16), button: scale(16), sheet: scale(24), pill: 999 }
+export const touch = { min: 48, button: 52 }
+
+// Bouton principal : même forme sur tous les écrans.
+export const primaryButton = (theme) => ({
+  alignItems: 'center',
+  justifyContent: 'center',
+  minHeight: touch.button,
+  borderRadius: radius.button,
+  backgroundColor: theme?.singleVendorBrand || '#FF7A1A'
+})
+
+// Bouton secondaire : contour discret, même gabarit.
+export const secondaryButton = (theme) => ({
+  alignItems: 'center',
+  justifyContent: 'center',
+  minHeight: touch.button,
+  borderRadius: radius.button,
+  borderWidth: 1,
+  borderColor: theme?.singleVendorBorder || '#D1D5DB',
+  backgroundColor: 'transparent'
+})

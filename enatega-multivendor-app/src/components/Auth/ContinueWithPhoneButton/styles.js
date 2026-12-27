@@ -1,3 +1,4 @@
+import { radius, touch } from '../../../bouff/ui'
 import { Dimensions, StyleSheet } from 'react-native'
 
 import { scale } from '../../../utils/scaling'
@@ -9,8 +10,8 @@ const styles = theme =>
     button: {
       alignItems: 'center',
       backgroundColor: theme?.singleVendorBrand || '#FF7A1A',
-      borderRadius: scale(8),
-      height: height * 0.06,
+      borderRadius: radius.button,
+      minHeight: Math.max(touch.min, height * 0.06),
       justifyContent: 'center',
       width: '100%'
     },

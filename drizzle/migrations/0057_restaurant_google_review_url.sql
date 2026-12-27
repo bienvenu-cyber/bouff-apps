@@ -1,0 +1,2 @@
+ALTER TABLE public.restaurants ADD COLUMN IF NOT EXISTS google_review_url text;
+ALTER TABLE public.restaurants ADD CONSTRAINT restaurants_google_review_url_https CHECK (google_review_url IS NULL OR google_review_url ~ '^https://[^\s]+$');

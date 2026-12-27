@@ -1,3 +1,4 @@
+import { radius, touch } from '../../../bouff/ui'
 import { StyleSheet } from 'react-native'
 import { scale } from '../../../utils/scaling'
 
@@ -73,9 +74,10 @@ const styles = (props = null) =>
     },
     checkoutButton: {
       backgroundColor: props !== null ? props.singleVendorBrand : '#FF7A1A',
+      minHeight: touch.button,
       paddingVertical: scale(12),
       paddingHorizontal: scale(20),
-      borderRadius: scale(8),
+      borderRadius: radius.button,
       alignItems: 'center',
       justifyContent: 'center'
     },

@@ -1,5 +1,6 @@
-import React, { useState, useContext } from 'react'
-import { SafeAreaView, View, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView } from 'react-native'
+import React, { useState, useContext, useEffect } from 'react'
+import { SafeAreaView, View, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Linking } from 'react-native'
+import { Feather } from '@expo/vector-icons'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import gql from 'graphql-tag'
@@ -14,6 +15,8 @@ import { FlashMessage } from '../../../ui/FlashMessage/FlashMessage'
 import Spinner from '../../../components/Spinner/Spinner'
 import styles from './styles'
 import { GIVE_FEEDBACK, REVIEW_ORDER_SINGLE_VENDOR } from '../../apollo/mutations'
+import { loadMenu } from '../../../bouff/catalog'
+import { googleReviewLink } from '../../../bouff/review'
 
 const REVIEWORDER = gql`
   ${REVIEW_ORDER_SINGLE_VENDOR}
@@ -38,13 +41,29 @@ const FeedBack = () => {
 
   const [rating, setRating] = useState(0)
   const [feedbackText, setFeedbackText] = useState('')
-  console.log('rating_data',rating);
-  
+  const [sent, setSent] = useState(false)
+  const [googleLink, setGoogleLink] = useState(null)
+
+  // Lien d'avis Google de la fiche du restaurant ; rien n'est proposé sans lui.
+  useEffect(() => {
+    let active = true
+    loadMenu()
+      .then((menu) => { if (active) setGoogleLink(googleReviewLink(menu?.restaurant?.googleReviewUrl)) })
+      .catch(() => {})
+    return () => { active = false }
+  }, [])
+
+  const openGoogle = async () => {
+    try {
+      await Linking.openURL(googleLink)
+    } catch {
+      FlashMessage({ message: 'Impossible d’ouvrir Google pour le moment.' })
+    }
+  }
 
   const [submitReview, { loading: submittingReview }] = useMutation(REVIEWORDER, {
     onCompleted: () => {
-      FlashMessage({ message: 'Merci pour votre avis !' })
-      navigation.goBack()
+      setSent(true)
     },
     onError: (error) => {
       console.log('Review error:', JSON.stringify(error))
@@ -56,8 +75,7 @@ const FeedBack = () => {
 
   const [submitFeedback, { loading: submittingFeedback }] = useMutation(GIVEFEEDBACK, {
     onCompleted: () => {
-      FlashMessage({ message: 'Merci pour votre retour !' })
-      navigation.goBack()
+      setSent(true)
     },
     onError: (error) => {
       console.log('Give feedback error:', JSON.stringify(error))
@@ -74,11 +92,6 @@ const FeedBack = () => {
   const handleSubmit = () => {
     if (rating === 0) {
       FlashMessage({ message: 'Merci de choisir une note en étoiles.' })
-      return
-    }
-
-    if (feedbackText.trim().length === 0) {
-      FlashMessage({ message: 'Merci d\'écrire votre avis.' })
       return
     }
 
@@ -110,14 +123,49 @@ const FeedBack = () => {
   }
 
   const isSubmitting = submittingReview || submittingFeedback
-  const isSubmitEnabled = rating > 0 && feedbackText.trim().length > 0 && !isSubmitting
+  const isSubmitEnabled = rating > 0 && !isSubmitting
+
+  if (sent) {
+    return (
+      <SafeAreaView style={styles(currentTheme).container}>
+        <AccountSectionHeader currentTheme={currentTheme} onBack={() => navigation.goBack()} headerText='Avis' />
+        <View style={styles(currentTheme).thanks}>
+          <View style={styles(currentTheme).thanksIcon}>
+            <Feather name='check' size={scale(30)} color={currentTheme.singleVendorOnBrand || '#FFFFFF'} />
+          </View>
+          <TextDefault textColor={currentTheme.fontMainColor} style={styles(currentTheme).questionText} bolder>
+            Merci pour ton avis !
+          </TextDefault>
+          <TextDefault textColor={currentTheme.fontSecondColor} style={styles(currentTheme).helperText}>
+            {googleLink
+              ? 'Tu peux aussi le partager sur Google : ça aide d’autres clients à découvrir BOUFF.'
+              : 'L’équipe BOUFF le lit pour s’améliorer.'}
+          </TextDefault>
+        </View>
+        <View style={styles(currentTheme).buttonContainer}>
+          {googleLink && (
+            <TouchableOpacity style={styles(currentTheme).submitButton} onPress={openGoogle} activeOpacity={0.7} accessibilityRole='link'>
+              <TextDefault textColor={currentTheme.singleVendorOnBrand || currentTheme.fontWhite} style={styles(currentTheme).submitButtonText} bolder>
+                Donner mon avis sur Google
+              </TextDefault>
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity style={googleLink ? styles(currentTheme).secondaryButton : styles(currentTheme).submitButton} onPress={() => navigation.goBack()} activeOpacity={0.7}>
+            <TextDefault textColor={googleLink ? currentTheme.fontMainColor : (currentTheme.singleVendorOnBrand || currentTheme.fontWhite)} style={styles(currentTheme).submitButtonText} bolder>
+              Terminer
+            </TextDefault>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    )
+  }
 
   return (
     <SafeAreaView style={styles(currentTheme).container}>
       <AccountSectionHeader 
         currentTheme={currentTheme} 
         onBack={() => navigation.goBack()} 
-        headerText={t('Feedback') || 'Feedback'}
+        headerText='Avis'
       />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -134,7 +182,7 @@ const FeedBack = () => {
               style={styles(currentTheme).questionText}
               bolder
             >
-              {isDelivered ? t('How was your delivery?') : t('How do you rate our products?')}
+              {isDelivered ? 'Comment s’est passée ta commande ?' : 'Que penses-tu de BOUFF ?'}
             </TextDefault>
 
             <View style={styles(currentTheme).starsContainer}>
@@ -152,13 +200,14 @@ const FeedBack = () => {
               textColor={currentTheme.fontSecondColor} 
               style={styles(currentTheme).helperText}
             >
-              {isDelivered ? t('Your feedback helps us improve our delivery.') : t('Your feedback helps us serve you better.')}
+              Ton avis nous aide à mieux te servir.
             </TextDefault>
 
             <View style={styles(currentTheme).inputContainer}>
               <TextInput
                 style={styles(currentTheme).textInput}
-                placeholder={t('Write your experience here...')}
+                placeholder='Un mot sur ta commande (facultatif)'
+                maxLength={500}
                 placeholderTextColor={currentTheme.fontSecondColor}
                 value={feedbackText}
                 onChangeText={setFeedbackText}
@@ -170,7 +219,7 @@ const FeedBack = () => {
         </ScrollView>
         <View style={styles(currentTheme).buttonContainer}>
           {isSubmitting ? (
-            <Spinner spinnerColor={'#000000'} />
+            <Spinner backColor='transparent' spinnerColor={currentTheme.singleVendorBrand} />
           ) : (
             <TouchableOpacity
               style={[
@@ -182,11 +231,11 @@ const FeedBack = () => {
               activeOpacity={0.7}
             >
               <TextDefault
-                textColor={isSubmitEnabled ? currentTheme.fontWhite : currentTheme.fontSecondColor}
+                textColor={isSubmitEnabled ? (currentTheme.singleVendorOnBrand || currentTheme.fontWhite) : currentTheme.fontSecondColor}
                 style={styles(currentTheme).submitButtonText}
                 bolder
               >
-                {t('Submit') }
+                Envoyer mon avis
               </TextDefault>
             </TouchableOpacity>
           )}
