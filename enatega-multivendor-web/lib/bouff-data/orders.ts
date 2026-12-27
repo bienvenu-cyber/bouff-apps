@@ -6,6 +6,7 @@ import {
   resolveZoneId,
 } from "./cart";
 import { getGuest, setGuest } from "./auth";
+import { dineInIdentity } from "./dine-in";
 import { loadMenu } from "./catalog";
 import { rememberGuestOrder } from "./notifications";
 
@@ -57,6 +58,45 @@ export async function placeOrder(variables: Record<string, any>) {
   const db = bouffDb();
   const cart = await priceCart();
   if (!cart.lines.length) throw new Error("Votre panier est vide.");
+
+  if (variables.dineIn === true) {
+    // Sur place (QR) : prénom seul, numéro facultatif pour les points, paiement à la caisse.
+    const who = dineInIdentity(variables.customerName, variables.customerPhone);
+    const { data, error } = await db.rpc("table_place_order", {
+      p_first_name: who.name,
+      p_customer_phone: who.phone,
+      p_table_label: String(variables.tableLabel ?? "").trim() || null,
+      p_note: variables.instructions ?? null,
+      p_items: cart.lines.map((line) => ({
+        menu_item_id: line.line.foodId,
+        variant_id: line.line.variationId,
+        option_ids: line.line.optionIds,
+        quantity: line.line.quantity,
+        note: line.line.note ?? null,
+      })),
+    });
+    if (error) throw new Error(error.message);
+    clearCart();
+    const result = data as Record<string, any>;
+    return {
+      _id: result.order_id,
+      orderId: result.order_number,
+      paymentMethod: "COD",
+      paidAmount: 0,
+      orderAmount: result.total_fcfa,
+      paymentStatus: "PENDING",
+      orderStatus: "PENDING",
+      paymentDeadline: null,
+      deliveryCharges: 0,
+      tipping: 0,
+      taxationAmount: 0,
+      createdAt: new Date().toISOString(),
+      orderDate: new Date().toISOString(),
+      scheduledAt: null,
+      expectedTime: null,
+      isPickedUp: true,
+    };
+  }
 
   const isPickedUp = Boolean(variables.isPickedUp);
   const address: string | null =

@@ -16,6 +16,7 @@ import PaymentFields from "./PaymentFields";
 import { invokePayment } from "@/lib/bouff-data/payments";
 import { paymentPayload, validPhone, type PaymentChoice } from "@/lib/bouff-data/payment-logic";
 import { bouffDb } from "@/lib/bouff-data/supabase";
+import { dineInReady } from "@/lib/bouff-data/dine-in";
 
 
 function parseTimeToMinutes(t?: string | null): number | null {
@@ -64,7 +65,18 @@ export default function SingleVendorCheckout() {
   const router = useRouter();
   const { profile, cart, clearCart } = useUser();
   const { formatCurrency } = useCurrencyFormatter();
-  const [pickup, setPickup] = useState(false);
+  const [mode, setMode] = useState<"dinein" | "pickup" | "delivery">("delivery");
+  const dineIn = mode === "dinein";
+  const pickup = mode !== "delivery";
+  const [tableLabel, setTableLabel] = useState("");
+  const [done, setDone] = useState<{ number: string; name: string; total: number } | null>(null);
+  useEffect(() => {
+    // Arrivée par la vitrine du QR : commande sur place proposée d'abord.
+    try {
+      if (window.sessionStorage.getItem("bouff-sur-place") === "1") setMode("dinein");
+      setTableLabel(window.sessionStorage.getItem("bouff-table") ?? "");
+    } catch {}
+  }, []);
   const [paymentMethod, setPaymentMethod] = useState("COD");
   const [instructions, setInstructions] = useState("");
   const [zones, setZones] = useState<BouffZone[]>([]);
@@ -176,8 +188,9 @@ export default function SingleVendorCheckout() {
     .join(" — ");
 
   const belowMin = Boolean(shop && (summary?.subtotal ?? 0) < shop.min);
-  const canSubmit =
-    shop?.open !== false &&
+  const canSubmit = dineIn
+    ? shop?.open !== false && cart.length > 0 && dineInReady(name, phone)
+    : shop?.open !== false &&
     !belowMin &&
     cart.length > 0 &&
     name.trim().length > 1 &&
@@ -190,6 +203,21 @@ export default function SingleVendorCheckout() {
     if (!canSubmit || submitting.current) return;
     submitting.current = true; setSubmittingUi(true);
     try {
+      if (dineIn) {
+        const sent = await placeOrder({
+          variables: {
+            dineIn: true, customerName: name.trim(), customerPhone: phone.trim(), tableLabel: tableLabel.trim(),
+            instructions, paymentMethod: "COD", payOnline: false, isPickedUp: true, tipping: 0,
+            address: { label: "Sur place", deliveryAddress: "", details: "" },
+            orderDate: new Date().toISOString(), idempotencyKey: idempotencyKey.current,
+          },
+        });
+        const placed = sent.data?.placeOrder;
+        if (!placed) throw new Error("La commande n'a pas pu être enregistrée.");
+        clearCart();
+        setDone({ number: placed.orderId, name: name.trim(), total: placed.orderAmount });
+        return;
+      }
       const online = paymentMethod !== "COD";
       const payload = online ? paymentPayload({ ...choice, method: "momo", payerPhone: choice.payerPhone || phone }) : null;
       if (online && !validPhone(phone)) throw new Error("Renseignez un numéro béninois valide : 01XXXXXXXX.");
@@ -232,6 +260,25 @@ export default function SingleVendorCheckout() {
     } finally { submitting.current = false; setSubmittingUi(false); }
   };
 
+  if (done)
+    return (
+      <div className="mx-auto my-16 max-w-lg px-4 text-center">
+        <h1 className="text-3xl font-bold dark:text-white">C'est parti, {done.name} !</h1>
+        <p className="mt-4 text-lg dark:text-gray-200">
+          Commande n° {done.number} envoyée à la caisse.
+        </p>
+        <p className="mt-2 text-gray-600 dark:text-gray-300">
+          Reste à table : notre équipe t'appelle par ton prénom. Tu règles {formatCurrency(done.total)} à la caisse après le repas, en espèces ou par Mobile Money.
+        </p>
+        <button
+          onClick={() => router.push("/discovery")}
+          className="mt-6 rounded-full bg-primary-color px-6 py-3 font-semibold text-white"
+        >
+          Ajouter autre chose
+        </button>
+      </div>
+    );
+
   if (!cart.length)
     return (
       <div className="mx-auto my-16 max-w-lg text-center">
@@ -262,16 +309,16 @@ export default function SingleVendorCheckout() {
         <section className={card}>
           <h2 className="font-semibold dark:text-white">Mes coordonnées</h2>
           <label className="mt-3 block text-sm dark:text-gray-200">
-            Nom
+            {dineIn ? "Prénom" : "Nom"}
             <input
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Votre nom"
+              placeholder={dineIn ? "Ton prénom" : "Votre nom"}
               className={field}
             />
           </label>
           <label className="mt-4 block text-sm dark:text-gray-200">
-            Téléphone
+            {dineIn ? "Téléphone (facultatif, pour tes points)" : "Téléphone"}
             <input
               value={phone}
               onChange={(event) => setPhone(event.target.value)}
@@ -280,7 +327,18 @@ export default function SingleVendorCheckout() {
               className={field}
             />
           </label>
-          {!profile && (
+          {dineIn && (
+            <label className="mt-4 block text-sm dark:text-gray-200">
+              Numéro de table (facultatif)
+              <input
+                value={tableLabel}
+                onChange={(event) => setTableLabel(event.target.value.slice(0, 12))}
+                placeholder="Ex. : 4"
+                className={field}
+              />
+            </label>
+          )}
+          {!profile && !dineIn && (
             <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
               Pas besoin de compte pour commander. Vous pourrez en créer un
               après votre commande pour retrouver votre historique.
@@ -289,19 +347,25 @@ export default function SingleVendorCheckout() {
         </section>
 
         <section className={card}>
-          <h2 className="font-semibold dark:text-white">Mode de retrait</h2>
-          <div className="mt-4 grid grid-cols-2 gap-3">
+          <h2 className="font-semibold dark:text-white">Où manges-tu ?</h2>
+          <div className="mt-4 grid grid-cols-3 gap-3">
             <button
-              onClick={() => setPickup(false)}
-              className={`rounded-xl border p-3 ${!pickup ? "border-primary-color bg-primary-light text-primary-color" : "border-gray-200 dark:border-gray-700 dark:text-white"}`}
+              onClick={() => setMode("dinein")}
+              className={`rounded-xl border p-3 ${mode === "dinein" ? "border-primary-color bg-primary-light text-primary-color" : "border-gray-200 dark:border-gray-700 dark:text-white"}`}
             >
-              Livraison
+              Sur place
             </button>
             <button
-              onClick={() => setPickup(true)}
-              className={`rounded-xl border p-3 ${pickup ? "border-primary-color bg-primary-light text-primary-color" : "border-gray-200 dark:border-gray-700 dark:text-white"}`}
+              onClick={() => setMode("pickup")}
+              className={`rounded-xl border p-3 ${mode === "pickup" ? "border-primary-color bg-primary-light text-primary-color" : "border-gray-200 dark:border-gray-700 dark:text-white"}`}
             >
               À emporter
+            </button>
+            <button
+              onClick={() => setMode("delivery")}
+              className={`rounded-xl border p-3 ${mode === "delivery" ? "border-primary-color bg-primary-light text-primary-color" : "border-gray-200 dark:border-gray-700 dark:text-white"}`}
+            >
+              Livraison
             </button>
           </div>
           {!pickup && (
@@ -377,7 +441,7 @@ export default function SingleVendorCheckout() {
           )}
         </section>
 
-        <section className={card}>
+        {!dineIn && <section className={card}>
           <h2 className="font-semibold dark:text-white">Quand livrer ?</h2>
           <div className="mt-4 grid grid-cols-2 gap-3">
             <button
@@ -435,7 +499,7 @@ export default function SingleVendorCheckout() {
               </label>
             </>
           )}
-        </section>
+        </section>}
 
         {!pickup && (
           <section className={card}>
@@ -474,7 +538,12 @@ export default function SingleVendorCheckout() {
 
         <section className={card}>
           <h2 className="font-semibold dark:text-white">Paiement</h2>
-          <div className="mt-3 space-y-2">
+          {dineIn && (
+            <p className="mt-3 text-sm text-gray-600 dark:text-gray-300">
+              Tu paies à la caisse après le repas, en espèces ou par Mobile Money.
+            </p>
+          )}
+          <div className={dineIn ? "hidden" : "mt-3 space-y-2"}>
             {paymentOptions.map(([value, label]) => (
               <label
                 key={value}
@@ -490,7 +559,7 @@ export default function SingleVendorCheckout() {
               </label>
             ))}
           </div>
-          {paymentMethod !== "COD" && <PaymentFields value={{ ...choice, method: "momo", payerPhone: choice.payerPhone || phone }} onChange={setChoice} disabled={submittingUi} />}
+          {!dineIn && paymentMethod !== "COD" && <PaymentFields value={{ ...choice, method: "momo", payerPhone: choice.payerPhone || phone }} onChange={setChoice} disabled={submittingUi} />}
           <label className="mt-5 block text-sm dark:text-gray-200">
             Note pour la cuisine
             <textarea
@@ -535,7 +604,7 @@ export default function SingleVendorCheckout() {
             Le restaurant est fermé pour le moment{shop.hours ? ` (ouvert de ${shop.hours})` : ""}.
           </p>
         )}
-        {shop?.open && belowMin && (
+        {shop?.open && belowMin && !dineIn && (
           <p className="mb-3 text-sm text-bouff-primary">
             Commande minimum : {formatCurrency(shop.min)} (hors livraison).
           </p>
@@ -545,7 +614,7 @@ export default function SingleVendorCheckout() {
           onClick={() => void submit()}
           className="w-full rounded-full bg-primary-color px-5 py-3 font-semibold text-white disabled:opacity-50"
         >
-          {submittingUi ? "Envoi en cours…" : "Commander"}
+          {submittingUi ? "Envoi en cours…" : dineIn ? "Envoyer à la caisse" : "Commander"}
         </button>
         {(error || placeState.error) && (
           <p className="mt-3 text-sm text-red-600">

@@ -3862,6 +3862,17 @@ export type Database = {
         }
         Returns: Json
       }
+      table_place_order: {
+        Args: {
+          p_customer_phone?: string
+          p_first_name: string
+          p_items: Json
+          p_note?: string
+          p_slug?: string
+          p_table_label?: string
+        }
+        Returns: Json
+      }
       touch_cart: {
         Args: { p_first_item?: string; p_items: number }
         Returns: undefined
