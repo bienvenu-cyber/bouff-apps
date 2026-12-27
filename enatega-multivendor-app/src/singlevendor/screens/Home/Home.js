@@ -1,4 +1,5 @@
 import { View, Text, ActivityIndicator, Animated, Platform, StatusBar, FlatList, RefreshControl } from 'react-native'
+import { Feather } from '@expo/vector-icons'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import React, { useLayoutEffect, useContext, useMemo, useRef, useState } from 'react'
 
@@ -116,6 +117,12 @@ const Home = () => {
           <>
             {/* BOUFF : la bannière principale reste visible même si les pubs ne chargent pas. */}
             <HomeBanner banners={bannersError ? [] : (bannersData?.banners || [])} />
+            <View style={styles(currentTheme).serviceLine}>
+              <Feather name='map-pin' size={14} color={currentTheme.singleVendorBrandForeground} />
+              <Text style={styles(currentTheme).serviceText}>Parakou</Text>
+              <View style={styles(currentTheme).serviceDivider} />
+              <Text style={styles(currentTheme).serviceText}>Livraison <Text style={styles(currentTheme).servicePrice}>500 F</Text></Text>
+            </View>
             {orderConfirmation}
           </>
             )
@@ -131,8 +138,8 @@ const Home = () => {
               onRetry={refetch}
             />
               )
-            : <HorizontalCategoriesList categoriesData={categoriesData} />}
-        <DiscoveryDeals />
+            : <HorizontalCategoriesList categoriesData={categoriesData} premium />}
+        <DiscoveryDeals premium />
       </View>
     ),
     [isConnected, bannersData, bannersLoading, bannersError, orderConfirmation, currentTheme, t, categoriesData, loading, error, refetch, refetchBanners]
@@ -151,10 +158,10 @@ const Home = () => {
         keyboardDismissMode='on-drag'
         data={searching ? results : (error ? [] : categoriesData)}
         renderItem={({ item }) => searching
-          ? <ProductCard product={item} containerStyles={{ width: 'auto', marginHorizontal: 16, marginBottom: 14 }} onCardPress={(productId, categoryId) => navigation.navigate('ProductDetails', { productId, categoryId })} />
-          : <WrapperHorizontalProductsList data={item} listTitle={item?.name} />}
+          ? <ProductCard premium product={item} containerStyles={{ width: 'auto', marginHorizontal: 16, marginBottom: 14 }} onCardPress={(productId, categoryId) => navigation.navigate('ProductDetails', { productId, categoryId })} />
+          : <WrapperHorizontalProductsList premium data={item} listTitle={item?.name} />}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={{ paddingTop: headerHeight, paddingBottom: 80 }}
+        contentContainerStyle={{ paddingTop: headerHeight, paddingBottom: 100 }}
         ListHeaderComponent={searching ? <View style={{ padding: 16 }}><Text accessibilityLiveRegion='polite' style={{ color: currentTheme.fontMainColor, fontWeight: '700' }}>{results.length} résultat{results.length > 1 ? 's' : ''}</Text></View> : listHeader}
         ListEmptyComponent={searching ? <View style={{ padding: 24 }}>
           {catalog.loading && !allProducts.length ? <ActivityIndicator color='#FF7A1A' /> : <Text style={{ color: currentTheme.fontMainColor }}>{catalog.error && !allProducts.length ? 'Le menu ne peut pas être chargé. Tire vers le bas pour réessayer.' : 'Aucun plat trouvé. Essaie un autre mot, comme panini ou poulet.'}</Text>}

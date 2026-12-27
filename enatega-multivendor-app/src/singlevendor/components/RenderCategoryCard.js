@@ -2,13 +2,13 @@ import { StyleSheet, Text, TouchableOpacity, View, Image } from 'react-native'
 import React from 'react'
 import { normalizeSingleVendorMediaUrl } from '../../utils/mediaUrl'
 
-const RenderCategoryCard = ({ item: category, currentTheme, handleCategoryPress, widthSize }) => {
+const RenderCategoryCard = ({ item: category, currentTheme, handleCategoryPress, widthSize, premium = false }) => {
   return (
-    <TouchableOpacity style={[styles(currentTheme).categoryCard, {width: widthSize ? widthSize : 80}]} onPress={() => handleCategoryPress(category?.viewType, category?.id)} activeOpacity={0.7}>
-      <View style={[styles(currentTheme).imageContainer, { width: widthSize ? widthSize : 80, height: widthSize ? widthSize : 80 }]}>
-        <Image source={{ uri: normalizeSingleVendorMediaUrl(category?.image) }} style={styles(currentTheme).categoryImage} resizeMode='cover' />
+    <TouchableOpacity accessibilityRole='button' accessibilityLabel={category.name} style={[styles(currentTheme).categoryCard, { width: widthSize || (premium ? 76 : 80) }]} onPress={() => handleCategoryPress(category?.viewType, category?.id)} activeOpacity={0.7}>
+      <View style={[styles(currentTheme).imageContainer, { width: widthSize || (premium ? 72 : 80), height: widthSize || (premium ? 72 : 80) }, premium && { borderRadius: 22, borderWidth: 1, borderColor: currentTheme.colorBorder, padding: 4, elevation: 0, shadowOpacity: 0 }]}>
+        <Image source={{ uri: normalizeSingleVendorMediaUrl(category?.image) }} style={[styles(currentTheme).categoryImage, premium && { borderRadius: 17 }]} resizeMode='cover' />
       </View>
-      <Text style={styles(currentTheme).categoryLabel}>{category.name}</Text>
+      <Text numberOfLines={premium ? 2 : undefined} style={[styles(currentTheme).categoryLabel, premium && { fontSize: 12, lineHeight: 17, fontWeight: '600' }]}>{category.name}</Text>
     </TouchableOpacity>
   )
 }

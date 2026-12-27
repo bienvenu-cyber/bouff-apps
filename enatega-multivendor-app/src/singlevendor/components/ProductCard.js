@@ -11,7 +11,7 @@ import CartQuantityController from './Cart/CartQuantityController'
 import { normalizeSingleVendorMediaUrl } from '../../utils/mediaUrl'
 import { getFirstAvailableVariation, isProductOutOfStock } from '../utils/stock'
 
-const ProductCard = ({ product, onCardPress, containerStyles, layout = 'horizontal' }) => {
+const ProductCard = ({ product, onCardPress, containerStyles, layout = 'horizontal', premium = false }) => {
   const { i18n, t } = useTranslation()
   const themeContext = useContext(ThemeContext)
   const currentTheme = { isRTL: i18n.dir() === 'rtl', ...theme[themeContext.ThemeValue] }
@@ -31,7 +31,7 @@ const ProductCard = ({ product, onCardPress, containerStyles, layout = 'horizont
       onPress={() => {
         onCardPress && onCardPress(product?.id, product?.categoryId)
       }}
-      style={[styles(currentTheme).card, isGrid && styles(currentTheme).gridCard, containerStyles]}
+      style={[styles(currentTheme).card, isGrid && styles(currentTheme).gridCard, premium && styles(currentTheme).premiumCard, containerStyles]}
       accessibilityRole='button'
       accessibilityLabel={`${product?.title || t('product', { defaultValue: 'Product' })}${isOutOfStock ? `, ${t('out_of_stock_label', { defaultValue: 'Out of stock' })}` : ''}`}
     >
@@ -40,7 +40,7 @@ const ProductCard = ({ product, onCardPress, containerStyles, layout = 'horizont
           // console.log("Error loading images",err)
         }}
         source={{ uri: typeof product?.image === 'number' ? '' : normalizeSingleVendorMediaUrl(product?.image) }}
-        style={[styles(currentTheme).imageContainer, isGrid && styles(currentTheme).gridImageContainer]}
+        style={[styles(currentTheme).imageContainer, isGrid && styles(currentTheme).gridImageContainer, premium && styles(currentTheme).premiumImage]}
         imageStyle={[styles(currentTheme).productImage, isOutOfStock && styles(currentTheme).outOfStockImage]}
       >
         {hasDeal && (
@@ -55,7 +55,7 @@ const ProductCard = ({ product, onCardPress, containerStyles, layout = 'horizont
         )}
         <ProductImageOverlay hasDeal={hasDeal} product={product} dealText={product?.dealText || 'Deal'} control={<CartQuantityController foodId={product?.id} categoryId={product?.categoryId} variationId={variation?.id} addons={[]} defaultQuantity={0} collapsedWhenZero variant='overlay' isOutOfStock={isOutOfStock} />} />
       </ImageBackground>
-      <View style={[styles(currentTheme).contentContainer, isGrid && styles(currentTheme).gridContentContainer]}>
+      <View style={[styles(currentTheme).contentContainer, isGrid && styles(currentTheme).gridContentContainer, premium && styles(currentTheme).premiumContent]}>
         <View style={styles(currentTheme).priceContainer}>
           {hasDeal
             ? (
@@ -75,7 +75,7 @@ const ProductCard = ({ product, onCardPress, containerStyles, layout = 'horizont
             </Text>
               )}
         </View>
-        <Text style={styles(currentTheme).productName} numberOfLines={isGrid ? 2 : 3} ellipsizeMode='tail'>
+        <Text style={[styles(currentTheme).productName, premium && styles(currentTheme).premiumName]} numberOfLines={premium || isGrid ? 2 : 3} ellipsizeMode='tail'>
           {product?.title}
         </Text>
         {product?.offerLabel && (
@@ -110,6 +110,16 @@ const styles = (currentTheme) =>
       shadowRadius: 4,
       elevation: 3
     },
+    premiumCard: {
+      width: 176, borderRadius: 22, borderWidth: 1, borderColor: currentTheme.colorBorder,
+      shadowOpacity: 0.04, shadowRadius: 10, elevation: 1
+    },
+    premiumImage: {
+      height: 140, marginBottom: 0, borderRadius: 0,
+      borderTopLeftRadius: 21, borderTopRightRadius: 21
+    },
+    premiumContent: { padding: 14, minHeight: 96 },
+    premiumName: { fontSize: 14, lineHeight: 19, fontWeight: '600', marginBottom: 0 },
     gridCard: {
       flex: 1,
       width: 'auto',

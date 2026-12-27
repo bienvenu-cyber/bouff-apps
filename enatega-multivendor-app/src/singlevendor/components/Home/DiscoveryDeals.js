@@ -5,7 +5,7 @@ import { GET_SINGLE_VENDOR_DEALS_SECTION } from '../../apollo/queries'
 import HorizontalProductsList from '../HorizontalProductsList'
 import { tr } from '../../../utils/tr'
 
-const DiscoveryDealRail = ({ section, title, limit = 5 }) => {
+const DiscoveryDealRail = ({ section, title, limit = 5, premium = false }) => {
   const { data, loading, error } = useQuery(GET_SINGLE_VENDOR_DEALS_SECTION, {
     variables: { section, skip: 0, limit },
     fetchPolicy: 'cache-and-network',
@@ -29,6 +29,7 @@ const DiscoveryDealRail = ({ section, title, limit = 5 }) => {
 
   return (
     <HorizontalProductsList
+      premium={premium}
       listTitle={resolvedTitle}
       ListData={items || []}
       isLoading={loading && !data}
@@ -44,17 +45,17 @@ const comboTitle = (items) => {
   return tr(`Nos combos, dès ${min} F`, `Our combos, from ${min} F`)
 }
 
-const DiscoveryDeals = () => {
+const DiscoveryDeals = ({ premium = false }) => {
   const { t } = useTranslation()
 
   return (
     <>
-      <DiscoveryDealRail section='COMBOS' limit={10} title={comboTitle} />
-      <DiscoveryDealRail section='POPULAR' limit={10} title={tr('Les plus commandés', 'Most ordered')} />
+      <DiscoveryDealRail premium={premium} section='COMBOS' limit={10} title={comboTitle} />
+      <DiscoveryDealRail premium={premium} section='POPULAR' limit={10} title={tr('Les plus commandés', 'Most ordered')} />
       {/* Promos : visibles seulement quand des produits sont réellement en promo. */}
-      <DiscoveryDealRail section='LIMITED_TIME' title={t('Limited time deals')} />
-      <DiscoveryDealRail section='WEEKLY' title={t('weekly deals')} />
-      <DiscoveryDealRail section='NEW_OFFERS' title={t('New offers')} />
+      <DiscoveryDealRail premium={premium} section='LIMITED_TIME' title={t('Limited time deals')} />
+      <DiscoveryDealRail premium={premium} section='WEEKLY' title={t('weekly deals')} />
+      <DiscoveryDealRail premium={premium} section='NEW_OFFERS' title={t('New offers')} />
     </>
   )
 }

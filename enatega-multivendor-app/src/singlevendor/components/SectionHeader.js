@@ -6,17 +6,17 @@ import ThemeContext from '../../ui/ThemeContext/ThemeContext'
 import { useTranslation } from 'react-i18next'
 import { scale } from '../../utils/scaling'
 
-const SectionHeader = ({ title, onSeeAll, containerStyles, showSeeAll = true }) => {
+const SectionHeader = ({ title, onSeeAll, containerStyles, showSeeAll = true, premium = false }) => {
   const { i18n, t } = useTranslation()
   const themeContext = useContext(ThemeContext)
   const currentTheme = { isRTL: i18n.dir() === 'rtl', ...theme[themeContext.ThemeValue] }
 
   return (
-    <View style={[styles(currentTheme).header, containerStyles]}>
-      <Text style={styles(currentTheme).title}>{t(title)}</Text>
+    <View style={[styles(currentTheme).header, premium && { paddingHorizontal: 16, marginBottom: 4, gap: 12 }, containerStyles]}>
+      <Text style={[styles(currentTheme).title, premium && { flex: 1, fontSize: 21, lineHeight: 27, letterSpacing: -0.5, fontWeight: '800' }]}>{t(title)}</Text>
       {showSeeAll &&
-      <TouchableOpacity onPress={onSeeAll} style={styles(currentTheme).seeAllButton}>
-          <Text style={styles(currentTheme).seeAllText}>{t('SeeAll')}</Text>
+      <TouchableOpacity accessibilityRole='button' accessibilityLabel={`${t('SeeAll')} · ${t(title)}`} onPress={onSeeAll} style={[styles(currentTheme).seeAllButton, premium && { minHeight: 44, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 16, borderColor: currentTheme.singleVendorBrandSubtle }]}>
+          <Text style={[styles(currentTheme).seeAllText, premium && { fontSize: 12, fontWeight: '700' }]}>{t('SeeAll')}</Text>
       </TouchableOpacity>}
     </View>
   )

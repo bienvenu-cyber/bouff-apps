@@ -9,8 +9,15 @@ const styles = (currentTheme) =>
       backgroundColor: currentTheme?.themeBackground || '#F5F5F5'
     },
     listHeader: {
-      paddingTop: scale(6)
+      paddingTop: 10
     },
+    serviceLine: {
+      marginHorizontal: 16, marginTop: 4, marginBottom: 4, paddingVertical: 12,
+      flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8
+    },
+    serviceText: { color: currentTheme.fontSecondColor, fontSize: 12, fontWeight: '500' },
+    servicePrice: { color: currentTheme.fontMainColor, fontWeight: '700' },
+    serviceDivider: { width: 1, height: 12, marginHorizontal: 6, backgroundColor: currentTheme.colorBorder },
     image: {
       width: '100%',
       height: 200,

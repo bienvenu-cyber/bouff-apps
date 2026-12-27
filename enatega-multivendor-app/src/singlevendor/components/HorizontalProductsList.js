@@ -10,7 +10,7 @@ import LoadingSkeleton from './LoadingSkeleton'
 import HorizontalProductsEmptyView from './HorizontalProductsEmptyView'
 import { scale } from '../../utils/scaling'
 
-const HorizontalProductsList = ({ ListData = [], listTitle = 'Drinks', isLoading, showSeeAll = true, viewType, setSearchVisible, containerStyles, categoryId }) => {
+const HorizontalProductsList = ({ ListData = [], listTitle = 'Drinks', isLoading, showSeeAll = true, viewType, setSearchVisible, containerStyles, categoryId, premium = false }) => {
   const { i18n } = useTranslation()
   const themeContext = useContext(ThemeContext)
   const navigation = useNavigation()
@@ -37,8 +37,8 @@ const HorizontalProductsList = ({ ListData = [], listTitle = 'Drinks', isLoading
   }
 
   return (
-    <View style={[styles(currentTheme).container, containerStyles]}>
-      <SectionHeader title={listTitle} onSeeAll={handleSeeAll} showSeeAll={showSeeAll} containerStyles={containerStyles} />
+    <View style={[styles(currentTheme).container, premium && { marginTop: 26, marginBottom: 0 }, containerStyles]}>
+      <SectionHeader premium={premium} title={listTitle} onSeeAll={handleSeeAll} showSeeAll={showSeeAll} containerStyles={containerStyles} />
       {isLoading
         ? (
         <View style={styles().skeletonContainer}>
@@ -47,7 +47,7 @@ const HorizontalProductsList = ({ ListData = [], listTitle = 'Drinks', isLoading
         </View>
           )
         : (
-        <FlatList ListEmptyComponent={<HorizontalProductsEmptyView />} data={ListData} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles(currentTheme).scrollContent, containerStyles]} keyExtractor={(item) => item.id.toString()} renderItem={({ item: drink }) => <ProductCard product={{ ...drink, categoryId: drink?.categoryId || categoryId }} onAddToCart={handleAddToCart} onCardPress={onProductPress} />} />
+        <FlatList ListEmptyComponent={<HorizontalProductsEmptyView />} data={ListData} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles(currentTheme).scrollContent, premium && { paddingLeft: 16, paddingRight: 4, paddingTop: 8, paddingBottom: 12 }, containerStyles]} keyExtractor={(item) => item.id.toString()} renderItem={({ item: drink }) => <ProductCard premium={premium} product={{ ...drink, categoryId: drink?.categoryId || categoryId }} onAddToCart={handleAddToCart} onCardPress={onProductPress} />} />
           )}
     </View>
   )
