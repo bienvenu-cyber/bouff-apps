@@ -8,10 +8,7 @@ describe("Paiement FeexPay", () => {
   it.each(["mtn", "moov", "celtiis"] as const)("construit le paiement %s", network => {
     expect(paymentPayload({ method: "momo", network, payerPhone: "+22965409059", email: "" })).toEqual({ method: "momo", network, payerPhone: "0165409059" });
   });
-  it("ne transmet pas les champs MoMo pour une carte", () => {
-    expect(paymentPayload({ method: "card", network: "mtn", payerPhone: "", email: " client@exemple.com " })).toEqual({ method: "card", email: "client@exemple.com" });
-  });
-  it("exige un e-mail", () => expect(() => paymentPayload({ method: "card", network: "mtn", payerPhone: "", email: "" })).toThrow());
+  it("refuse la carte : Mobile Money seulement", () => expect(() => paymentPayload({ method: "card" as never, network: "mtn", payerPhone: "0165409059", email: "a@b.bj" })).toThrow("Mobile Money"));
   it("ne confirme pas le statut fournisseur seul", () => expect(paymentState({ ok: true, status: "successful", orderStatus: "awaiting_payment" })).not.toBe("confirmed"));
   it.each([
     [{ ok: true, paid: true }, "confirmed"],

@@ -182,6 +182,8 @@ function MainNavigator() {
 
       <NavigationStack.Screen name='Vouchers' component={Vouchers} options={{ header: () => null, ...SLIDE_RIGHT_WITH_CURVE_ANIM }} />
       <NavigationStack.Screen name='OrderConfirmation' component={OrderConfirmation} options={SLIDE_RIGHT_WITH_CURVE_ANIM} />
+      {/* BOUFF : paiement Mobile Money en ligne (FeexPay) avant l'envoi en cuisine. */}
+      <NavigationStack.Screen name='FeexPay' getComponent={() => require('../../screens/Payment/FeexPay').default} options={{ ...SLIDE_RIGHT_WITH_CURVE_ANIM, headerShown: true, title: 'Paiement' }} />
       <NavigationStack.Screen name='SecuritySettings' component={SecuritySettings} options={{ header: () => null, ...SLIDE_RIGHT_WITH_CURVE_ANIM }} />
       <NavigationStack.Screen name='ChangePassword' component={ChangePassword} options={{ header: () => null, ...SLIDE_RIGHT_WITH_CURVE_ANIM }} />
       <NavigationStack.Screen name='LanguageSelection' component={LanguageSelection} options={{ header: () => null, ...SLIDE_RIGHT_WITH_CURVE_ANIM }} />

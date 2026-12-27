@@ -187,18 +187,18 @@ const PaymentSection = ({
     ...theme[themeContext.ThemeValue]
   }
 
-  // BOUFF : uniquement Mobile Money et paiement en espèces (à la livraison ou au retrait).
+  // BOUFF : uniquement Mobile Money (payé en ligne par FeexPay) ou espèces (à la livraison ou au retrait).
   // Carte, PayPal, Google Pay et Apple Pay sont masqués (non gérés).
   const paymentOptions = [
     {
       id: 'MOBILE_MONEY',
       title: 'Mobile Money (MoMo)',
-      subtitle: isPickup ? 'Payez par MoMo au retrait' : 'Payez par MoMo à la réception'
+      subtitle: 'Payez maintenant avec MTN, Moov ou Celtiis'
     },
     {
       id: 'COD',
-      title: isPickup ? 'Paiement au retrait' : 'Paiement à la livraison',
-      subtitle: isPickup ? 'Espèces au comptoir' : 'Espèces au livreur'
+      title: 'Espèces',
+      subtitle: isPickup ? 'Payez au comptoir, au retrait' : 'Payez à la réception'
     }
   ]
 

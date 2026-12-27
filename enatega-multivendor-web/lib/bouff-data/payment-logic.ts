@@ -1,5 +1,6 @@
 export type Network = "mtn" | "moov" | "celtiis";
-export type PaymentChoice = { method: "momo" | "card"; network: Network; payerPhone: string; email: string };
+// BOUFF : paiement en ligne uniquement par Mobile Money (FeexPay) ; sinon espèces.
+export type PaymentChoice = { method: "momo"; network: Network; payerPhone: string; email: string };
 export function normalizePhone(input: string): string {
   let digits = input.replace(/[\s()+.-]/g, "");
   if (digits.startsWith("229")) digits = digits.slice(3);
@@ -8,10 +9,7 @@ export function normalizePhone(input: string): string {
 }
 export const validPhone = (input: string) => /^01\d{8}$/.test(normalizePhone(input));
 export function paymentPayload(choice: PaymentChoice) {
-  if (choice.method === "card") {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(choice.email.trim())) throw new Error("Renseignez un e-mail valide.");
-    return { method: "card" as const, email: choice.email.trim() };
-  }
+  if (choice.method !== "momo") throw new Error("Le paiement en ligne se fait par Mobile Money.");
   if (!["mtn", "moov", "celtiis"].includes(choice.network)) throw new Error("Choisissez un réseau.");
   if (!validPhone(choice.payerPhone)) throw new Error("Renseignez un numéro béninois valide : 01XXXXXXXX.");
   return { method: "momo" as const, network: choice.network, payerPhone: normalizePhone(choice.payerPhone) };

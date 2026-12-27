@@ -33,8 +33,7 @@ function Payment(props) {
   const currentTheme = theme[themeContext.ThemeValue]
   const iconArray = [
     { payment: 'COD', label: 'Espèces', index: 2, icon: 'cash', iconFamily: 'material-community' },
-    { payment: 'MOBILE_MONEY', label: 'Mobile Money', index: 1, icon: 'mobile' },
-    { payment: 'CARD', label: 'Carte bancaire', index: 0, icon: 'credit-card' }
+    { payment: 'MOBILE_MONEY', label: 'Mobile Money', index: 1, icon: 'mobile' }
   ]
 
   useFocusEffect(() => {

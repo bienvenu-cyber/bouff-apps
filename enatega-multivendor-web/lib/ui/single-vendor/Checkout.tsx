@@ -108,7 +108,7 @@ export default function SingleVendorCheckout() {
     );
   };
   const paymentOptions: [string, string][] = [
-    ["COD", "Espèces"], ["MOBILE_MONEY", "Mobile Money"], ["CARD", "Carte bancaire"],
+    ["COD", "Espèces"], ["MOBILE_MONEY", "Mobile Money"],
   ];
   const idempotencyKey = useRef(
     `sv-web-${Date.now()}-${Math.random().toString(36).slice(2)}`,
@@ -191,7 +191,7 @@ export default function SingleVendorCheckout() {
     submitting.current = true; setSubmittingUi(true);
     try {
       const online = paymentMethod !== "COD";
-      const payload = online ? paymentPayload({ ...choice, method: paymentMethod === "CARD" ? "card" : "momo", payerPhone: choice.payerPhone || phone }) : null;
+      const payload = online ? paymentPayload({ ...choice, method: "momo", payerPhone: choice.payerPhone || phone }) : null;
       if (online && !validPhone(phone)) throw new Error("Renseignez un numéro béninois valide : 01XXXXXXXX.");
       setGuest({ name: name.trim(), phone: phone.trim() });
       const result = await placeOrder({
@@ -220,11 +220,7 @@ export default function SingleVendorCheckout() {
 
       if (online && payload && order.orderStatus === "AWAITING_PAYMENT") {
         try {
-          const payment = await invokePayment({ action: "start", orderNumber: order.orderId, customerPhone: phone.trim(), ...payload, returnTo: "web", webOrigin: window.location.origin });
-          if (payload.method === "card" && payment.paymentUrl && !payment.paid) {
-            window.location.href = payment.paymentUrl;
-            return;
-          }
+          await invokePayment({ action: "start", orderNumber: order.orderId, customerPhone: phone.trim(), ...payload, returnTo: "web", webOrigin: window.location.origin });
         } catch {
           // La commande existe : le suivi récupère le résultat serveur et permet de réessayer.
         }
@@ -494,7 +490,7 @@ export default function SingleVendorCheckout() {
               </label>
             ))}
           </div>
-          {paymentMethod !== "COD" && <PaymentFields value={{ ...choice, method: paymentMethod === "CARD" ? "card" : "momo", payerPhone: choice.payerPhone || phone }} onChange={setChoice} disabled={submittingUi} />}
+          {paymentMethod !== "COD" && <PaymentFields value={{ ...choice, method: "momo", payerPhone: choice.payerPhone || phone }} onChange={setChoice} disabled={submittingUi} />}
           <label className="mt-5 block text-sm dark:text-gray-200">
             Note pour la cuisine
             <textarea

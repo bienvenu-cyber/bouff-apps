@@ -4,6 +4,7 @@ import { PLACE_ORDER } from '../../apollo/mutations'
 import { CommonActions, useNavigation } from '@react-navigation/native'
 import useCartStore from '../../stores/useCartStore'
 import { useContext, useRef } from 'react'
+import UserContext from '../../../context/User'
 import { Alert } from 'react-native'
 import ConfigurationContext from '../../../context/Configuration'
 import { APP_MODES } from '../../../mode/constants'
@@ -23,6 +24,7 @@ const useCheckout = ({ fulfillmentMode, deliveryAddress, selectedVoucher, onPlac
   const navigation = useNavigation()
   const { clearCart } = useCartStore()
   const configuration = useContext(ConfigurationContext)
+  const { profile } = useContext(UserContext)
   const currencySymbol = configuration?.currencySymbol || 'FCFA'
   const idempotencyKeyRef = useRef(`sv-${Date.now()}-${Math.random().toString(36).slice(2)}`)
   const [placeOrder, { loading: placingOrder }] = useMutation(PLACE_ORDER, {
@@ -48,6 +50,27 @@ const useCheckout = ({ fulfillmentMode, deliveryAddress, selectedVoucher, onPlac
             currency: currencySymbol,
             payment_method: paymentMethod.includes('STRIPE') ? 'card' : paymentMethod.includes('PAYPAL') ? 'paypal' : paymentMethod.includes('GOOGLE_PAY') ? 'googlepay' : paymentMethod.includes('APPLE_PAY') ? 'applepay' : 'card'
           })
+        }, 500)
+      } else if (data?.placeOrder?.orderStatus === 'AWAITING_PAYMENT') {
+        // BOUFF : Mobile Money = paiement FeexPay tout de suite ; la commande n'arrive en caisse qu'une fois payée.
+        const placed = data.placeOrder
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 1,
+            routes: [
+              { name: 'SVRoot', state: { index: 0, routes: [{ name: 'SVDiscovery' }] } },
+              {
+                name: 'FeexPay',
+                params: {
+                  doneRoute: 'OrderConfirmation',
+                  order: { ...placed, user: { ...placed.user, phone: placed.user?.phone || profile?.phone } }
+                }
+              }
+            ]
+          })
+        )
+        setTimeout(() => {
+          clearCart()
         }, 500)
       } else {
         if (data?.placeOrder?._id && !data?.placeOrder?.isPickedUp) {

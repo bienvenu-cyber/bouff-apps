@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native'
-import * as WebBrowser from 'expo-web-browser'
 import ThemeContext from '../../ui/ThemeContext/ThemeContext'
 import { theme } from '../../utils/themeColors'
 import TextDefault from '../../components/Text/TextDefault/TextDefault'
@@ -9,14 +8,15 @@ import { invokePayment, cancelPaymentOrder } from '../../bouff/payments'
 import { paymentState, startPayload } from '../../bouff/paymentLogic'
 
 export default function FeexPay({ route, navigation }) {
-  const { order, initialPayment } = route.params
+  // doneRoute : écran de suivi à ouvrir une fois payé (parcours Menu).
+  const { order, initialPayment, doneRoute } = route.params
   const currentTheme = theme[useContext(ThemeContext).ThemeValue]
-  const [choice, setChoice] = useState(initialPayment || { method: order.paymentMethod === 'CARD' ? 'card' : 'momo', payerPhone: order.user?.phone || '', email: order.user?.email || '' })
+  const [choice, setChoice] = useState({ payerPhone: order.user?.phone || '', ...(initialPayment || {}), method: 'momo' })
   const [snapshot, setSnapshot] = useState({ orderStatus: 'awaiting_payment', deadline: order.paymentDeadline })
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(!initialPayment?.network)
   const [now, setNow] = useState(Date.now())
   const lock = useRef(false)
   const polling = useRef(false)
@@ -32,7 +32,8 @@ export default function FeexPay({ route, navigation }) {
     if (paymentState(data) === 'success') {
       done.current = true
       setMessage('Paiement confirmé, votre commande part en cuisine')
-      navigation.replace('OrderDetail', { _id: order._id })
+      if (doneRoute) navigation.replace(doneRoute, { orderId: order.orderId })
+      else navigation.replace('OrderDetail', { _id: order._id })
     }
   }
   async function poll() {
@@ -65,9 +66,6 @@ export default function FeexPay({ route, navigation }) {
       setEditing(false)
       setMessage(data.message || '')
       accept({ ...snapshotRef.current, ...data, payment: { status: data.status, reason: data.status === 'failed' ? data.message : null, paymentUrl: data.paymentUrl } })
-      if (choice.method === 'card' && data.paymentUrl && !done.current) {
-        await WebBrowser.openAuthSessionAsync(data.paymentUrl, 'thebouffapp://payment-result')
-      }
       await poll()
     })
   }
@@ -90,7 +88,7 @@ export default function FeexPay({ route, navigation }) {
   return <ScrollView contentContainerStyle={{ padding: 20, gap: 16, backgroundColor: currentTheme.newheaderBG, flexGrow: 1 }}>
     <TextDefault H3 bold textColor={currentTheme.colors.textPrimary}>Paiement en attente</TextDefault>
     <TextDefault textColor={currentTheme.colors.textPrimary}>{order.orderId} · {order.orderAmount} FCFA</TextDefault>
-    <TextDefault textColor={currentTheme.colors.textPrimary}>{choice.method === 'card' ? 'Carte bancaire' : 'Mobile Money'}</TextDefault>
+    <TextDefault textColor={currentTheme.colors.textPrimary}>Mobile Money</TextDefault>
     {seconds !== null && <TextDefault textColor={currentTheme.colors.textPrimary}>{seconds > 0 ? `Temps restant : ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : 'Délai atteint, vérification du paiement…'}</TextDefault>}
     {state === 'cancelled' ? <>
       <TextDefault textColor={currentTheme.colors.textPrimary}>Paiement non reçu à temps, commande annulée</TextDefault>
@@ -98,16 +96,15 @@ export default function FeexPay({ route, navigation }) {
       {action('Retour au menu', () => navigation.popToTop(), false)}
     </> : <>
       {!!message && <TextDefault textColor={currentTheme.colors.textPrimary}>{message}</TextDefault>}
-      {pending && <><ActivityIndicator color='#FF7A1A' /><TextDefault textColor={currentTheme.colors.textPrimary}>{choice.method === 'momo' ? `Validez le paiement sur votre téléphone (${({ mtn: 'MTN', moov: 'Moov', celtiis: 'Celtiis' })[choice.network] || 'Mobile Money'}). Ne communiquez jamais votre code secret.` : 'Paiement en cours de validation.'}</TextDefault></>}
+      {pending && <><ActivityIndicator color='#FF7A1A' /><TextDefault textColor={currentTheme.colors.textPrimary}>{`Validez le paiement sur votre téléphone (${({ mtn: 'MTN', moov: 'Moov', celtiis: 'Celtiis' })[choice.network] || 'Mobile Money'}). Ne communiquez jamais votre code secret.`}</TextDefault></>}
       {state === 'failed' && <TextDefault textColor={currentTheme.colors.textPrimary}>{snapshot.payment?.reason || 'Le paiement a échoué.'}</TextDefault>}
       {!!error && <TextDefault textColor={currentTheme.colors.textPrimary}>{error}</TextDefault>}
       {!!error && action('Réessayer la connexion', () => run(poll))}
       {editing && <PaymentFields value={choice} onChange={setChoice} disabled={busy} theme={currentTheme} onlineOnly />}
       {!pending && (seconds === null || seconds > 0) && <>
         {action(state === 'failed' ? 'Réessayer' : 'Payer maintenant', start)}
-        {action('Changer de moyen de paiement', () => setEditing(true))}
+        {!editing && action('Changer de numéro ou de réseau', () => setEditing(true))}
       </>}
-      {pending && choice.method === 'card' && snapshot.payment?.paymentUrl && action('Ouvrir la page de paiement', () => run(async () => { await WebBrowser.openAuthSessionAsync(snapshot.payment.paymentUrl, 'thebouffapp://payment-result'); await poll() }))}
       {action('Annuler la commande', () => run(async () => { await cancelPaymentOrder(identity.orderNumber, identity.customerPhone); await poll() }))}
     </>}
   </ScrollView>

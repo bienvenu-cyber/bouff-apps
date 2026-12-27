@@ -30,6 +30,8 @@ import { isSingleVendorPickupOrder } from '../../utils/orderTrackingStatus'
 import { tr } from '../../../utils/tr'
 import { orderCardState, orderStepTimes } from '../../../bouff/orderCard'
 import { loadMenu } from '../../../bouff/catalog'
+import UserContext from '../../../context/User'
+import { primaryButton } from '../../../bouff/ui'
 // import { ORDER_STATUS_ENUM } from '../../utils/enums'
 
 const OrderConfirmationScreen = (props) => {
@@ -99,6 +101,21 @@ const OrderConfirmationScreen = (props) => {
   })
 
   const orderStatus = liveOrder?.orderStatus || initialOrder?.orderStatus || orderData?.orderStatus
+  const { profile } = useContext(UserContext)
+  // BOUFF : une commande Mobile Money non payée se règle par FeexPay depuis le suivi.
+  const openPayment = () => {
+    const source = { ...(orderData || {}), ...(initialOrder || {}), ...(liveOrder || {}) }
+    navigation.navigate('FeexPay', {
+      doneRoute: 'OrderConfirmation',
+      order: {
+        _id: source._id,
+        orderId: source.orderId || orderNo,
+        orderAmount: source.orderAmount ?? total,
+        paymentDeadline: source.paymentDeadline,
+        user: { name: source.user?.name || profile?.name, phone: source.user?.phone || profile?.phone }
+      }
+    })
+  }
   const currentReviewRating = liveOrder?.reviewRating ?? reviewRating ?? initialOrder?.reviewRating ?? null
   const currentScheduledAt = liveOrder?.scheduledAt ?? scheduledAt ?? initialOrder?.scheduledAt ?? null
   const publicOrderId = liveOrder?.orderId || initialOrder?.orderId || orderData?.orderId || orderNo
@@ -319,6 +336,12 @@ const OrderConfirmationScreen = (props) => {
         )}
 
         {orderStatusContent}
+
+        {!loading && cardState.key === 'awaiting_payment' && (
+          <TouchableOpacity accessibilityRole='button' activeOpacity={0.8} onPress={openPayment} style={[primaryButton(currentTheme), { marginHorizontal: scale(16), marginBottom: scale(12) }]}>
+            <TextDefault H4 bold center textColor='#000000'>Payer par Mobile Money</TextDefault>
+          </TouchableOpacity>
+        )}
 
         <OrderPlaceCard isPickUpOrder={isPickUpOrder} place={place} address={placeDetails} phone={restaurantPhone} />
 

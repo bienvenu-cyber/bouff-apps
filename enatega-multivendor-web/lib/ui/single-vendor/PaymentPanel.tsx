@@ -19,7 +19,7 @@ export default function PaymentPanel({ orderNumber, amount, customerPhone, onCon
   const done = useRef(onConfirmed); done.current = onConfirmed;
   const apply = (data: PaymentReply) => {
     setReply(data); setState(paymentState(data)); setMessage(data.payment?.reason || data.message || "");
-    if (data.payment) setChoice(c => ({ ...c, method: data.payment!.method, network: data.payment!.network || c.network }));
+    if (data.payment) setChoice(c => ({ ...c, network: data.payment!.network || c.network }));
   };
   useEffect(() => {
     let stopped = false;
@@ -58,7 +58,6 @@ export default function PaymentPanel({ orderNumber, amount, customerPhone, onCon
         const data = await invokePayment({ action, orderNumber, customerPhone: phone,
           ...(action === "start" ? { ...paymentPayload(choice), returnTo: "web", webOrigin: window.location.origin } : {}) });
         apply(data); setEditing(false);
-        if (action === "start" && choice.method === "card" && data.paymentUrl && paymentState(data) !== "confirmed") window.location.href = data.paymentUrl;
       }
     } catch (error) {
       if (error instanceof PaymentError && error.code === "PAYMENT_IN_PROGRESS") { setState("pending"); setEditing(false); }
@@ -70,20 +69,20 @@ export default function PaymentPanel({ orderNumber, amount, customerPhone, onCon
   const button = "rounded-xl bg-primary-color px-4 py-3 font-semibold text-white disabled:opacity-50";
   return <section aria-label="Paiement" className="mb-8 rounded-2xl border border-primary-color p-6 dark:text-white">
     <h2 className="text-xl font-bold text-primary-color">Paiement en attente</h2>
-    <p>{amount.toLocaleString("fr-FR")} F CFA · {choice.method === "momo" ? `Mobile Money (${choice.network === "mtn" ? "MTN" : choice.network === "moov" ? "Moov" : "Celtiis"})` : "Carte bancaire"}</p>
+    <p>{amount.toLocaleString("fr-FR")} F CFA · {`Mobile Money (${choice.network === "mtn" ? "MTN" : choice.network === "moov" ? "Moov" : "Celtiis"})`}</p>
     {remaining !== null && <p>Temps restant : {Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}{remaining === 0 ? " · Vérification de la commande…" : ""}</p>}
     <div role="status" aria-live="polite">
       {state === "confirmed" ? <p>Paiement confirmé, votre commande part en cuisine</p> : state === "cancelled" ? <><p>Paiement non reçu à temps, commande annulée</p><p>Si vous avez été débité, contactez BOUFF au 01 99 92 74 42 : le montant sera vérifié.</p><Link href="/" className={button}>Retour au menu</Link></> : <>
         {message && <p>{message}</p>}
-        {state === "pending" && <><span aria-hidden="true" className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-primary-color border-t-transparent" /><p>{choice.method === "momo" ? `Validez le paiement sur votre téléphone (${choice.network === "mtn" ? "MTN" : choice.network === "moov" ? "Moov" : "Celtiis"}). Ne communiquez jamais votre code secret.` : "Paiement en cours de vérification."}</p>{reply?.payment?.paymentUrl && <a className={button} href={reply.payment.paymentUrl}>Ouvrir la page de paiement</a>}</>}
+        {state === "pending" && <><span aria-hidden="true" className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-primary-color border-t-transparent" /><p>{`Validez le paiement sur votre téléphone (${choice.network === "mtn" ? "MTN" : choice.network === "moov" ? "Moov" : "Celtiis"}). Ne communiquez jamais votre code secret.`}</p>{reply?.payment?.paymentUrl && <a className={button} href={reply.payment.paymentUrl}>Ouvrir la page de paiement</a>}</>}
       </>}
     </div>
     {!["confirmed", "cancelled"].includes(state) && <>
-      {(editing || state === "idle") && <><label>Moyen de paiement<select className="ml-3 rounded-xl border border-gray-200 bg-transparent p-2 dark:border-gray-700" disabled={busy} value={choice.method} onChange={e => setChoice({ ...choice, method: e.target.value as PaymentChoice["method"] })}><option value="momo">Mobile Money</option><option value="card">Carte bancaire</option></select></label><PaymentFields value={choice} onChange={setChoice} disabled={busy} /></>}
+      {(editing || state === "idle") && <PaymentFields value={choice} onChange={setChoice} disabled={busy} />}
       <div className="mt-4 flex flex-wrap gap-3">
         {state === "network" && <button className={button} disabled={busy} onClick={() => void request("status")}>Réessayer</button>}
         {(state === "idle" || state === "failed" || editing) && <button className={button} disabled={busy || remaining === 0} onClick={() => void request("start")}>{state === "failed" ? "Réessayer" : "Payer maintenant"}</button>}
-        {state === "failed" && <button className={button} disabled={busy} onClick={() => setEditing(true)}>Changer de moyen de paiement</button>}
+        {state === "failed" && <button className={button} disabled={busy} onClick={() => setEditing(true)}>Changer de numéro ou de réseau</button>}
         <button className={button} disabled={busy} onClick={() => void request("cancel")}>Annuler la commande</button>
       </div>
     </>}

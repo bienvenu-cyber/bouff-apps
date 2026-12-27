@@ -210,6 +210,11 @@ export const PLACE_ORDER = gql`
       isRinged
       isRiderRinged
       instructions
+      paymentDeadline
+      user {
+        name
+        phone
+      }
     }
   }
 `

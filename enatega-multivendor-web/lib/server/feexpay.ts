@@ -160,8 +160,9 @@ export async function paymentStatus(body: Json) {
 }
 
 export async function startPayment(body: Json, serverOrigin: string) {
-  const method = String(body.method ?? "");
-  if (method !== "momo" && method !== "card") throw new PaymentFail(400, "BAD_REQUEST", "Choisissez Mobile Money ou carte bancaire.");
+  // BOUFF : en ligne, Mobile Money seulement (sinon espèces). Les branches carte plus bas ne sont plus atteintes.
+  if (String(body.method ?? "") !== "momo") throw new PaymentFail(400, "BAD_REQUEST", "Le paiement en ligne se fait par Mobile Money.");
+  const method = "momo" as "momo" | "card";
   const returnTo = body.returnTo === "app" ? "app" : "web";
   const webOrigin = returnTo === "web" ? safeWebOrigin(body.webOrigin) : null;
   const { shop } = config();

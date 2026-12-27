@@ -266,9 +266,9 @@ function Checkout(props) {
   useEffect(() => {
     const selected = props.route.params?.paymentMethod?.payment
     if (!selected) return
-    const method = selected === 'CARD' ? 'card' : selected === 'MOBILE_MONEY' ? 'momo' : 'cash'
+    const method = selected === 'MOBILE_MONEY' ? 'momo' : 'cash'
     setOnlinePayment(value => ({ ...value, method }))
-    setPaymentMode(method === 'cash' ? 'COD' : method === 'card' ? 'CARD' : 'MOBILE_MONEY')
+    setPaymentMode(method === 'cash' ? 'COD' : 'MOBILE_MONEY')
   }, [props.route.params?.paymentMethod?.payment])
 
   const [selectedTip, setSelectedTip] = useState()
@@ -811,7 +811,7 @@ function Checkout(props) {
                       </TextDefault>
                       <PaymentFields value={onlinePayment} disabled={loadingOrder} theme={currentTheme} onChange={value => {
                         setOnlinePayment(value)
-                        setPaymentMode(value.method === 'cash' ? 'COD' : value.method === 'momo' ? 'MOBILE_MONEY' : 'CARD')
+                        setPaymentMode(value.method === 'cash' ? 'COD' : 'MOBILE_MONEY')
                       }} />
                     </View>
                   </>

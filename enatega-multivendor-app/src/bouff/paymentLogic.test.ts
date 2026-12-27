@@ -9,10 +9,8 @@ test('payload momo séparé du téléphone de commande', () => {
   expect(startPayload({ ...base, method: 'momo', network: 'moov', payerPhone: '01 12 34 56 78' })).toMatchObject({ action: 'start', returnTo: 'app', customerPhone: base.customerPhone, payerPhone: '0112345678', network: 'moov' });
   expect(() => startPayload({ ...base, method: 'momo' })).toThrow();
 });
-test('carte : e-mail obligatoire, sans réseau ni numéro payeur', () => {
-  expect(() => startPayload({ ...base, method: 'card' })).toThrow();
-  const result = startPayload({ ...base, method: 'card', email: ' a@b.bj ', network: 'mtn' });
-  expect(result).toMatchObject({ email: 'a@b.bj', returnTo: 'app' }); expect(result).not.toHaveProperty('network');
+test('en ligne : Mobile Money seulement, la carte est refusée', () => {
+  expect(() => startPayload({ ...base, method: 'card' as any, email: 'a@b.bj' })).toThrow('Mobile Money');
 });
 test('seul le statut serveur confirme ; deadline locale non probante', () => {
   expect(paymentState({ orderStatus: 'awaiting_payment', deadline: '2000-01-01' })).toBe('waiting');
