@@ -9,6 +9,7 @@
   },
   "scripts": {
     "dev": "cross-env NODE_OPTIONS='--inspect' next dev --webpack",
+    "prebuild": "node ../scripts/make-dist.mjs --web-only",
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint .",

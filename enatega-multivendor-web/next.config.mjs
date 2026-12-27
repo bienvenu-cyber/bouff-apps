@@ -71,6 +71,13 @@ const nextConfig = {
     });
     return config;
   },
+  async rewrites() {
+    return {
+      beforeFiles: [{ source: "/", destination: "/bienvenue.html" }],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [
       {
