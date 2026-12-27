@@ -4,7 +4,7 @@ import Button from '@/lib/ui/useable-components/button';
 import ReceiptSheet from '../service/ReceiptSheet';
 import Closure from './Closure';
 import type {Receipt} from '@/lib/bouff-data/receipt';
-import {kitchenOrders,prepareKitchenOrder,refuseKitchenOrder,kitchenReceipt,kitchenTillStatus,type KitchenOrder,type KitchenStatus,type TillStatus} from '@/lib/bouff-data/kitchen';
+import {kitchenOrders,prepareKitchenOrder,refuseKitchenOrder,kitchenReceipt,kitchenTillStatus,kitchenIssues,kitchenIssueSeen,type KitchenOrder,type KitchenStatus,type TillStatus,type KitchenIssue} from '@/lib/bouff-data/kitchen';
 import {beninMinutes,tillAlert,tillDayLabel} from '@/lib/bouff-data/till';
 
 const labels:Record<KitchenStatus,string>={received:'À préparer',in_kitchen:'En préparation',ready:'Prêtes'};
@@ -34,6 +34,8 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
   const [clockMin,setClockMin]=useState(()=>beninMinutes());
   const [refusing,setRefusing]=useState<KitchenOrder|null>(null);
   const [reason,setReason]=useState('');
+  const [issues,setIssues]=useState<KitchenIssue[]>([]);
+  const [showIssues,setShowIssues]=useState(false);
   const audio=useRef<AudioContext|null>(null);
   const seen=useRef<Set<string>|null>(null);
   const inflight=useRef(false);
@@ -75,6 +77,18 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
     load();const timer=setInterval(load,300000);
     return()=>{stopped=true;clearInterval(timer)};
   },[closing]);
+  // Signalements clients « commande non reçue » : relus toutes les 30 secondes.
+  useEffect(()=>{
+    let stopped=false;
+    const load=()=>{if(!document.hidden)kitchenIssues().then(list=>{if(!stopped)setIssues(list)}).catch(()=>{})};
+    load();const timer=setInterval(load,30000);
+    return()=>{stopped=true;clearInterval(timer)};
+  },[]);
+  async function issueSeen(issue:KitchenIssue){
+    if(busy)return;setBusy(issue.id);setError('');
+    try{await kitchenIssueSeen(issue.id);const left=issues.filter(i=>i.id!==issue.id);setIssues(left);if(!left.length)setShowIssues(false)}catch(e){setError((e as Error).message)}finally{setBusy(null)}
+  }
+  const hour=(value:string|null)=>value?new Date(value).toLocaleTimeString('fr-FR',{timeZone:'Africa/Porto-Novo',hour:'2-digit',minute:'2-digit'}):'—';
   const alert=till?tillAlert(till,clockMin):null;
   async function advance(order:KitchenOrder){
     if(busy)return;setBusy(order.id);setError('');
@@ -96,7 +110,7 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
   return <main className="min-h-screen">
     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-bouff-line bg-bouff-surface px-5 py-4">
       <h1 className="flex items-center gap-3 text-xl"><span className="font-bouff-display text-3xl text-bouff-primary">BOUFF</span> Caisse</h1>
-      <div className="flex flex-wrap gap-2"><a href="/service" className={actionClass}>Prise de commande</a><Button label="Clôturer la caisse" onClick={()=>setClosing(true)} className="rounded-bouff-md border border-bouff-primary px-4 py-3 font-semibold text-bouff-primary"/><Button label={sound?'Son activé':'Activer le son'} onClick={async()=>{if(!audio.current)audio.current=new AudioContext();await audio.current.resume();setSound(!sound)}} className={actionClass}/><Button label="Actualiser" loading={loading} onClick={()=>void refresh()} className={actionClass}/></div>
+      <div className="flex flex-wrap items-center gap-2">{issues.length>0&&<button type="button" aria-label={`${issues.length} signalement${issues.length>1?'s':''} client`} onClick={()=>setShowIssues(true)} className="flex h-12 w-12 animate-pulse items-center justify-center rounded-full bg-bouff-danger text-2xl font-bold italic text-white">i</button>}<a href="/service" className={actionClass}>Prise de commande</a><Button label="Clôturer la caisse" onClick={()=>setClosing(true)} className="rounded-bouff-md border border-bouff-primary px-4 py-3 font-semibold text-bouff-primary"/><Button label={sound?'Son activé':'Activer le son'} onClick={async()=>{if(!audio.current)audio.current=new AudioContext();await audio.current.resume();setSound(!sound)}} className={actionClass}/><Button label="Actualiser" loading={loading} onClick={()=>void refresh()} className={actionClass}/></div>
     </header>
     {alert&&<div role="alert" aria-label="Alerte de clôture" className={`flex flex-wrap items-center justify-between gap-3 px-5 py-4 text-lg font-semibold ${alert.kind==='late'?'bg-bouff-danger text-white':'border-b border-bouff-primary text-bouff-primary'}`}>
       <p>{alert.kind==='late'?<>Caisse non clôturée : {alert.days.map(d=>`${tillDayLabel(d.day)} (${d.orders_count} commande${d.orders_count>1?'s':''})`).join(', ')}.</>:'Pense à clôturer la caisse avant de partir.'}</p>
@@ -130,6 +144,18 @@ function Board({restaurants}:{restaurants:{id:string;name:string}[]}){
       <p className="mt-2 text-bouff-text-muted">La commande sera annulée. Préviens l’hôtesse.</p>
       <label className="mt-4 block">Raison du refus *<input aria-label="Raison du refus" required value={reason} maxLength={150} onChange={e=>setReason(e.target.value)} placeholder="Ex. produit épuisé" className="mt-1 w-full rounded-bouff-md border border-bouff-line bg-bouff-background p-3"/></label>
       <div className="mt-5 grid grid-cols-2 gap-3"><Button label="Retour" disabled={busy!==null} onClick={()=>setRefusing(null)} className={`justify-center ${actionClass}`}/><Button label="Confirmer le refus" loading={busy===refusing.id} disabled={busy!==null||reason.trim().length<3} onClick={()=>void refuse()} className="justify-center rounded-bouff-md bg-bouff-danger p-3 font-semibold text-white"/></div>
+    </div></div>}
+    {showIssues&&<div role="dialog" aria-label="Signalements clients" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"><div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-bouff-md border border-bouff-line bg-bouff-surface p-5">
+      <h2 className="text-xl font-bold">Commande non reçue</h2>
+      <p className="mt-1 text-bouff-text-muted">Le client dit ne pas avoir reçu sa commande. Son numéro est dans l’administration.</p>
+      <ul className="mt-4 space-y-4">{issues.map(issue=><li key={issue.id} className="rounded-bouff-md border border-bouff-line p-4">
+        <div className="flex items-center justify-between gap-2"><p className="text-2xl font-bold text-bouff-primary">{issue.order_number}</p><p className="text-bouff-text-muted">Signalé à {hour(issue.issue_at)}</p></div>
+        <p className="mt-2 text-sm">{issue.order_type==='delivery'?'Livraison':'À emporter'} · {issue.total_fcfa.toLocaleString('fr-FR')} F · {issue.payment_method==='cash'?'Espèces':'Mobile Money'}</p>
+        <p className="mt-1 text-sm text-bouff-text-muted">Commandée {hour(issue.created_at)} · Prête {hour(issue.ready_at)} · Partie {hour(issue.picked_up_at)}</p>
+        <p className="mt-2 break-words">{issue.items.join(', ')}</p>
+        <Button label="C’est vu" loading={busy===issue.id} disabled={busy!==null} onClick={()=>void issueSeen(issue)} className="mt-3 w-full justify-center rounded-bouff-md bg-bouff-primary p-3 font-semibold text-bouff-on-primary"/>
+      </li>)}</ul>
+      <Button label="Fermer" onClick={()=>setShowIssues(false)} className={`mt-4 w-full justify-center ${actionClass}`}/>
     </div></div>}
     {closing&&<Closure onClose={()=>{setPrintJob(null);setClosing(false)}}/>}
     {printJob&&!closing&&<ReceiptSheet key={printJob.at} receipts={printJob.receipts} extras={{}} copies={printJob.copies}/>}

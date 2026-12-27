@@ -47,7 +47,7 @@ const Profile = () => {
     <SafeAreaView style={styles(currentTheme).container}>
       <ScrollView style={styles(currentTheme).scrollView} contentContainerStyle={styles(currentTheme).scrollContent} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={spinnerColor} colors={[spinnerColor]} />}>
         {/* Header with Welcome Message */}
-        <ProfileHeader userName={profile?.name || 'User'} />
+        <ProfileHeader userName={profile?.name} contact={profile?.phone || profile?.email} />
         {/* <VendorModeToggle></VendorModeToggle> */}
         {/* Quick Actions Grid */}
         <QuickActionsGrid />

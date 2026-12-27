@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { orderCardState, orderStepTimes, orderStepIndex } from './orderCard';
+import { orderCardState, orderStepTimes, orderStepIndex, receiptActions } from './orderCard';
 
 const now = Date.parse('2026-12-27T12:00:00Z');
 
@@ -48,4 +48,21 @@ test('donne l’heure réelle des étapes franchies, jamais des étapes à venir
   expect(times.ASSIGNED).toBe(new Date('2026-12-27T12:20:00Z').getTime());
   expect(orderStepTimes({ orderStatus: 'CANCELLED', createdAt: '2026-12-27T12:00:00Z' }, false)).toEqual({});
   expect(orderStepTimes({ orderStatus: 'ON_ROUTE', createdAt: '2026-12-27T12:00:00Z', pickedAt: 'pas une date' }, false)).toEqual({ PENDING: new Date('2026-12-27T12:00:00Z').getTime() });
+});
+
+test('réception : le client confirme dès « prête », et la fin automatique confirmée devient une vraie livraison', () => {
+  expect(receiptActions({ status: 'ACCEPTED' })).toEqual({ canConfirm: false, canReport: false, reported: false });
+  expect(receiptActions({ status: 'ASSIGNED' })).toEqual({ canConfirm: true, canReport: false, reported: false });
+  expect(receiptActions({ status: 'ON_ROUTE' })).toEqual({ canConfirm: true, canReport: true, reported: false });
+  const closed = { status: 'DELIVERED', autoClosedAt: '2026-12-27T12:00:00Z' };
+  expect(receiptActions(closed)).toEqual({ canConfirm: true, canReport: true, reported: false });
+  expect(receiptActions({ ...closed, deliveredAt: '2026-12-27T12:05:00Z' })).toEqual({ canConfirm: false, canReport: false, reported: false });
+  expect(orderCardState({ ...closed, deliveredAt: '2026-12-27T12:05:00Z', now }).key).toBe('done_delivery');
+});
+
+test('« pas reçue » : une seule fois, jamais pour une commande à emporter', () => {
+  const closed = { status: 'DELIVERED', autoClosedAt: '2026-12-27T12:00:00Z' };
+  expect(receiptActions({ ...closed, issueAt: '2026-12-27T12:10:00Z' })).toEqual({ canConfirm: true, canReport: false, reported: true });
+  expect(receiptActions({ ...closed, isPickup: true }).canReport).toBe(false);
+  expect(receiptActions({ status: 'DELIVERED' })).toEqual({ canConfirm: false, canReport: false, reported: false });
 });

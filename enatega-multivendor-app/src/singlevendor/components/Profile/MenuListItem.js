@@ -7,7 +7,7 @@ import ThemeContext from '../../../ui/ThemeContext/ThemeContext'
 import { theme } from '../../../utils/themeColors'
 import { scale, verticalScale } from '../../../utils/scaling'
 
-const MenuListItem = ({ icon, title, onPress, rightElement }) => {
+const MenuListItem = ({ icon, title, onPress, rightElement, danger = false }) => {
   const { i18n } = useTranslation()
   const themeContext = useContext(ThemeContext)
   const currentTheme = {
@@ -20,15 +20,20 @@ const MenuListItem = ({ icon, title, onPress, rightElement }) => {
       style={styles(currentTheme).container}
       onPress={onPress}
       activeOpacity={0.7}
+      accessibilityRole='button'
+      accessibilityLabel={title}
     >
       <View style={styles(currentTheme).leftContent}>
-        <Ionicons
-          name={icon}
-          size={scale(22)}
-          color={currentTheme.colorTextMuted || currentTheme.iconColor}
-        />
+        <View style={[styles(currentTheme).iconWrap, danger && styles(currentTheme).iconWrapDanger]}>
+          <Ionicons
+            name={icon}
+            size={scale(19)}
+            color={danger ? '#DC2626' : (currentTheme.singleVendorBrandForeground || currentTheme.fontMainColor)}
+          />
+        </View>
         <TextDefault
-          textColor={currentTheme.fontMainColor}
+          numberOfLines={1}
+          textColor={danger ? '#DC2626' : currentTheme.fontMainColor}
           style={styles(currentTheme).title}
         >
           {title}
@@ -37,7 +42,7 @@ const MenuListItem = ({ icon, title, onPress, rightElement }) => {
       {rightElement || (
         <Ionicons
           name={currentTheme.isRTL ? 'chevron-back' : 'chevron-forward'}
-          size={scale(20)}
+          size={scale(18)}
           color={currentTheme.colorTextMuted || currentTheme.iconColor}
         />
       )}
@@ -51,9 +56,9 @@ const styles = (currentTheme) =>
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'space-between',
-      minHeight: verticalScale(54),
-      paddingVertical: verticalScale(12),
-      paddingHorizontal: scale(16),
+      minHeight: verticalScale(60),
+      paddingVertical: verticalScale(10),
+      paddingHorizontal: scale(14),
       backgroundColor: currentTheme?.cardBackground || '#FFFFFF'
     },
     leftContent: {
@@ -61,9 +66,20 @@ const styles = (currentTheme) =>
       alignItems: 'center',
       flex: 1
     },
+    iconWrap: {
+      width: scale(38),
+      height: scale(38),
+      borderRadius: scale(12),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: currentTheme.singleVendorBrandSubtle
+    },
+    iconWrapDanger: { backgroundColor: 'rgba(220, 38, 38, 0.12)' },
     title: {
+      flex: 1,
       marginLeft: scale(14),
-      fontSize: scale(14)
+      fontSize: scale(15),
+      fontWeight: '600'
     }
   })
 

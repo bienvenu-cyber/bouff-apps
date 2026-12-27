@@ -132,6 +132,7 @@ const HomeCart = () => {
     isPickup: isPickUpOrder,
     eta: liveOrder?.eta ?? initialOrder?.eta,
     autoClosedAt: liveOrder?.autoClosedAt ?? initialOrder?.autoClosedAt,
+    deliveredAt: liveOrder?.deliveredAt ?? initialOrder?.deliveredAt,
     now
   })
   const progressCount = state.step

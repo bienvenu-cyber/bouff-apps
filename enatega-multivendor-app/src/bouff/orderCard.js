@@ -27,7 +27,7 @@ export function orderStepIndex(status, isPickup) {
   return orderSteps(isPickup).indexOf(normalize(status))
 }
 
-export function orderCardState({ status, isPickup = false, eta = null, autoClosedAt = null, now = Date.now() }) {
+export function orderCardState({ status, isPickup = false, eta = null, autoClosedAt = null, deliveredAt = null, now = Date.now() }) {
   const s = normalize(status)
   const steps = orderSteps(isPickup)
   const total = steps.length - 1
@@ -37,7 +37,7 @@ export function orderCardState({ status, isPickup = false, eta = null, autoClose
 
   if (s === 'CANCELLED') return { ...base, step: 0, key: 'cancelled' }
   if (s === 'AWAITING_PAYMENT') return { ...base, key: 'awaiting_payment' }
-  if (s === 'DELIVERED') return { ...base, step: total, key: autoClosedAt ? 'done_estimated' : isPickup ? 'done_pickup' : 'done_delivery' }
+  if (s === 'DELIVERED') return { ...base, step: total, key: autoClosedAt && !deliveredAt ? 'done_estimated' : isPickup ? 'done_pickup' : 'done_delivery' }
   if (s === 'ASSIGNED') return { ...base, key: isPickup ? 'ready_pickup' : 'ready_delivery' }
   if (s === 'PICKED') {
     return { ...base, key: 'on_the_way', from: time(eta?.windowStartAt), to: time(eta?.windowEndAt) }
@@ -71,4 +71,15 @@ export function orderStepTimes(order, isPickup) {
     if (at !== null) out[key] = at
   })
   return out
+}
+
+// Ce que le client peut dire sur la réception. Il peut confirmer dès que la
+// commande est prête, et tant que la fin n'est qu'automatique. Il peut signaler
+// « pas reçue » une seule fois, pour une livraison partie ou terminée toute seule.
+export function receiptActions({ status, isPickup = false, autoClosedAt = null, deliveredAt = null, issueAt = null }) {
+  const s = normalize(status)
+  const estimated = s === 'DELIVERED' && !!autoClosedAt && !deliveredAt
+  const canConfirm = s === 'ASSIGNED' || s === 'PICKED' || estimated
+  const canReport = !isPickup && !issueAt && (s === 'PICKED' || estimated)
+  return { canConfirm, canReport, reported: !!issueAt && !deliveredAt && (canConfirm || estimated) }
 }

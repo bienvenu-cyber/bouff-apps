@@ -1,12 +1,21 @@
 # Feuille de route BOUFF
 
+## Suivi automatique et profil — 27 décembre
+- [x] Commandes appli/site : prête 25 min après l'acceptation, en route 5 min après, terminée 30 min plus tard ; test SQL réussi sans toucher aux vraies commandes
+- [x] Suivi : boutons « J'ai reçu ma commande » et « Je n'ai pas reçu ma commande » (une seule fois) ; 8 tests réussis
+- [x] Caisse : « i » clignotant pour les commandes signalées non reçues, détail au clic et « C'est vu » ; essai dans le navigateur réussi
+- [x] Profil refait : carte avec initiales, raccourcis, lignes et titres plus soignés
+- [ ] Essai sur téléphone du suivi et du profil — nouvelle compilation de l'appli nécessaire
+- [ ] « i » de la Caisse sur le site en ligne — déploiement Vercel nécessaire
+- [ ] Suite des écrans : accueil, fiche produit — après retour sur le profil
+
 ## Modernisation des écrans et avis Google — 27 décembre
 - [x] Repères communs (arrondis, boutons de 52 px) appliqués au bouton principal partagé (fiche produit, connexion), au panier, à la commande et aux cartes produit
 - [x] Écran de notation refait en français : commentaire facultatif, remerciement, bouton « Donner mon avis sur Google » proposé à tous, étoiles orange ; 2 tests du lien réussis
 - [x] Lien de la fiche Google BOUFF enregistré ; transfert automatique de la note impossible (Google exige un avis déposé par le client)
 - [x] Mêmes arrondis sur les boutons, champs et cartes de tous les écrans (accueil, menu, panier, commande, historique, profil, portefeuille, codes promo) ; boutons principaux à 52 px
 - [x] Page de suivi refaite : phrase d'état + heure, avancement, consigne, étapes avec heure réelle, lieu de remise, bouton « Appeler BOUFF », relecture toutes les 30 s ; carte et chat livreur retirés ; 24 tests réussis
-- [ ] Mise en page plus poussée de l'accueil, de la fiche produit et du profil — à décider après l'essai sur téléphone
+- [ ] Mise en page plus poussée de l'accueil et de la fiche produit — à décider après l'essai sur téléphone
 - [ ] Essai sur téléphone de chaque vague — nouvelle compilation nécessaire
 
 ## Navigation et commandes — 27 décembre

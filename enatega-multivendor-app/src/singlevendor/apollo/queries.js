@@ -680,6 +680,7 @@ export const ORDER_DETAILS_PAGE = gql`
         pickedAt
         deliveredAt
         autoClosedAt
+        customerIssueAt
         cancelledAt
         scheduledAt
         assignedAt
@@ -899,6 +900,7 @@ export const Recent_ActiveOrder = gql`
         pickedAt
         deliveredAt
         autoClosedAt
+        customerIssueAt
         cancelledAt
         scheduledAt
         assignedAt

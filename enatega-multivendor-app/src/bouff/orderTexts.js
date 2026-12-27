@@ -20,7 +20,7 @@ export const orderTexts = (state) => {
     case 'ready_pickup':
       return [tr('Ta commande est prête', 'Your order is ready'), tr('Tu peux la retirer au comptoir BOUFF.', 'You can collect it at the BOUFF counter.')]
     case 'ready_delivery':
-      return [tr('Ta commande est prête', 'Your order is ready'), tr('Le coursier passe la récupérer.', 'The courier is coming to collect it.')]
+      return [tr('Ta commande est prête', 'Your order is ready'), tr('Elle part vers toi dans quelques minutes.', 'It leaves for you in a few minutes.')]
     case 'on_the_way':
       return [
         tr('Ta commande est en route', 'Your order is on the way'),
@@ -31,7 +31,7 @@ export const orderTexts = (state) => {
     case 'done_pickup':
       return [tr('Commande récupérée', 'Order collected'), tr('Merci et bon appétit !', 'Thank you, enjoy!')]
     case 'done_estimated':
-      return [tr('Commande terminée automatiquement', 'Order automatically completed'), tr('La remise n’a pas été confirmée.', 'Handover has not been confirmed.')]
+      return [tr('Commande terminée', 'Order completed'), tr('Tu l’as bien reçue ? Confirme-le ci-dessous.', 'Did you receive it? Confirm below.')]
     case 'done_delivery':
       return [tr('Commande livrée', 'Order delivered'), tr('Merci et bon appétit !', 'Thank you, enjoy!')]
     case 'cancelled':

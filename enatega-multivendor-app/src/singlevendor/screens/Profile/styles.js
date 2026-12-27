@@ -12,7 +12,7 @@ const styles = (currentTheme) =>
     },
     scrollContent: {
       flexGrow: 1,
-      paddingBottom: verticalScale(20)
+      paddingBottom: verticalScale(100)
     }
   })
 

@@ -414,6 +414,13 @@
       "when": 1798335120504,
       "tag": "0058_table_place_order",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1798366407021,
+      "tag": "0059_order_auto_ready_customer_confirmation",
+      "breakpoints": true
     }
   ]
 }

@@ -64,3 +64,19 @@ export async function kitchenTillStatus(): Promise<TillStatus> {
   const r=(data ?? {}) as Partial<TillStatus>;
   return {today:String(r.today ?? ''),today_count:Number(r.today_count ?? 0),late:r.late ?? []};
 }
+
+// Signalements clients « commande non reçue » encore ouverts (aucune identité client).
+export interface KitchenIssue {
+  id:string; order_number:string; order_type:string; status:string; issue_at:string; issue_text:string|null;
+  created_at:string; ready_at:string|null; picked_up_at:string|null; auto_closed_at:string|null;
+  total_fcfa:number; payment_method:string; items:string[];
+}
+export async function kitchenIssues(): Promise<KitchenIssue[]> {
+  const {data,error}=await kitchenDb().rpc('kitchen_open_issues');
+  if(error) throw new Error(error.message);
+  return (data ?? []) as KitchenIssue[];
+}
+export async function kitchenIssueSeen(orderId:string) {
+  const {error}=await kitchenDb().rpc('kitchen_open_issue_seen',{p_order_id:orderId});
+  if(error) throw new Error('Signalement non enregistré. Vérifiez la connexion.');
+}

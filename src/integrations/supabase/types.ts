@@ -1516,6 +1516,9 @@ export type Database = {
           coupon_id: string | null
           created_at: string
           customer_id: string | null
+          customer_issue_at: string | null
+          customer_issue_seen_at: string | null
+          customer_issue_text: string | null
           customer_name: string
           customer_phone: string
           delivered_at: string | null
@@ -1566,6 +1569,9 @@ export type Database = {
           coupon_id?: string | null
           created_at?: string
           customer_id?: string | null
+          customer_issue_at?: string | null
+          customer_issue_seen_at?: string | null
+          customer_issue_text?: string | null
           customer_name: string
           customer_phone: string
           delivered_at?: string | null
@@ -1615,6 +1621,9 @@ export type Database = {
           coupon_id?: string | null
           created_at?: string
           customer_id?: string | null
+          customer_issue_at?: string | null
+          customer_issue_seen_at?: string | null
+          customer_issue_text?: string | null
           customer_name?: string
           customer_phone?: string
           delivered_at?: string | null
@@ -2715,6 +2724,9 @@ export type Database = {
           coupon_id: string | null
           created_at: string
           customer_id: string | null
+          customer_issue_at: string | null
+          customer_issue_seen_at: string | null
+          customer_issue_text: string | null
           customer_name: string
           customer_phone: string
           delivered_at: string | null
@@ -2928,6 +2940,9 @@ export type Database = {
           coupon_id: string | null
           created_at: string
           customer_id: string | null
+          customer_issue_at: string | null
+          customer_issue_seen_at: string | null
+          customer_issue_text: string | null
           customer_name: string
           customer_phone: string
           delivered_at: string | null
@@ -2971,6 +2986,7 @@ export type Database = {
         }
       }
       apply_referral_code: { Args: { p_code: string }; Returns: Json }
+      auto_ready_tick: { Args: Record<PropertyKey, never>; Returns: number }
       birthday_tick: { Args: Record<PropertyKey, never>; Returns: number }
       bouff_restaurant_id: { Args: Record<PropertyKey, never>; Returns: string }
       cancel_my_order: {
@@ -3007,6 +3023,9 @@ export type Database = {
           coupon_id: string | null
           created_at: string
           customer_id: string | null
+          customer_issue_at: string | null
+          customer_issue_seen_at: string | null
+          customer_issue_text: string | null
           customer_name: string
           customer_phone: string
           delivered_at: string | null
@@ -3048,6 +3067,10 @@ export type Database = {
           isOneToOne: true
           isSetofReturn: false
         }
+      }
+      confirm_my_order_received: {
+        Args: { p_order_number: string; p_phone?: string }
+        Returns: Json
       }
       counter_cancel_order: {
         Args: { p_order_id: string; p_reason: string; p_token: string }
@@ -3348,6 +3371,11 @@ export type Database = {
         Args: { p_minutes?: number; p_order_id: string; p_slug?: string }
         Returns: string
       }
+      kitchen_open_issue_seen: {
+        Args: { p_order_id: string; p_slug?: string }
+        Returns: boolean
+      }
+      kitchen_open_issues: { Args: { p_slug?: string }; Returns: Json }
       kitchen_open_orders: {
         Args: {
           p_page?: number
@@ -3510,6 +3538,10 @@ export type Database = {
         Args: { p_name: string; p_token: string }
         Returns: boolean
       }
+      report_my_order_issue: {
+        Args: { p_order_number: string; p_phone?: string; p_text?: string }
+        Returns: Json
+      }
       request_account_deletion: {
         Args: { p_contact: string; p_reason?: string }
         Returns: boolean
@@ -3551,6 +3583,9 @@ export type Database = {
           coupon_id: string | null
           created_at: string
           customer_id: string | null
+          customer_issue_at: string | null
+          customer_issue_seen_at: string | null
+          customer_issue_text: string | null
           customer_name: string
           customer_phone: string
           delivered_at: string | null

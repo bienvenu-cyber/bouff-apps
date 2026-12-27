@@ -41,22 +41,24 @@ const QuickActionsGrid = () => {
 
   return (
     <View style={styles(currentTheme).container}>
-      <View style={styles(currentTheme).background}>
-      </View>
       {quickActions.map((action) => (
         <TouchableOpacity
           key={action.id}
           style={styles(currentTheme).actionCard}
           onPress={action.onPress}
           activeOpacity={0.7}
+          accessibilityRole='button'
+          accessibilityLabel={action.label}
         >
-          <Ionicons
-            name={action.icon}
-            size={scale(28)}
-            color={action.id === 3 ? currentTheme.singlevendorcolor : currentTheme.iconColor}
-          />
+          <View style={styles(currentTheme).iconWrap}>
+            <Ionicons
+              name={action.icon}
+              size={scale(22)}
+              color={currentTheme.singleVendorBrandForeground || currentTheme.fontMainColor}
+            />
+          </View>
           <TextDefault
-            textColor={action.id === 3 ? currentTheme.singlevendorcolor : currentTheme.fontMainColor}
+            textColor={currentTheme.fontMainColor}
             style={styles(currentTheme).actionLabel}
             numberOfLines={2}
             center
@@ -81,34 +83,29 @@ const styles = (currentTheme) =>
       position: 'relative'
 
     },
-    background: {
-      position: 'absolute',
-      height: verticalScale(62),
-      width: '200%',
-      backgroundColor: currentTheme.singleVendorBrandSubtle,
-      top: 0,
-      left: -scale(16),
-      right: -scale(16)
+    iconWrap: {
+      width: scale(44),
+      height: scale(44),
+      borderRadius: scale(22),
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: currentTheme.singleVendorBrandSubtle
     },
     actionCard: {
       flex: 1,
       backgroundColor: currentTheme?.cardBackground || '#FFFFFF',
       borderColor: currentTheme.colorBorder,
-      borderRadius: scale(16),
+      borderRadius: scale(20),
       borderWidth: StyleSheet.hairlineWidth,
-      paddingVertical: verticalScale(18),
+      paddingVertical: verticalScale(16),
       paddingHorizontal: scale(8),
       marginHorizontal: scale(4),
       alignItems: 'center',
       justifyContent: 'center',
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.04,
-      shadowRadius: 6,
-      elevation: 1
+      minHeight: verticalScale(104)
     },
     actionLabel: {
-      marginTop: verticalScale(8),
+      marginTop: verticalScale(10),
       fontSize: scale(12),
       textAlign: 'center'
     }

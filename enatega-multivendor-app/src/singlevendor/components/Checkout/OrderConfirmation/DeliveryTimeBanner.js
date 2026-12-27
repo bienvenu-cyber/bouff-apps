@@ -63,7 +63,7 @@ const DeliveryTimeBanner = ({ eta, orderStatus, riderLocation, isPickUpOrder = f
         : orderStatus === 'ASSIGNED'
           ? isPickUpOrder
             ? 'Ta commande est prête. Tu peux la retirer au comptoir BOUFF.'
-            : 'Ta commande est prête. Le coursier passe la récupérer.'
+            : 'Ta commande est prête. Elle part vers toi dans quelques minutes.'
           : orderStatus === 'ACCEPTED'
             ? isPickUpOrder
               ? `${t('Your order is being prepared for collection', { defaultValue: 'Ta commande est en préparation pour le retrait' })}${expectedReadyText}`

@@ -11,7 +11,7 @@ import { theme } from '../../../utils/themeColors'
 import { scale } from '../../../utils/scaling'
 import { textStyles } from '../../../utils/textStyles'
 
-import { OrderStatusTimeline, OrderItemsSection, OrderStatusHero, OrderPlaceCard } from '../../components/Checkout/OrderConfirmation'
+import { OrderStatusTimeline, OrderItemsSection, OrderStatusHero, OrderPlaceCard, OrderReceiptCard } from '../../components/Checkout/OrderConfirmation'
 
 import OrderSummary from '../../components/Checkout/OrderSummary'
 import TextDefault from '../../../components/Text/TextDefault/TextDefault'
@@ -28,7 +28,8 @@ import HomeCart from './HomeCart'
 import { usePullToRefresh } from '../../hooks/usePullToRefresh'
 import { isSingleVendorPickupOrder } from '../../utils/orderTrackingStatus'
 import { tr } from '../../../utils/tr'
-import { orderCardState, orderStepTimes } from '../../../bouff/orderCard'
+import { orderCardState, orderStepTimes, receiptActions } from '../../../bouff/orderCard'
+import { confirmReceived, reportNotReceived } from '../../../bouff/orders'
 import { loadMenu } from '../../../bouff/catalog'
 import UserContext from '../../../context/User'
 import { primaryButton } from '../../../bouff/ui'
@@ -174,24 +175,42 @@ const OrderConfirmationScreen = (props) => {
   }, [isFocused, isDelivered, isCancelled, refetch])
 
   const autoClosedAt = liveOrder?.autoClosedAt ?? initialOrder?.autoClosedAt ?? null
-  const cardState = orderCardState({ status: orderStatus, isPickup: isPickUpOrder, eta, autoClosedAt, now })
+  // Réception dite par le client : la fin automatique n'est qu'une estimation
+  // tant qu'il ne l'a pas confirmée.
+  const [receipt, setReceipt] = useState({ confirmedAt: null, issueAt: null })
+  const deliveredAt = receipt.confirmedAt ?? liveOrder?.deliveredAt ?? initialOrder?.deliveredAt ?? null
+  const issueAt = receipt.issueAt ?? liveOrder?.customerIssueAt ?? initialOrder?.customerIssueAt ?? null
+  const awaitingReceipt = !!autoClosedAt && !deliveredAt
+  const cardState = orderCardState({ status: receipt.confirmedAt ? 'DELIVERED' : orderStatus, isPickup: isPickUpOrder, eta, autoClosedAt, deliveredAt, now })
+  const actions = receiptActions({ status: receipt.confirmedAt ? 'DELIVERED' : orderStatus, isPickup: isPickUpOrder, autoClosedAt, deliveredAt, issueAt })
+  const receiptOrderNumber = publicOrderId || orderNo
+  const confirmReceipt = async () => {
+    await confirmReceived(receiptOrderNumber)
+    setReceipt((current) => ({ ...current, confirmedAt: new Date().toISOString() }))
+    refetch?.().catch(() => {})
+  }
+  const reportReceipt = async () => {
+    await reportNotReceived(receiptOrderNumber)
+    setReceipt((current) => ({ ...current, issueAt: new Date().toISOString() }))
+    refetch?.().catch(() => {})
+  }
   const stepTimes = orderStepTimes({ ...(initialOrder || {}), ...(liveOrder || {}), orderStatus }, isPickUpOrder)
 
   // ----------------------------------
   // 4️⃣ Navigate to FeedBack when delivered
   // ----------------------------------
   useEffect(() => {
-    if (isDelivered && currentReviewRating == null && !hasNavigatedRef.current) {
+    if ((isDelivered || receipt.confirmedAt) && !awaitingReceipt && currentReviewRating == null && !hasNavigatedRef.current) {
       hasNavigatedRef.current = true
       const timeoutId = setTimeout(() => {
-        navigation.navigate('FeedBack', { isDelivered, orderId: publicOrderId || orderNo })
+        navigation.navigate('FeedBack', { isDelivered: true, orderId: publicOrderId || orderNo })
       }, 3000)
 
       return () => {
         clearTimeout(timeoutId)
       }
     }
-  }, [isDelivered, currentReviewRating, navigation, orderId, publicOrderId, orderNo])
+  }, [isDelivered, receipt.confirmedAt, awaitingReceipt, currentReviewRating, navigation, orderId, publicOrderId, orderNo])
 
   // ----------------------------------
   // 5️⃣ StatusBar handling
@@ -342,6 +361,8 @@ const OrderConfirmationScreen = (props) => {
             <TextDefault H4 bold center textColor='#000000'>Payer par Mobile Money</TextDefault>
           </TouchableOpacity>
         )}
+
+        {!loading && !isCancelled && <OrderReceiptCard actions={actions} isPickUpOrder={isPickUpOrder} onConfirm={confirmReceipt} onReport={reportReceipt} />}
 
         <OrderPlaceCard isPickUpOrder={isPickUpOrder} place={place} address={placeDetails} phone={restaurantPhone} />
 

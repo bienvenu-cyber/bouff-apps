@@ -201,7 +201,7 @@ export const ORDER_STATUSES = {
 const TIMELINE_STATUSES = [
   { key: ORDER_STATUSES.PENDING, label: () => tr('Commande envoyée', 'Order sent'), icon: 'shopping-bag' },
   { key: ORDER_STATUSES.ACCEPTED, label: () => tr('En préparation', 'Being prepared'), icon: 'clock' },
-  { key: ORDER_STATUSES.ASSIGNED, label: () => tr('Prête, en attente du coursier', 'Ready, waiting for the courier'), icon: 'package' },
+  { key: ORDER_STATUSES.ASSIGNED, label: () => tr('Prête', 'Ready'), icon: 'package' },
   { key: ORDER_STATUSES.PICKED, label: () => tr('En route', 'On the way'), icon: 'bike' },
   { key: ORDER_STATUSES.DELIVERED, label: () => tr('Livrée', 'Delivered'), icon: 'home' }
 ]

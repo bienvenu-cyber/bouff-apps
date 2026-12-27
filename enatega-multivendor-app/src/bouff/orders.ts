@@ -276,6 +276,7 @@ async function guestOrderDetails(orderNumber: string, menu: any) {
     paymentDeadline: t.payment_deadline ?? null,
     deliveryMode: t.delivery_mode,
     autoClosedAt: t.auto_closed_at,
+    customerIssueAt: t.customer_issue_at ?? null,
     paymentMethod: t.payment_method === "card" ? "CARD" : t.payment_method === "mobile_money" ? "MOBILE_MONEY" : "COD",
     paidAmount: 0,
     orderAmount: t.total_fcfa,
@@ -436,6 +437,7 @@ export async function orderDetails(orderId: string) {
     paymentDeadline: order.payment_deadline ?? null,
     deliveryMode: order.delivery_mode,
     autoClosedAt: order.auto_closed_at,
+    customerIssueAt: order.customer_issue_at ?? null,
     paymentMethod: order.payment_method === "cash" ? "COD" : order.payment_method.toUpperCase(),
     paidAmount: 0,
     orderAmount: order.total_fcfa,
@@ -680,4 +682,23 @@ export async function cancelOrder(idOrNumber: string) {
     reason: "Annulée par le client",
     eta: null,
   };
+}
+
+// Réception : le client confirme qu'il a reçu sa commande, ou signale une
+// seule fois qu'il ne l'a pas reçue (visible à la Caisse).
+export async function confirmReceived(orderNumber: string) {
+  const { error } = await bouffDb().rpc("confirm_my_order_received", {
+    p_order_number: String(orderNumber),
+    p_phone: getGuest()?.phone ?? null,
+  });
+  if (error) throw new Error(error.message);
+}
+
+export async function reportNotReceived(orderNumber: string) {
+  const { error } = await bouffDb().rpc("report_my_order_issue", {
+    p_order_number: String(orderNumber),
+    p_phone: getGuest()?.phone ?? null,
+    p_text: null,
+  });
+  if (error) throw new Error(error.message);
 }

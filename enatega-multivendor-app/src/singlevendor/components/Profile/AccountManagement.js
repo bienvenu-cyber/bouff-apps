@@ -115,6 +115,7 @@ const AccountManagement = () => {
       <SectionHeader title={t('AccountManagement')} />
       <View style={styles(currentTheme).menuContainer}>
         <MenuListItem
+          danger
           icon="trash-outline"
           title={t('DeleteAccount')}
           onPress={() => setDeleteModalVisible(true)}
@@ -217,7 +218,9 @@ const styles = (currentTheme = {}) =>
     },
     menuContainer: {
       backgroundColor: currentTheme?.cardBackground || '#FFFFFF',
-      borderRadius: 12,
+      borderColor: currentTheme?.colorBorder || '#E5E7EB',
+      borderRadius: scale(20),
+      borderWidth: StyleSheet.hairlineWidth,
       marginHorizontal: 16,
       overflow: 'hidden'
     },
@@ -226,16 +229,11 @@ const styles = (currentTheme = {}) =>
       borderRadius: radius.button,
       marginHorizontal: 16,
       marginTop: verticalScale(16),
-      paddingVertical: verticalScale(10),
+      minHeight: 52,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 1,
-      borderColor: '#DC2626',
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.05,
-      shadowRadius: 4,
-      elevation: 2
+      borderColor: 'rgba(220, 38, 38, 0.45)'
     },
     logoutText: {
       fontSize: scale(15)

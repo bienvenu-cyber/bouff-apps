@@ -8,3 +8,4 @@ export { default as DeliveredStatus } from './DeliveredStatus';
 
 export { default as OrderStatusHero } from './OrderStatusHero';
 export { default as OrderPlaceCard } from './OrderPlaceCard';
+export { default as OrderReceiptCard } from './OrderReceiptCard';

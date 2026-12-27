@@ -17,9 +17,8 @@ const SectionHeader = ({ title, containerStyle ,textStyle}) => {
   return (
     <View style={[styles(currentTheme).container, containerStyle]}>
       <TextDefault
-        H4
         bolder
-        textColor={currentTheme.fontMainColor}
+        textColor={currentTheme.colorTextMuted || currentTheme.fontSecondColor}
         style={[styles(currentTheme).title, textStyle]}
       >
         {title}
@@ -31,13 +30,15 @@ const SectionHeader = ({ title, containerStyle ,textStyle}) => {
 const styles = (currentTheme) =>
   StyleSheet.create({
     container: {
-      paddingHorizontal: scale(16),
-      paddingTop: verticalScale(8),
-      paddingBottom: verticalScale(12),
+      paddingHorizontal: scale(20),
+      paddingTop: verticalScale(10),
+      paddingBottom: verticalScale(10),
       backgroundColor: currentTheme?.themeBackground
     },
     title: {
-      fontSize: scale(16)
+      fontSize: scale(12),
+      letterSpacing: 0.8,
+      textTransform: 'uppercase'
     }
   })
 

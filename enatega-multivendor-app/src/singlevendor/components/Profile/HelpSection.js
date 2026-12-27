@@ -79,7 +79,7 @@ const styles = (currentTheme) =>
     menuContainer: {
       backgroundColor: currentTheme?.cardBackground || '#FFFFFF',
       borderColor: currentTheme?.colorBorder || '#E5E7EB',
-      borderRadius: scale(16),
+      borderRadius: scale(20),
       borderWidth: StyleSheet.hairlineWidth,
       marginHorizontal: scale(16),
       overflow: 'hidden'
@@ -92,7 +92,7 @@ const styles = (currentTheme) =>
     separator: {
       height: StyleSheet.hairlineWidth,
       backgroundColor: currentTheme?.colorBorder || '#E5E7EB',
-      marginLeft: scale(54),
+      marginLeft: scale(66),
       marginRight: scale(14),
       opacity: 0.72
     }
