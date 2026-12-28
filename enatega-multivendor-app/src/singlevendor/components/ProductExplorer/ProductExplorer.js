@@ -70,7 +70,7 @@
 //     return Array.from(map.values())
 //   }, [categories])
 
-//   if (loading) return <ProductExplorerSkeleton />
+//   if (loading && !data) return <ProductExplorerSkeleton />
 
 //   return (
 //     <>
@@ -163,7 +163,7 @@ import SearchHeader from './SearchHeader'
 import ProductExplorerSkeleton from './ProductExplorerSkeleton'
 import ThemeContext from '../../../ui/ThemeContext/ThemeContext'
 import { theme } from '../../../utils/themeColors'
-import { GET_ALL_CATEGORIES_WITH_SUBCATEGORIES_ONLY_SEE_ALL_SINGLE_VENDOR } from '../../apollo/queries'
+import { GET_ALL_CATEGORIES_WITH_SUBCATEGORIES_DATA } from '../../apollo/queries'
 import BrowseModal from '../Browse/BrowseModal'
 import useBrowse from '../../screens/Browse/useBrowse'
 import SectionErrorCard from '../SectionErrorCard'
@@ -180,7 +180,9 @@ const ProductExplorer = () => {
 
   const [activeCategoryIndex, setActiveCategoryIndex] = useState(0)
 
-  const { data, loading, error, refetch } = useQuery(GET_ALL_CATEGORIES_WITH_SUBCATEGORIES_ONLY_SEE_ALL_SINGLE_VENDOR)
+  const { data, loading, error, refetch } = useQuery(GET_ALL_CATEGORIES_WITH_SUBCATEGORIES_DATA, {
+    fetchPolicy: 'cache-and-network', nextFetchPolicy: 'cache-first'
+  })
   const {
     modalVisible,
     setModalVisible,
@@ -204,7 +206,7 @@ const ProductExplorer = () => {
     hasMore
   } = useBrowse()
 
-  const categories = data?.getAllCategoriesWithSubCategoriesOnlySeeAllSingleVendor ?? []
+  const categories = data?.getAllCategoriesWithSubCategoriesDataSeeAllSingleVendor ?? []
   const routeCategoryId = route?.params?.categoryId
   const requestedCategoryIndex = useMemo(() => {
     if (!categories.length || !routeCategoryId) return 0
@@ -242,9 +244,9 @@ const ProductExplorer = () => {
     hasInitializedRef.current = true
   }, [categories, requestedCategoryIndex, routeCategoryId])
 
-  if (loading) return <ProductExplorerSkeleton />
+  if (loading && !data) return <ProductExplorerSkeleton />
 
-  if (error) {
+  if (error && !data) {
     return (
       <View style={[styles.container, styles.errorScreen, { backgroundColor: theme[themeContext.ThemeValue].themeBackground, paddingTop: insets.top }] }>
         <SearchHeader onBackPress={() => navigation.canGoBack() && navigation.goBack()} onPressSearch={() => setModalVisible(true)} />
@@ -269,13 +271,14 @@ const ProductExplorer = () => {
 
         <SearchHeader onBackPress={() => navigation.canGoBack() && navigation.goBack()} onPressSearch={() => setModalVisible(true)} />
 
-        <FlashList
-          ref={catListRef}
-          horizontal
-          data={categories}
-          keyExtractor={(item) => item.categoryId}
-          estimatedItemSize={90}
-          renderItem={({ item, index }) => (
+        <View style={styles.categoryBar}>
+          <FlashList
+            ref={catListRef}
+            horizontal
+            data={categories}
+            keyExtractor={(item) => item.categoryId}
+            estimatedItemSize={90}
+            renderItem={({ item, index }) => (
             <CategoryItem
               variant='underline'
               title={item.categoryName}
@@ -286,8 +289,9 @@ const ProductExplorer = () => {
               }}
             />
           )}
-          showsHorizontalScrollIndicator={false}
-        />
+            showsHorizontalScrollIndicator={false}
+          />
+        </View>
 
         <PagerView
           ref={pageRef}
@@ -310,8 +314,10 @@ const ProductExplorer = () => {
           }}
         >
 
-          {categories.map((category, index) => (
-            <ProductPage key={category.categoryId} category={category} pageIndex={index} />
+          {categories.map((category) => (
+            <View key={category.categoryId} collapsable={false} style={styles.page}>
+              <ProductPage category={category} />
+            </View>
           ))}
 
         </PagerView>
@@ -330,5 +336,7 @@ export default ProductExplorer
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  categoryBar: { height: 64, flexShrink: 0 },
+  page: { flex: 1, width: '100%', height: '100%' },
   errorScreen: { paddingHorizontal: 10 }
 })
