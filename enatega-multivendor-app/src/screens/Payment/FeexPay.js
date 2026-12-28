@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native'
 import ThemeContext from '../../ui/ThemeContext/ThemeContext'
 import { theme } from '../../utils/themeColors'
+import { useMultivendorTheme } from '../../ui/designSystem'
 import TextDefault from '../../components/Text/TextDefault/TextDefault'
 import PaymentFields from '../../bouff/PaymentFields'
 import { invokePayment, cancelPaymentOrder } from '../../bouff/payments'
@@ -10,7 +11,9 @@ import { paymentState, startPayload } from '../../bouff/paymentLogic'
 export default function FeexPay({ route, navigation }) {
   // doneRoute : écran de suivi à ouvrir une fois payé (parcours Menu).
   const { order, initialPayment, doneRoute } = route.params
-  const currentTheme = theme[useContext(ThemeContext).ThemeValue]
+  // Les couleurs de texte viennent des jetons du design system, pas du thème brut.
+  const { tokens } = useMultivendorTheme()
+  const currentTheme = { ...theme[useContext(ThemeContext).ThemeValue], ...tokens }
   const [choice, setChoice] = useState({ payerPhone: order.user?.phone || '', ...(initialPayment || {}), method: 'momo' })
   const [snapshot, setSnapshot] = useState({ orderStatus: 'awaiting_payment', deadline: order.paymentDeadline })
   const [error, setError] = useState('')
