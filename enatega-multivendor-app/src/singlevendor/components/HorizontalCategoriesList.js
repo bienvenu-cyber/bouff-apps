@@ -36,6 +36,7 @@ const HorizontalCategoriesList = ({ categoriesData = [], premium = false }) => {
       <FlatList
         data={categoriesData}
         horizontal
+        removeClippedSubviews={false}
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={[styles(currentTheme).scrollContent, premium && { paddingLeft: 16, paddingRight: 4 }]}
         keyExtractor={(item) => item.id.toString()}

@@ -55,6 +55,8 @@ const Home = () => {
   useCart()
   useAutoLocation()
   const categoriesData = data?.getRestaurantCategoriesSingleVendor ?? []
+  // Une actualisation ratée (réseau faible) ne doit jamais vider un menu déjà affiché.
+  const menuFailed = !!error && !categoriesData.length
 
   const navigation = useNavigation()
   const themeContext = useContext(ThemeContext)
@@ -131,7 +133,7 @@ const Home = () => {
             )}
         {loading && !categoriesData.length
           ? <HomeCategoriesSkeleton />
-          : error
+          : menuFailed
             ? (
             <SectionErrorCard
               title={t('categories', { defaultValue: 'Categories' })}
@@ -142,7 +144,7 @@ const Home = () => {
         <DiscoveryDeals premium />
       </View>
     ),
-    [isConnected, bannersData, bannersLoading, bannersError, orderConfirmation, currentTheme, t, categoriesData, loading, error, refetch, refetchBanners]
+    [isConnected, bannersData, bannersLoading, bannersError, orderConfirmation, currentTheme, t, categoriesData, loading, menuFailed, refetch, refetchBanners]
   )
   return (
     <SafeAreaView
@@ -156,7 +158,8 @@ const Home = () => {
         scrollEventThrottle={16}
         keyboardShouldPersistTaps='handled'
         keyboardDismissMode='on-drag'
-        data={searching ? results : (error ? [] : categoriesData)}
+        data={searching ? results : (menuFailed ? [] : categoriesData)}
+        removeClippedSubviews={false}
         renderItem={({ item }) => searching
           ? <ProductCard premium product={item} containerStyles={{ width: 'auto', marginHorizontal: 16, marginBottom: 14 }} onCardPress={(productId, categoryId) => navigation.navigate('ProductDetails', { productId, categoryId })} />
           : <WrapperHorizontalProductsList premium data={item} listTitle={item?.name} />}

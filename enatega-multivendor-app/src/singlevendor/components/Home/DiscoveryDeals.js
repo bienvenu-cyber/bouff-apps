@@ -14,7 +14,7 @@ const DiscoveryDealRail = ({ section, title, limit = 5, premium = false }) => {
   })
 
   // BOUFF : une section sans contenu (ou en erreur) est simplement masquée.
-  if (error) return null
+  if (error && !data) return null
 
   const items = data?.singleVendorDeals?.items
   const resolvedTitle = typeof title === 'function' ? title(items || []) : title

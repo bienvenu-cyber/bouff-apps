@@ -19,13 +19,15 @@ const WrapperHorizontalProductsList = ({ data = null, listTitle = '', premium = 
     ? products.length === 0
     : !loading
 
-  if (!error && hasNoProducts) {
+  const failed = !!error && !(Array.isArray(products) && products.length)
+
+  if (!failed && hasNoProducts) {
     return null
   }
 
   return (
     <>
-      {error
+      {failed
         ? <SectionListError title={listTitle} onRetry={refetch} />
         : <HorizontalProductsList premium={premium} categoryId={data?.id} listTitle={listTitle} viewType={data?.viewType} ListData={products} isLoading={loading} setSearchVisible={setSearchVisible} />}
       <WrapperSearchModal visible={searchVisible} onClose={() => setSearchVisible(false)} items={products} categoryId={data?.id} />

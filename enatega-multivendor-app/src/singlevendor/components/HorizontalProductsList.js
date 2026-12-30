@@ -47,7 +47,7 @@ const HorizontalProductsList = ({ ListData = [], listTitle = 'Drinks', isLoading
         </View>
           )
         : (
-        <FlatList ListEmptyComponent={<HorizontalProductsEmptyView />} data={ListData} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles(currentTheme).scrollContent, premium && { paddingLeft: 16, paddingRight: 4, paddingTop: 8, paddingBottom: 12 }, containerStyles]} keyExtractor={(item) => item.id.toString()} renderItem={({ item: drink }) => <ProductCard premium={premium} product={{ ...drink, categoryId: drink?.categoryId || categoryId }} onAddToCart={handleAddToCart} onCardPress={onProductPress} />} />
+        <FlatList removeClippedSubviews={false} ListEmptyComponent={<HorizontalProductsEmptyView />} data={ListData} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[styles(currentTheme).scrollContent, premium && { paddingLeft: 16, paddingRight: 4, paddingTop: 8, paddingBottom: 12 }, containerStyles]} keyExtractor={(item) => item.id.toString()} renderItem={({ item: drink }) => <ProductCard premium={premium} product={{ ...drink, categoryId: drink?.categoryId || categoryId }} onAddToCart={handleAddToCart} onCardPress={onProductPress} />} />
           )}
     </View>
   )
