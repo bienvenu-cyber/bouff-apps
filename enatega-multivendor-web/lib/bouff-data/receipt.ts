@@ -25,6 +25,7 @@ export interface Receipt {
   table_label?: string | null;
   payment_method: string;
   customer_name: string | null;
+  customer_phone?: string | null;
   delivery_address?: string | null;
   items_total_fcfa: number;
   discount_fcfa: number;

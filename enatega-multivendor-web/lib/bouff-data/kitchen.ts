@@ -1,3 +1,4 @@
+import {counterOrderReceipt,readCounterSession} from './counter';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './config';
 
@@ -50,7 +51,11 @@ export async function refuseKitchenOrder(order:KitchenOrder,reason:string) {
   const {error}=await kitchenDb().rpc('kitchen_open_refuse',{p_order_id:order.id,p_reason:reason||null});
   if(error) throw new Error(error.message);
 }
+// Le numéro du client n'est lu que si un caissier est identifié sur ce poste (code personnel) ;
+// sans code, le ticket sort sans identité client.
 export async function kitchenReceipt(orderId:string) {
+  const s=readCounterSession();
+  if(s){try{return await counterOrderReceipt(s.token,orderId)}catch{/* commande appli ou session expirée : ticket sans client */}}
   const {data,error}=await kitchenDb().rpc('kitchen_open_receipt',{p_order_id:orderId});
   if(error||!data) throw new Error('Ticket non imprimé. Vérifiez la connexion.');
   return data as unknown as import('./receipt').Receipt;

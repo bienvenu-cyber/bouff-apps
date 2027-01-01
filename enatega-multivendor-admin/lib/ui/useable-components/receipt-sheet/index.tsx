@@ -122,6 +122,7 @@ function SingleReceipt({ r, extras }: { r: Receipt; extras: ReceiptExtras }) {
         {r.customer_name && r.customer_name !== "Client comptoir" && (
           <div className="r-row"><span>Client</span><span>{r.customer_name}</span></div>
         )}
+        {r.customer_phone && <div className="r-row"><span>Tél. client</span><span className="r-strong">{r.customer_phone}</span></div>}
         {r.delivery_address && <div className="r-sub">Livraison : {r.delivery_address}</div>}
       </div>
 
